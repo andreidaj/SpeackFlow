@@ -5,8 +5,10 @@ import App from './App.tsx'
 import { installTilt } from './lib/fx'
 import { restore } from './account'
 import { loadContent } from './content/load'
+import { installSupabaseAI } from './ai/supabase'
 
 installTilt()
+installSupabaseAI()
 
 async function boot() {
   await Promise.all([loadContent(), restore()])
