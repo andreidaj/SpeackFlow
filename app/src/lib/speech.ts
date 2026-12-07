@@ -1,18 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/** Citește cu voce un text în engleză. */
+let sayTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Citește cu voce un text în engleză.
+ *  Pornim vorbirea cu o mică pauză: în Chrome, `cancel()` urmat imediat de `speak()` pierde uneori
+ *  textul (mai ales când pagina abia s-a schimbat sau React rulează efectul de două ori în modul dev).
+ *  Dacă vin mai multe cereri una după alta, se citește doar ultima. */
 export function say(t: string, rate = 1) {
   try {
-    speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(t)
-    u.lang = 'en-US'
-    u.rate = rate
-    speechSynthesis.speak(u)
+    const ss = window.speechSynthesis
+    if (!ss) return
+    if (ss.speaking || ss.pending) ss.cancel()
+    clearTimeout(sayTimer)
+    sayTimer = setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(t)
+      u.lang = 'en-US'
+      u.rate = rate
+      const vs = ss.getVoices()
+      const v = vs.find((x) => /^en[-_]us/i.test(x.lang)) ?? vs.find((x) => /^en/i.test(x.lang))
+      if (v) u.voice = v
+      ss.resume()
+      ss.speak(u)
+    }, 120)
   } catch {
     /* fără voce în acest browser */
   }
 }
 export function hush() {
+  clearTimeout(sayTimer)
   try {
     speechSynthesis.cancel()
   } catch {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { content, lessonById } from '../content'
 import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
-import { Feedback, FixList, MicButton, Options, Rich } from '../ui/common'
+import { Feedback, FixList, FlipWord, MicButton, Options, Rich } from '../ui/common'
 import { grammarCheck, IV, lev, LINK, LINK2, norm, shuffle } from '../lib/util'
 import { say } from '../lib/speech'
 import { ai } from '../ai'
@@ -28,12 +28,7 @@ export function WordStep({ step, l, D, mark, next }: StepProps) {
   return (
     <>
       <span className="tag">Ce înseamnă în română?</span>
-      <div className={`flip3d${fb ? ' on' : ''}`}>
-        <div className="fin">
-          <div className="ff big">{en}</div>
-          <div className="fbk big">{ro}</div>
-        </div>
-      </div>
+      <FlipWord front={en} back={ro} flipped={!!fb} />
       <button className="say" onClick={() => say(en, D.rate)}>
         ▶ Ascultă
       </button>
@@ -489,12 +484,7 @@ export function SrsStep({ step, mark, next }: StepProps) {
     return (
       <>
         <span className="tag">Recapitulare · ce înseamnă?</span>
-        <div className={`flip3d${fb ? ' on' : ''}`}>
-          <div className="fin">
-            <div className="ff big">{en}</div>
-            <div className="fbk big">{ro}</div>
-          </div>
-        </div>
+        <FlipWord front={en} back={ro} flipped={!!fb} />
         <button className="say" onClick={() => say(en)}>
           ▶ Ascultă
         </button>

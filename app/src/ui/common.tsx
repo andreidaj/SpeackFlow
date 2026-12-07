@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { paint } from '../lib/fx'
 import { safeRich, shuffle } from '../lib/util'
 import { useDictation } from '../lib/speech'
@@ -147,8 +147,57 @@ export function Options({
   )
 }
 
-/** Caseta „Corect! / Nu chiar.” cu explicația „De ce?” și butonul Continuă. */
+/** Cuvântul mare care se „întoarce” și arată traducerea după răspuns. */
+export function FlipWord({ front, back, flipped }: { front: string; back: string; flipped: boolean }) {
+  return (
+    <div className="flip3d">
+      {flipped ? (
+        <div key="b" className="fbk big">
+          {back}
+        </div>
+      ) : (
+        <div key="f" className="ff big">
+          {front}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Câte secunde așteptăm după un răspuns corect înainte să trecem singuri mai departe. */
+export const AUTO_NEXT = 5
+
+/** Caseta „Corect! / Nu chiar.” cu explicația „De ce?” și butonul Continuă.
+ *  La un răspuns corect trece singură mai departe după AUTO_NEXT secunde (butonul sare peste așteptare). */
 export function Feedback({ ok, children, why, onNext, nextLabel = 'Continuă' }: { ok: boolean; children?: ReactNode; why?: ReactNode; onNext?: () => void; nextLabel?: string }) {
+  const nextRef = useRef(onNext)
+  nextRef.current = onNext
+  const done = useRef(false)
+  const auto = ok && !!onNext
+  const [left, setLeft] = useState(AUTO_NEXT)
+  const go = () => {
+    if (done.current) return
+    done.current = true
+    nextRef.current?.()
+  }
+  useEffect(() => {
+    if (!auto) return
+    done.current = false
+    setLeft(AUTO_NEXT)
+    const t = setInterval(() => {
+      setLeft((n) => {
+        if (n <= 1) {
+          clearInterval(t)
+          setTimeout(go, 0)
+          return 0
+        }
+        return n - 1
+      })
+    }, 1000)
+    return () => {
+      clearInterval(t)
+    }
+  }, [auto]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`fb ${ok ? 'ok' : 'no'}`}>
       <b>{ok ? 'Corect!' : 'Nu chiar.'}</b> {children}
@@ -159,8 +208,9 @@ export function Feedback({ ok, children, why, onNext, nextLabel = 'Continuă' }:
       ) : null}
       {onNext && (
         <div className="row">
-          <button className="go" autoFocus onClick={onNext}>
+          <button className="go" autoFocus onClick={go}>
             {nextLabel}
+            {auto && left > 0 && <span className="cd">({left})</span>}
           </button>
         </div>
       )}
