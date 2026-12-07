@@ -1,0 +1,14 @@
+{
+  "name": "speakflow-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "node --env-file=.env import-content.mjs",
+    "lessons": "node --env-file=.env generate-lessons.mjs",
+    "publish": "node --env-file=.env publish-lessons.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}

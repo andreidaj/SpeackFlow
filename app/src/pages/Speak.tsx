@@ -1,0 +1,720 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { content } from '../content'
+import { update, useApp, getS } from '../state/store'
+import { addMist, addXP, checkBadges } from '../state/logic'
+import { FixList, Icon, MicButton, MicNote, Options, Ring, usePaint, Feedback, type Fix } from '../ui/common'
+import { LINK2, norm, pick, shuffle, today } from '../lib/util'
+import { MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
+import { confetti } from '../lib/fx'
+import { ai, aiErrorMsg, type ChatMsg } from '../ai'
+import { NotFound } from './Lessons'
+
+const Back = ({ to = '/vorbeste', label = '← Vorbește' }: { to?: string; label?: string }) => {
+  const nav = useNavigate()
+  return (
+    <div className="lhead">
+      <button className="ghost" onClick={() => nav(to)}>
+        {label}
+      </button>
+    </div>
+  )
+}
+const C = (c: string) => ({ '--c': c }) as React.CSSProperties
+
+export function SpeakHub() {
+  usePaint('var(--p3)')
+  const nav = useNavigate()
+  const { S } = useApp()
+  return (
+    <>
+      <header className="phead">
+        <h1 className="mega sm">Vorbește</h1>
+        <p className="lead">Aici lucrezi direct la blocaj: vorbești, primești corectări și înveți frazele care te scot din încurcătură.</p>
+      </header>
+      {(!micSupported || !window.isSecureContext) && (
+        <div className="glass empty" style={{ marginBottom: 16 }}>
+          <b>Microfonul nu merge aici.</b>
+          <span>{!micSupported ? MIC_MSG.unsupported : MIC_MSG.insecure} Până atunci poți scrie răspunsurile.</span>
+        </div>
+      )}
+      <div className="tiles2">
+        <button className="tile tilt big" style={C('var(--p3)')} onClick={() => nav('/vorbeste/60')}>
+          <Icon k="vorbeste" s={34} />
+          <b>Vorbește 60 de secunde</b>
+          <span>Primești un subiect și vorbești un minut. Claude îți arată unde te-ai blocat și ce cuvinte de legătură ți-au lipsit.</span>
+          <em>{S.speak || 0} antrenamente făcute</em>
+        </button>
+        <button className="tile tilt big" style={C('var(--p1)')} onClick={() => nav('/vorbeste/scenarii')}>
+          <Icon k="clasament" s={34} />
+          <b>Scenarii din viața reală</b>
+          <span>Interviu, restaurant, aeroport, suport tehnic… joci rolul tău cu Claude.</span>
+          <em>{S.scen || 0} scenarii terminate</em>
+        </button>
+        <button className="tile tilt big" style={C('var(--p4)')} onClick={() => nav('/vorbeste/fraze')}>
+          <Icon k="exerseaza" s={34} />
+          <b>Fraze de salvare</b>
+          <span>Expresii care îți câștigă timp când te blochezi: „Let me think…”, „What I mean is…”.</span>
+          <em>
+            {Object.keys(S.rescue).length} din {content().rescue.length} stăpânite
+          </em>
+        </button>
+        <button className="tile tilt big" style={C('var(--p6)')} onClick={() => nav('/vorbeste/pronuntie')}>
+          <Icon k="vorbeste" s={34} />
+          <b>Pronunție</b>
+          <span>Spui o propoziție la microfon și vezi exact ce cuvinte n-au fost înțelese.</span>
+          <em>{S.pron || 0} propoziții perfecte</em>
+        </button>
+      </div>
+    </>
+  )
+}
+
+/* ---------- Vorbește 60 de secunde ---------- */
+export function Speak60() {
+  usePaint('var(--p3)')
+  const [n, setN] = useState(0)
+  return <Speak60Inner key={n} other={() => setN(n + 1)} />
+}
+function Speak60Inner({ other }: { other: () => void }) {
+  const S = getS()
+  const tp = useMemo(() => {
+    const T = content().speakTopics
+    return pick([...T.generic, ...S.interests.flatMap((i) => T[i] || [])])
+  }, [S.interests])
+  const d = useDictation()
+  const [txt, setTxt] = useState('')
+  const [left, setLeft] = useState(60)
+  const [phase, setPhase] = useState<'idle' | 'run' | 'done'>('idle')
+  const [res, setRes] = useState<ReactNode>(null)
+  const [aiRes, setAiRes] = useState<ReactNode>(null)
+  const txtRef = useRef('')
+  txtRef.current = txt
+  const leftRef = useRef(60)
+  leftRef.current = left
+
+  useEffect(() => {
+    if (phase !== 'run') return
+    const t = setInterval(() => setLeft((x) => x - 1), 1000)
+    return () => clearInterval(t)
+  }, [phase])
+  useEffect(() => {
+    if (phase === 'run' && left <= 0) finish()
+  }, [left]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const start = () => {
+    if (phase === 'run') return finish()
+    setPhase('run')
+    if (d.supported) {
+      const base = txt
+      d.start((t) => setTxt((base + ' ' + t).trim()))
+    }
+  }
+  async function finish() {
+    if (phase === 'done') return
+    setPhase('done')
+    d.stop()
+    await new Promise((r) => setTimeout(r, 300))
+    const text = txtRef.current.trim(),
+      secs = 60 - Math.max(0, leftRef.current)
+    if (!text) {
+      setRes(<p className="note">N-am prins niciun cuvânt. Mai încearcă o dată.</p>)
+      setPhase('idle')
+      setLeft(60)
+      return
+    }
+    const w = text.split(/\s+/).length,
+      wpm = Math.round((w / Math.max(10, secs)) * 60),
+      low = ' ' + norm(text) + ' ',
+      fill = ['um', 'uh', 'er', 'like', 'you know', 'so so'].reduce((a, f) => a + (low.split(' ' + f + ' ').length - 1), 0),
+      links = LINK2.filter((l) => low.includes(' ' + l + ' '))
+    addXP(40)
+    update((s) => {
+      s.speak = (s.speak || 0) + 1
+      s.days[today()] = (s.days[today()] || 0) + Math.max(1, secs / 60)
+    })
+    checkBadges()
+    setRes(
+      <>
+        <div className="kpis mini">
+          <div>
+            <b>{w}</b>
+            <span>cuvinte</span>
+          </div>
+          <div>
+            <b>{wpm}</b>
+            <span>cuvinte / minut</span>
+          </div>
+          <div>
+            <b>{links.length}</b>
+            <span>legături folosite</span>
+          </div>
+          <div>
+            <b>{fill}</b>
+            <span>„um / like”</span>
+          </div>
+        </div>
+        <p className="sub">
+          {wpm < 60 ? 'Ritm lent, e normal la început. Folosește frazele de salvare ca să nu taci.' : wpm < 110 ? 'Ritm bun pentru nivelul tău.' : 'Ritm foarte bun!'}{' '}
+          {links.length ? (
+            <>
+              Ai legat ideile cu:{' '}
+              {links.map((l) => (
+                <mark key={l}>{l} </mark>
+              ))}
+              .
+            </>
+          ) : (
+            'N-ai folosit niciun cuvânt de legătură. Încearcă „because”, „so”, „but”.'
+          )}
+        </p>
+      </>,
+    )
+    if (!ai().available()) return
+    setAiRes(<p className="note">Claude îți analizează răspunsul…</p>)
+    try {
+      const j = await ai().analyzeSpeech(S.level!, tp, text, secs)
+      j.fixes.forEach((f) => addMist({ sec: 'Conversație', q: 'Vorbește 60 s: ' + tp, your: f.wrong, right: f.right, why: f.why }))
+      update(() => {})
+      setAiRes(
+        <div className={`fb ${j.score >= 6 ? 'ok' : 'no'}`}>
+          <b>{j.score}/10.</b> {j.summary}
+          {j.fixes.length > 0 && <FixList fx={j.fixes} />}
+          {j.links.length > 0 && (
+            <p>
+              <b>Legături care te-ar fi ajutat:</b>{' '}
+              {j.links.map((l) => (
+                <mark key={l}>{l} </mark>
+              ))}
+            </p>
+          )}
+          {j.phrases.length > 0 && (
+            <>
+              <p>
+                <b>Fraze pentru data viitoare:</b>
+              </p>
+              <ul className="wl">
+                {j.phrases.map((p) => (
+                  <li key={p[0]}>
+                    <b>{p[0]}</b> · {p[1]}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div>
+            Variantă mai bună: <mark>{j.better}</mark>
+          </div>
+        </div>,
+      )
+    } catch (e) {
+      setAiRes(<p className="note">{aiErrorMsg(e)}</p>)
+    }
+  }
+
+  return (
+    <>
+      <Back />
+      <div className="card">
+        <span className="tag">Vorbește 60 de secunde · nivel {S.level}</span>
+        <p className="mid" style={{ margin: '4px 0' }}>
+          {tp}
+        </p>
+        <p className="sub">
+          Începe cu:{' '}
+          {['I think that…', 'In my opinion…', 'Let me think for a second…', 'The thing is…'].map((x) => (
+            <mark key={x}>{x} </mark>
+          ))}
+        </p>
+        <div className="spk">
+          <Ring p={(left / 60) * 100} c="var(--p3)" big={left} small="secunde" />
+          <div className="row" style={{ margin: 0 }}>
+            <button className="go big3d" disabled={phase === 'done'} onClick={start}>
+              {phase === 'run' ? '■ Oprește' : d.supported ? '● Începe să vorbești' : '▶ Pornește cronometrul'}
+            </button>
+            <button className="glassbtn" onClick={other}>
+              Alt subiect
+            </button>
+          </div>
+        </div>
+        <MicNote d={d} />
+        <textarea rows={5} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={d.supported ? 'Aici apare ce spui…' : 'Scrie ce ai spune, ca și cum ai vorbi…'} />
+        <div className="row">
+          <button className="go" disabled={phase !== 'run'} onClick={finish}>
+            Gata, analizează
+          </button>
+        </div>
+        <div>
+          {res}
+          <div>{aiRes}</div>
+          {phase === 'done' && (
+            <div className="row">
+              <button className="go" onClick={other}>
+                Încă un subiect
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ---------- Fraze de salvare ---------- */
+export function RescueList() {
+  usePaint('var(--p4)')
+  const nav = useNavigate()
+  const { S } = useApp()
+  const R = content().rescue
+  const cats = [...new Set(R.map((r) => r.cat))]
+  return (
+    <>
+      <Back />
+      <header className="phead">
+        <h1 className="mega sm">Fraze de salvare</h1>
+        <p className="lead">Când te blochezi, nu tăcea: spune una dintre frazele astea și câștigi timp să te gândești.</p>
+      </header>
+      <div className="row" style={{ margin: '0 0 16px' }}>
+        <button className="go" onClick={() => nav('/vorbeste/fraze/exersare')}>
+          Exersează: ce spui când…?
+        </button>
+      </div>
+      {cats.map((c) => (
+        <div className="card" key={c}>
+          <h3>{c}</h3>
+          <table>
+            <tbody>
+              {R.filter((r) => r.cat === c).map((r) => (
+                <tr key={r.en}>
+                  <td>
+                    <b>{r.en}</b>
+                    <br />
+                    <span className="note">
+                      {r.ro} · {r.when}
+                    </span>
+                  </td>
+                  <td>
+                    {S.rescue[r.en] ? <span className="done">✓ </span> : null}
+                    <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(r.en)}>
+                      ▶
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </>
+  )
+}
+
+export function RescueQuiz() {
+  usePaint('var(--p4)')
+  const nav = useNavigate()
+  const R = content().rescue
+  const [round, setRound] = useState(0)
+  const qs = useMemo(() => shuffle(R).slice(0, 8), [round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [i, setI] = useState(0)
+  const [ok, setOk] = useState(0)
+  const [ans, setAns] = useState<boolean | null>(null)
+  const doneRef = useRef(-1)
+  const end = i >= qs.length
+  useEffect(() => {
+    if (!end || doneRef.current === round) return
+    doneRef.current = round
+    addXP(ok * 5)
+    update(() => {})
+    checkBadges()
+    if (ok >= 6) confetti()
+  }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (end)
+    return (
+      <>
+        <Back />
+        <div className="card">
+          <span className="tag">Gata</span>
+          <div className="big">
+            {ok} din {qs.length}
+          </div>
+          <p className="sub">Frazele știute apar cu ✓ în listă. Folosește-le data viitoare când vorbești 60 de secunde.</p>
+          <div className="row">
+            <button
+              className="go"
+              onClick={() => {
+                setRound(round + 1)
+                setI(0)
+                setOk(0)
+              }}
+            >
+              Încă o rundă
+            </button>
+            <button className="glassbtn" onClick={() => nav('/vorbeste/fraze')}>
+              Vezi frazele
+            </button>
+          </div>
+        </div>
+      </>
+    )
+  const q = qs[i]
+  return (
+    <>
+      <Back />
+      <div className="lhead">
+        <div className="bar">
+          <i style={{ width: (i / qs.length) * 100 + '%' }} />
+        </div>
+      </div>
+      <div className="card" key={round + '-' + i}>
+        <span className="tag">Ce spui când…</span>
+        <p className="mid">{q.when.toLowerCase()}?</p>
+        <Options
+          options={[q.en, ...shuffle(R.filter((r) => r.en !== q.en)).slice(0, 3).map((r) => r.en)]}
+          correct={q.en}
+          onDone={(good) => {
+            if (good) update((s) => (s.rescue[q.en] = 1))
+            say(q.en)
+            setAns(good)
+          }}
+        />
+        {ans !== null && (
+          <Feedback
+            ok={ans}
+            onNext={() => {
+              setOk(ok + (ans ? 1 : 0))
+              setAns(null)
+              setI(i + 1)
+            }}
+          >
+            <mark>{q.en}</mark> = {q.ro}
+          </Feedback>
+        )}
+      </div>
+    </>
+  )
+}
+
+/* ---------- Pronunție ---------- */
+export function Pron() {
+  usePaint('var(--p6)')
+  const [n, setN] = useState(0)
+  return <PronInner key={n} other={() => setN(n + 1)} />
+}
+function PronInner({ other }: { other: () => void }) {
+  const S = getS()
+  const sent = useMemo(() => {
+    const own = Object.values(content().lessons)
+      .filter((l) => l.lv === S.level)
+      .flatMap((l) => l.sent.map((s) => s[1]))
+    return pick([...content().pron[S.level!], ...own])
+  }, [S.level])
+  const d = useDictation()
+  const [heard, setHeard] = useState<string | null>(null)
+  const [okSet, setOkSet] = useState<Set<number> | null>(null)
+  const [p, setP] = useState<number | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const compare = (h: string) => {
+    const T = norm(sent).split(' ').filter(Boolean),
+      H = norm(h).split(' ').filter(Boolean)
+    const L = Array.from({ length: T.length + 1 }, () => Array(H.length + 1).fill(0))
+    for (let i = T.length - 1; i >= 0; i--) for (let j = H.length - 1; j >= 0; j--) L[i][j] = T[i] === H[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+    const ok = new Set<number>()
+    let i = 0,
+      j = 0
+    while (i < T.length && j < H.length) {
+      if (T[i] === H[j]) {
+        ok.add(i)
+        i++
+        j++
+      } else if (L[i + 1][j] >= L[i][j + 1]) i++
+      else j++
+    }
+    const pc = T.length ? Math.round((ok.size / T.length) * 100) : 0
+    setHeard(h)
+    setOkSet(ok)
+    if (!h) return
+    setP(pc)
+    if (pc >= 90) {
+      update((s) => (s.pron = (s.pron || 0) + 1))
+      addXP(15)
+      confetti()
+    } else addXP(5)
+    update(() => {})
+    checkBadges()
+  }
+
+  let k = 0
+  const words = sent.split(/\s+/)
+  return (
+    <>
+      <Back />
+      <div className="card">
+        <span className="tag">Pronunție · nivel {S.level}</span>
+        <p className="big" style={{ fontSize: 'clamp(26px,5vw,38px)' }}>
+          {okSet
+            ? words.map((w, x) => {
+                const n = norm(w)
+                if (!n) return <span key={x}>{w} </span>
+                const c = okSet.has(k) ? 'pw ok' : 'pw no'
+                k++
+                return (
+                  <span key={x}>
+                    <span className={c}>{w}</span>{' '}
+                  </span>
+                )
+              })
+            : sent}
+        </p>
+        <div className="row">
+          <button className="say" onClick={() => say(sent, 0.75)}>
+            ▶ Ascultă rar
+          </button>
+          {d.supported && (
+            <button
+              className="go big3d"
+              onClick={() => {
+                if (d.on) return d.stop()
+                let last = ''
+                d.start(
+                  (t) => (last = t),
+                  (fin) => {
+                    clearTimeout(timer.current)
+                    compare(fin || last)
+                  },
+                )
+                timer.current = setTimeout(() => d.stop(), 12000)
+              }}
+            >
+              {d.on ? '■ Am terminat' : heard !== null ? '● Spune din nou' : '● Spune propoziția'}
+            </button>
+          )}
+          <button className="glassbtn" onClick={other}>
+            Altă propoziție
+          </button>
+        </div>
+        {!d.supported && <p className="micnote err">{d.why || 'Pronunția are nevoie de microfon. Merge în Chrome, Edge și Safari.'}</p>}
+        {d.supported && <MicNote d={d} />}
+        <p className="sub">{heard === null ? '' : heard ? `Am înțeles: „${heard}”` : 'N-am auzit nimic. Verifică microfonul și mai încearcă.'}</p>
+        {p !== null && heard && (
+          <div className={`fb ${p >= 90 ? 'ok' : 'no'}`}>
+            <b>{p}% din cuvinte recunoscute.</b>{' '}
+            {p >= 90 ? 'Excelent, ai fost înțeles perfect!' : 'Cuvintele roșii n-au fost recunoscute. Ascultă-le rar (▶), repetă-le de câteva ori, apoi spune toată propoziția din nou.'}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+/* ---------- Scenarii ---------- */
+export function ScenList() {
+  usePaint('var(--p1)')
+  const nav = useNavigate()
+  const { S } = useApp()
+  const on = ai().available()
+  const pref = S.interests.includes('IT și programare') ? ['interviu', 'helpdesk', 'echipa'] : []
+  const list = [...content().scenarios].sort((a, b) => (pref.includes(b.id) ? 1 : 0) - (pref.includes(a.id) ? 1 : 0))
+  return (
+    <>
+      <Back />
+      <header className="phead">
+        <h1 className="mega sm">Scenarii</h1>
+        <p className="lead">
+          Claude joacă un rol, tu pe al tău. {on ? 'Primești corectări pe loc și o notă la final.' : 'Scenariile au nevoie de Claude, care nu e disponibil acum.'}
+        </p>
+      </header>
+      <div className="lgrid">
+        {list.map((s) => (
+          <button key={s.id} className="lcard tilt" style={C('var(--p1)')} disabled={!on} onClick={() => nav('/vorbeste/scenarii/' + s.id)}>
+            <b>{s.title}</b>
+            <small>{s.desc}</small>
+            <span className="st">{S.scenDone[s.id] ? `✓ ${S.scenDone[s.id]}/10` : 'joacă'}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+type Line = { id: number; cls: '' | 'me' | 'tip'; node: ReactNode }
+const MAXT = 6
+export function ScenPlay() {
+  usePaint('var(--p1)')
+  const { id = '' } = useParams()
+  const sc = content().scenarios.find((s) => s.id === id)
+  const nav = useNavigate()
+  const lv = getS().level!
+  const [lines, setLines] = useState<Line[]>([])
+  const [v, setV] = useState('')
+  const [busy, setBusy] = useState(true)
+  const [turns, setTurns] = useState(0)
+  const [end, setEnd] = useState<ReactNode>(null)
+  const hist = useRef<ChatMsg[]>([])
+  const n = useRef(0)
+  const started = useRef(false)
+  const endRef = useRef<HTMLDivElement>(null)
+  const add = (cls: Line['cls'], node: ReactNode) => {
+    const k = ++n.current
+    setLines((l) => [...l, { id: k, cls, node }])
+    return k
+  }
+  const replace = (k: number, node: ReactNode) => setLines((l) => l.map((x) => (x.id === k ? { ...x, node } : x)))
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [lines])
+
+  const who = sc ? sc.role.split(' ').slice(1, 3).join(' ') : ''
+  const callC = async () => {
+    const th = add('', '…')
+    try {
+      const j = await ai().scenarioTurn(sc!.id, lv, hist.current)
+      hist.current.push({ role: 'assistant', content: j.reply })
+      replace(
+        th,
+        <>
+          <b>{who}:</b> {j.reply}{' '}
+          <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(j.reply)}>
+            ▶
+          </button>
+        </>,
+      )
+      say(j.reply)
+      if (j.fixes.length || j.tip)
+        add(
+          'tip',
+          <>
+            {j.fixes.length > 0 && <FixList fx={j.fixes} />}
+            {j.tip && <span className="note">{j.tip}</span>}
+          </>,
+        )
+      j.fixes.forEach((f: Fix) => addMist({ sec: 'Conversație', q: 'Scenariu: ' + sc!.title, your: f.wrong, right: f.right, why: f.why }))
+      update(() => {})
+    } catch (e) {
+      replace(th, <span className="note">{aiErrorMsg(e)}</span>)
+    }
+  }
+  useEffect(() => {
+    if (!sc || started.current) return
+    started.current = true
+    callC().then(() => setBusy(false))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!sc) return <NotFound />
+
+  const send = async () => {
+    const t = v.trim()
+    if (!t || busy) return
+    setBusy(true)
+    setV('')
+    add('me', t)
+    const nt = turns + 1
+    setTurns(nt)
+    hist.current.push({ role: 'user', content: t })
+    if (nt >= MAXT) {
+      setEnd(<p className="note">Claude îți pregătește nota…</p>)
+      try {
+        const j = await ai().scenarioScore(sc.id, lv, hist.current)
+        update((s) => {
+          s.scen = (s.scen || 0) + 1
+          s.scenDone[sc.id] = Math.max(j.score, s.scenDone[sc.id] || 0)
+          s.days[today()] = (s.days[today()] || 0) + 5
+        })
+        addXP(60)
+        update(() => {})
+        checkBadges()
+        if (j.score >= 7) confetti()
+        setEnd(
+          <div className={`fb ${j.score >= 6 ? 'ok' : 'no'}`} style={{ width: '100%' }}>
+            <b>{j.score}/10.</b> {j.summary}
+            <ul className="wl">
+              {sc.goals.map((g, i) => (
+                <li key={g}>
+                  {j.done[i] ? '✓' : '✗'} {g}
+                </li>
+              ))}
+            </ul>
+            {j.improve.length > 0 && (
+              <>
+                <p>
+                  <b>Data viitoare:</b>
+                </p>
+                <ul className="wl">
+                  {j.improve.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <div className="row">
+              <button className="go" onClick={() => nav('/vorbeste/scenarii')}>
+                Alt scenariu
+              </button>
+            </div>
+          </div>,
+        )
+      } catch (e) {
+        setEnd(
+          <>
+            <p className="note">Nu am putut calcula nota acum. {aiErrorMsg(e)}</p>
+            <button className="go" onClick={() => nav('/vorbeste/scenarii')}>
+              Înapoi la scenarii
+            </button>
+          </>,
+        )
+      }
+      return
+    }
+    await callC()
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <div className="lhead">
+        <button className="ghost" onClick={() => nav('/vorbeste/scenarii')}>
+          ← Scenarii
+        </button>
+        <div className="bar">
+          <i style={{ width: (turns / MAXT) * 100 + '%' }} />
+        </div>
+      </div>
+      <div className="card">
+        <span className="tag">{sc.title}</span>
+        <p className="sub">{sc.desc}</p>
+        <ul className="goals">
+          {sc.goals.map((g) => (
+            <li key={g}>{g}</li>
+          ))}
+        </ul>
+        <div className="chat">
+          {lines.map((l) => (
+            <div key={l.id} className={'msg ' + l.cls}>
+              {l.node}
+            </div>
+          ))}
+          <div ref={endRef} />
+        </div>
+        <div className="row">
+          {end || (
+            <>
+              <input
+                type="text"
+                autoComplete="off"
+                placeholder="Răspunde în engleză…"
+                style={{ flex: '1 1 220px' }}
+                value={v}
+                onChange={(e) => setV(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && send()}
+              />
+              <MicButton value={v} onChange={setV} />
+              <button className="go" disabled={busy} onClick={send}>
+                Trimite
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}

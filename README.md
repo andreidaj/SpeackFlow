@@ -2,7 +2,9 @@
 
 Aplicație pentru tineri care vor să învețe engleza ușor și să nu se mai blocheze când vorbesc: vocabular, legarea cuvintelor, gramatică, ascultare și conversație, pe nivelul fiecăruia (A1 → B2).
 
-> **Stadiu:** prototip funcțional. Merge online, în browser și pe telefon, găzduit de Claude. Ca să devină o aplicație publică (domeniu propriu, conturi pentru oricine, magazinele de aplicații) urmează pașii din [`docs/CE-MAI-E-DE-FACUT.md`](docs/CE-MAI-E-DE-FACUT.md).
+> **Stadiu:** aplicația React e în `app/`, baza de date în `supabase/`, scripturile în `scripts/`. Test pe calculator, cu Docker: [`docs/TEST-LOCAL.md`](docs/TEST-LOCAL.md). Lansarea reală: [`docs/PORNIRE.md`](docs/PORNIRE.md).
+>
+> Înainte: prototip funcțional. Merge online, în browser și pe telefon, găzduit de Claude. Ca să devină o aplicație publică (domeniu propriu, conturi pentru oricine, magazinele de aplicații) urmează pașii din [`docs/CE-MAI-E-DE-FACUT.md`](docs/CE-MAI-E-DE-FACUT.md).
 
 ## Ce găsești în folder
 

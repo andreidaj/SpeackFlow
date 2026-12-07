@@ -1,0 +1,77 @@
+import type { Level } from '../content/types'
+import type { Pair } from '../lib/util'
+
+export type Score = Record<string, Pair>
+
+export interface SessionRec {
+  d: string
+  id: string
+  title: string
+  mins: number
+  score: Score
+}
+
+export interface Mistake {
+  k: string
+  t: string
+  item?: unknown
+  sec: string
+  lid?: string
+  d: string
+  n: number
+  fixed?: string | false
+  q: string
+  your: string
+  right: string
+  why: string
+  topic?: string
+}
+
+/** Tot progresul unui utilizator (obiectul `S` din prototip). */
+export interface State {
+  level: Level | null
+  mins: number | null
+  done: Record<string, boolean>
+  learned: Record<string, string>
+  days: Record<string, number>
+  sessions: SessionRec[]
+  mist: Mistake[]
+  articles: { d: string; title: string; topic: string; lv: Level; p: number }[]
+  xp: number
+  xpw: Record<string, number>
+  badges: Record<string, string>
+  stars: Record<string, number>
+  srs: Record<string, { b: number; due: string }>
+  chal: Record<string, { ok: boolean }>
+  interests: string[]
+  intAsked: boolean
+  speak: number
+  scen: number
+  scenDone: Record<string, number>
+  pron: number
+  rescue: Record<string, number>
+}
+
+export const BLANK = (): State => ({
+  level: null,
+  mins: null,
+  done: {},
+  learned: {},
+  days: {},
+  sessions: [],
+  mist: [],
+  articles: [],
+  xp: 0,
+  xpw: {},
+  badges: {},
+  stars: {},
+  srs: {},
+  chal: {},
+  interests: [],
+  intAsked: false,
+  speak: 0,
+  scen: 0,
+  scenDone: {},
+  pron: 0,
+  rescue: {},
+})
