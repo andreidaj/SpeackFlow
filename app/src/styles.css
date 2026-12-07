@@ -372,3 +372,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 /* ---------- Carduri cu mai multă adâncime ---------- */
 .glass,.card{box-shadow:var(--sh),inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(0,0,0,.15)}
 .tilt.tilting{box-shadow:var(--sh),0 40px 70px -30px color-mix(in srgb,var(--sc) 70%,transparent),inset 0 1px 0 var(--edge)}
+/* mesajul microfonului */
+.micnote{flex-basis:100%;margin:8px 0 0;font-size:14px;font-weight:700;padding:8px 12px;border-radius:12px}
+.micnote.on{color:var(--p6);background:color-mix(in srgb,var(--p6) 12%,transparent)}
+.micnote.on::before{content:"● ";animation:blink 1s steps(2) infinite}
+.micnote.err{color:var(--ink);background:color-mix(in srgb,var(--p7) 16%,transparent);border:1px solid color-mix(in srgb,var(--p7) 40%,transparent)}
+@keyframes blink{50%{opacity:0}}

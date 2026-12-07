@@ -253,21 +253,30 @@ export function BadgeGrid() {
  */
 export function MicButton({ value, onChange, onUsed }: { value: string; onChange: (v: string) => void; onUsed?: () => void }) {
   const d = useDictation()
-  if (!d.supported) return null
   return (
-    <button
-      className="mic"
-      type="button"
-      onClick={() => {
-        if (d.on) return d.stop()
-        const base = value
-        onUsed?.()
-        d.start((t) => onChange((base + ' ' + t).trim()))
-      }}
-    >
-      {d.on ? '■ Oprește' : '● Vorbește'}
-    </button>
+    <>
+      <button
+        className="mic"
+        type="button"
+        onClick={() => {
+          if (d.on) return d.stop()
+          const base = value
+          onUsed?.()
+          d.start((t) => onChange((base + ' ' + t).trim()))
+        }}
+      >
+        {d.on ? '■ Oprește' : '● Vorbește'}
+      </button>
+      <MicNote d={d} />
+    </>
   )
+}
+
+/** Mesajul de sub microfon: „Te ascult…” sau de ce nu merge. */
+export function MicNote({ d }: { d: { on: boolean; error: string } }) {
+  if (d.on) return <p className="micnote on">Te ascult… vorbește în engleză, apoi apasă Oprește.</p>
+  if (d.error) return <p className="micnote err" role="alert">{d.error}</p>
+  return null
 }
 
 export const Loading = ({ title, sub, progress }: { title: string; sub: string; progress?: number }) => (

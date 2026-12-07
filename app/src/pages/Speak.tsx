@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
 import { addMist, addXP, checkBadges } from '../state/logic'
-import { FixList, Icon, MicButton, Options, Ring, usePaint, Feedback, type Fix } from '../ui/common'
+import { FixList, Icon, MicButton, MicNote, Options, Ring, usePaint, Feedback, type Fix } from '../ui/common'
 import { LINK2, norm, pick, shuffle, today } from '../lib/util'
-import { micSupported, say, useDictation } from '../lib/speech'
+import { MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
 import { confetti } from '../lib/fx'
 import { ai, aiErrorMsg, type ChatMsg } from '../ai'
 import { NotFound } from './Lessons'
@@ -32,10 +32,10 @@ export function SpeakHub() {
         <h1 className="mega sm">Vorbește</h1>
         <p className="lead">Aici lucrezi direct la blocaj: vorbești, primești corectări și înveți frazele care te scot din încurcătură.</p>
       </header>
-      {!micSupported && (
+      {(!micSupported || !window.isSecureContext) && (
         <div className="glass empty" style={{ marginBottom: 16 }}>
-          <b>Microfonul nu e disponibil în acest browser.</b>
-          <span>Merge în Chrome, Edge și Safari. Până atunci poți scrie răspunsurile, iar pronunția are nevoie de microfon.</span>
+          <b>Microfonul nu merge aici.</b>
+          <span>{!micSupported ? MIC_MSG.unsupported : MIC_MSG.insecure} Până atunci poți scrie răspunsurile.</span>
         </div>
       )}
       <div className="tiles2">
@@ -237,6 +237,7 @@ function Speak60Inner({ other }: { other: () => void }) {
             </button>
           </div>
         </div>
+        <MicNote d={d} />
         <textarea rows={5} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={d.supported ? 'Aici apare ce spui…' : 'Scrie ce ai spune, ca și cum ai vorbi…'} />
         <div className="row">
           <button className="go" disabled={phase !== 'run'} onClick={finish}>
@@ -492,7 +493,8 @@ function PronInner({ other }: { other: () => void }) {
             Altă propoziție
           </button>
         </div>
-        {!d.supported && <p className="note">Pronunția are nevoie de microfon. Merge în Chrome, Edge și Safari.</p>}
+        {!d.supported && <p className="micnote err">{d.why || 'Pronunția are nevoie de microfon. Merge în Chrome, Edge și Safari.'}</p>}
+        {d.supported && <MicNote d={d} />}
         <p className="sub">{heard === null ? '' : heard ? `Am înțeles: „${heard}”` : 'N-am auzit nimic. Verifică microfonul și mai încearcă.'}</p>
         {p !== null && heard && (
           <div className={`fb ${p >= 90 ? 'ok' : 'no'}`}>
