@@ -6,6 +6,8 @@
   Lista e în `supabase/domenii-email-temporare.json`, pentru aplicație, și în tabelul `blocked_email_domains`, pentru baza de date. Un domeniu nou îl adaugi din Supabase → Table Editor → `blocked_email_domains`.
 
 ## Ce trebuie făcut înainte de lansare: un serviciu de trimis emailuri
+
+**Pașii exacți pentru speakflow.win sunt în [`LANSARE.md`](LANSARE.md), la secțiunea 4.**
 Supabase trimite gratuit emailuri **doar către membrii proiectului tău** și doar câteva pe oră. Pentru utilizatori reali ai nevoie de un serviciu de email (SMTP). Recomandarea mea e **Resend**. Planul gratuit are în jur de 3.000 de emailuri pe lună și 100 pe zi, suficient la început ([prețuri](https://resend.com/pricing)).
 
 Ai nevoie de **domeniul tău** (de exemplu `speakflow.ro`), pentru că Resend trimite către oricine doar de pe un domeniu verificat.

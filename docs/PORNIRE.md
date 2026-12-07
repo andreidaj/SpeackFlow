@@ -1,5 +1,7 @@
 # Cum pornești aplicația reală (pașii 2–5)
 
+> Pentru domeniu, Vercel și emailuri vezi [`LANSARE.md`](LANSARE.md).
+
 Codul e gata. Ce urmează are nevoie de conturile tale, așa că pașii de mai jos îi faci tu (sau îi facem împreună). Durează în jur de o oră, o singură dată.
 
 Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
