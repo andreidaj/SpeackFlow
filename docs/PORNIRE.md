@@ -11,7 +11,7 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
 2. În terminal, din folderul proiectului:
    ```bash
    npx supabase login
-   npx supabase link --project-ref <codul-proiectului>   # îl vezi în adresa proiectului: supabase.com/dashboard/project/<cod>
+   npx supabase link --project-ref odxuazkhvglrtrulmxvj  # îți cere parola bazei de date
    npx supabase db push                                  # creează tabelele și regulile de acces
    ```
 3. **Autentificarea** (Supabase → Authentication):
@@ -51,13 +51,13 @@ npm run publish -- a1-3 a1-4      # publică lecțiile verificate
 Corecturile se fac în `continut/lectii-generate/<id>.json`, apoi `npm run import`.
 
 ## 5. Aplicația pe calculator
+Legătura cu proiectul Supabase e deja în `app/.env` (adresa proiectului și cheia publică „publishable”).
 ```bash
 cd app
-cp .env.example .env.local   # completează VITE_SUPABASE_URL și VITE_SUPABASE_ANON_KEY
 npm install
-npm run dev                  # deschide http://localhost:5173
+npm run dev                  # deschide http://localhost:5173, legată de Supabase-ul real
 ```
-Fără `.env.local`, aplicația merge „fără cont”, cu cele 6 lecții scrise.
+`npm run dev:docker` folosește în continuare Supabase din Docker, pentru teste.
 
 ## Ce urmează (Faza 2)
 Publicarea pe Vercel: proiect nou din GitHub, cu **Root Directory** = `app` și aceleași două variabile `VITE_SUPABASE_...`. Apoi domeniul și partea legală.

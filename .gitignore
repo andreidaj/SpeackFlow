@@ -4,6 +4,7 @@ node_modules/
 .DS_Store
 dist/
 !.env.example
+!app/.env
 !app/.env.docker
 !app/.env.telefon
 supabase/.branches/
