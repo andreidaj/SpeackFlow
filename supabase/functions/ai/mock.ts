@@ -1,0 +1,43 @@
+// Răspunsuri de test, folosite când AI_MOCK=1 (pe calculator, fără cheie API și fără costuri).
+// Arată la fel ca răspunsurile adevărate, ca să poți încerca toate ecranele aplicației.
+
+// deno-lint-ignore no-explicit-any
+export function mock(action: string, b: any) {
+  const fix = { wrong: 'I am agree', right: 'I agree', why: '(test) „agree” e verb, deci nu are nevoie de „am”.' }
+  switch (action) {
+    case 'eval':
+      return { score: 7, good: '(test) Răspunsul are sens și răspunde la întrebare.', fixes: [fix], better: 'I agree, because it helps me learn faster.' }
+    case 'speech':
+      return {
+        score: 6,
+        summary: '(test) Ai vorbit fără pauze lungi. Încearcă să legi ideile cu „because”.',
+        fixes: [fix],
+        links: ['because', 'however'],
+        phrases: [['In my opinion', 'În opinia mea'], ['The thing is', 'Chestia e că'], ['For example', 'De exemplu']],
+        better: 'In my opinion, this is important because it changes how we live.',
+      }
+    case 'scenario': {
+      const n = Array.isArray(b?.history) ? b.history.length : 0
+      return { reply: n ? `(test) Thank you! Can you tell me more? (turn ${Math.ceil(n / 2) + 1})` : '(test) Hello! Welcome. How can I help you today?', fixes: n ? [fix] : [], tip: n ? '(test) Folosește propoziții scurte.' : '' }
+    }
+    case 'scenario-score':
+      return { score: 8, summary: '(test) Ai dus conversația până la capăt.', done: [true, true, false, true], improve: ['(test) Pune mai multe întrebări.'] }
+    case 'article':
+      return {
+        id: 'art-' + Date.now(),
+        lv: b?.lv ?? 'A2',
+        topic: b?.topic ?? 'Programare',
+        title: '(test) What Is an App?',
+        intro: '(test) Un text scurt despre aplicații.',
+        p: ['An app is a small program. You use apps on your phone every day.', 'Developers write apps with code. They test the app before people use it.'],
+        gl: [['program', 'program'], ['developer', 'programator'], ['code', 'cod'], ['test', 'a testa']],
+        qs: [
+          ['What is an app?', 'A small program', ['A phone', 'A game console'], '(test) Paragraful 1.'],
+          ['Who writes apps?', 'Developers', ['Teachers', 'Doctors'], '(test) Paragraful 2.'],
+          ['What do developers do before people use the app?', 'They test it', ['They sell the phone', 'They delete it'], '(test) Paragraful 2.'],
+        ],
+        open: 'Which app do you use the most and why?',
+      }
+  }
+  return null
+}

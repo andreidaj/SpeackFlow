@@ -4,6 +4,8 @@ Codul e gata. Ce urmează are nevoie de conturile tale, așa că pașii de mai j
 
 Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
 
+> Vrei să încerci totul înainte să-ți faci conturile? Vezi [`TEST-LOCAL.md`](TEST-LOCAL.md): totul rulează pe calculatorul tău, cu Docker.
+
 ## 1. Proiectul Supabase (conturi + bază de date)
 1. Fă-ți cont pe [supabase.com](https://supabase.com) și creează un proiect nou (regiunea **Frankfurt**, aproape de România și în UE, pentru GDPR). Notează parola bazei de date.
 2. În terminal, din folderul proiectului:

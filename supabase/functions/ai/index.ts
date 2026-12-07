@@ -2,13 +2,15 @@
 // Cheia API stă doar aici (secretul ANTHROPIC_API_KEY), iar fiecare utilizator are o limită de cereri pe zi.
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { admin, cors, json, userOf } from '../_shared/http.ts'
+import { mock } from './mock.ts'
 import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreInstruction, speechPrompt } from './prompts.ts'
 
 const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-opus-5-5'
 const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '40')
 const LEVELS = ['A1', 'A2', 'B1', 'B2']
 const ART_T = ['Inteligență artificială', 'Securitate online', 'Programare', 'Telefoane și gadgeturi', 'Jocuri video', 'Internet și rețele sociale', 'Cloud și date', 'Roboți', 'Cariere în IT']
-const client = new Anthropic()
+const MOCK = Deno.env.get('AI_MOCK') === '1'
+const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? 'mock' })
 
 class Fail {
   constructor(
@@ -170,6 +172,10 @@ Deno.serve(async (req) => {
   if (error) return json({ code: 'error' }, 500)
   if (!allowed) return json({ code: 'daily_limit' }, 429)
   try {
+    if (MOCK) {
+      const m = mock(String(body?.action), body)
+      return m ? json(m) : json({ code: 'bad_input' }, 400)
+    }
     return json(await handle(String(body?.action), body))
   } catch (e) {
     if (e instanceof Fail) return json({ code: e.code }, e.status)

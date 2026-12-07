@@ -1,14 +1,43 @@
-# Setări pentru Supabase CLI (folosit doar pe calculator, pentru test și publicare).
+# Setări pentru Supabase CLI: rularea locală în Docker („npx supabase start”) și publicarea.
 project_id = "speakflow"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+port = 54323
+
+# Emailurile trimise local (linkul de intrare) apar aici: http://localhost:54324
+[local_smtp]
+enabled = true
+port = 54324
 
 [auth]
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173"]
+additional_redirect_urls = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# Google merge doar cu un client OAuth real; îl pornești în panoul Supabase la lansare.
 [auth.external.google]
+enabled = false
+
+[edge_runtime]
 enabled = true
-client_id = "env(GOOGLE_CLIENT_ID)"
-secret = "env(GOOGLE_CLIENT_SECRET)"
+policy = "per_worker"
 
 [functions.ai]
+verify_jwt = true
+
+[functions.delete-account]
 verify_jwt = true

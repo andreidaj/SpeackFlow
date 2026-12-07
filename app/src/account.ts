@@ -46,16 +46,6 @@ async function enterCloud(uid: string, fallbackName: string) {
   ])
   if (st.error) throw st.error
   const name = (pr.data?.name as string) || fallbackName
-  const saver = async (s: State) => {
-    const { error } = await sb.from('user_state').upsert({ user_id: uid, state: s, updated_at: new Date().toISOString() })
-    if (error) throw error
-  }
-  if (st.data) replaceState(st.data.state as Partial<State>)
-  setAccount({ mode: 'cloud', uid, name }, saver)
-  // Prima intrare: progresul făcut fără cont pe acest dispozitiv trece în cont.
-  if (!st.data && getS().level) await saver(getS()).catch(() => {})
-  remember('cloud')
-
   let t: ReturnType<typeof setTimeout> | undefined
   const pushLeague = () => {
     clearTimeout(t)
@@ -70,6 +60,17 @@ async function enterCloud(uid: string, fallbackName: string) {
         )
     }, 2500)
   }
+  const saver = async (s: State) => {
+    const { error } = await sb.from('user_state').upsert({ user_id: uid, state: s, updated_at: new Date().toISOString() })
+    if (error) throw error
+    pushLeague()
+  }
+  if (st.data) replaceState(st.data.state as Partial<State>)
+  setAccount({ mode: 'cloud', uid, name }, saver)
+  // Prima intrare: progresul făcut fără cont pe acest dispozitiv trece în cont.
+  if (!st.data && getS().level) await saver(getS()).catch(() => {})
+  remember('cloud')
+
   setXPHook(pushLeague)
   pushLeague()
 }

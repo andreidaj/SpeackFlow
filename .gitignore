@@ -4,3 +4,6 @@ node_modules/
 .DS_Store
 dist/
 !.env.example
+!app/.env.docker
+supabase/.branches/
+supabase/.temp/
