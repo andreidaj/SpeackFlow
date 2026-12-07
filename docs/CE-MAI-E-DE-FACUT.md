@@ -18,11 +18,11 @@ Scopul: o aplicație publică, pe domeniul tău, în care oricine își face con
 ## Pașii, în ordine
 
 ### Faza 1 · Fundația (aplicația web cu conturi)
-- [ ] **1. Proiect nou React + Vite, pus pe GitHub.** Mutăm paginile din prototip în componente (Acasă, Lecții, Vorbește, Exersează, Articole, Evoluție, Clasament, Profil) și păstrăm designul.
-- [ ] **2. Supabase:** proiect nou, autentificare cu email și Google, tabele pentru utilizatori, progres, greșeli, lecții, clasament, cu reguli de acces (fiecare își vede doar datele lui).
-- [ ] **3. Server pentru Claude:** funcții separate pentru corectare, articole, analiza vorbitului și scenarii. Limită de cereri pe utilizator pe zi, ca să controlezi costul.
-- [ ] **4. Pregătirea lecțiilor:** un script care scrie cele 42 de lecții lipsă după `continut/catalog-lectii.json`, le salvează în baza de date și le trimite la verificare. Apoi lecțiile se deschid instant, fără Claude.
-- [ ] **5. Importul conținutului** din folderul `continut/` în baza de date.
+- [x] **1. Proiect nou React + Vite, pus pe GitHub.** Mutăm paginile din prototip în componente (Acasă, Lecții, Vorbește, Exersează, Articole, Evoluție, Clasament, Profil) și păstrăm designul.
+- [ ] **2. Supabase:** *(codul e gata în `supabase/`; rămâne de creat proiectul, vezi [`PORNIRE.md`](PORNIRE.md))* proiect nou, autentificare cu email și Google, tabele pentru utilizatori, progres, greșeli, lecții, clasament, cu reguli de acces (fiecare își vede doar datele lui).
+- [ ] **3. Server pentru Claude:** *(codul e gata în `supabase/functions/`; rămâne cheia API și publicarea)* funcții separate pentru corectare, articole, analiza vorbitului și scenarii. Limită de cereri pe utilizator pe zi, ca să controlezi costul.
+- [ ] **4. Pregătirea lecțiilor:** *(scriptul e gata: `scripts/generate-lessons.mjs`)* un script care scrie cele 42 de lecții lipsă după `continut/catalog-lectii.json`, le salvează în baza de date și le trimite la verificare. Apoi lecțiile se deschid instant, fără Claude.
+- [ ] **5. Importul conținutului** *(scriptul e gata: `scripts/import-content.mjs`)* din folderul `continut/` în baza de date.
 
 ### Faza 2 · Lansarea pe web
 - [ ] **6. Domeniul**, de exemplu `vorbesteliber.ro`, cumpărat de la un registrar și legat la Vercel.
