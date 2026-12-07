@@ -20,7 +20,7 @@ const strength = (b: number | undefined) => ((b ?? 0) >= 3 ? { t: 'fixat', c: 's
 
 /** „Cuvintele mele”: toate cuvintele învățate, cu căutare, filtru pe lecție și pronunție. */
 export function Words() {
-  usePaint('#2f6bff')
+  usePaint('var(--p2)')
   const nav = useNavigate()
   const { S } = useApp()
   const [q, setQ] = useState('')

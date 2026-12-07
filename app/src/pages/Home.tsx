@@ -42,7 +42,7 @@ function ChallengeCard() {
 }
 
 export function Home() {
-  usePaint('#7b4dff')
+  usePaint('var(--p1)')
   const nav = useNavigate()
   const { S, account, syncMsg } = useApp()
   const id = useMemo(() => nextLesson(), [S.done]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -97,7 +97,7 @@ export function Home() {
       </section>
       <div className="stats3">
         <div className="glass stat tilt">
-          <Ring p={(tm / t) * 100} c="#ffc93c" big={tm} small={'din ' + t + ' min'} />
+          <Ring p={(tm / t) * 100} c="var(--p4)" big={tm} small={'din ' + t + ' min'} />
           <div>
             <b>Obiectivul zilei</b>
             <span>{tm >= t ? 'Atins. Bravo!' : `Mai ai ${t - tm} minute`}</span>
@@ -122,19 +122,19 @@ export function Home() {
       </div>
       <ChallengeCard />
       <div className="tiles3">
-        <button className="tile tilt" style={{ '--c': '#e0338a' } as React.CSSProperties} onClick={() => nav('/vorbeste')}>
+        <button className="tile tilt" style={{ '--c': 'var(--p3)' } as React.CSSProperties} onClick={() => nav('/vorbeste')}>
           <Icon k="vorbeste" s={30} />
           <b>Vorbește</b>
           <span>60 de secunde, pronunție și scenarii reale</span>
         </button>
-        <button className="tile tilt" style={{ '--c': '#ff8a1f' } as React.CSSProperties} onClick={() => nav('/exerseaza')}>
+        <button className="tile tilt" style={{ '--c': 'var(--p5)' } as React.CSSProperties} onClick={() => nav('/exerseaza')}>
           <Icon k="exerseaza" s={30} />
           <b>Exersează</b>
           <span>
             {due} de recapitulat · {om.length} greșeli
           </span>
         </button>
-        <button className="tile tilt" style={{ '--c': '#2f6bff' } as React.CSSProperties} onClick={() => nav('/articole')}>
+        <button className="tile tilt" style={{ '--c': 'var(--p2)' } as React.CSSProperties} onClick={() => nav('/articole')}>
           <Icon k="articole" s={30} />
           <b>Articole IT</b>
           <span>Un text nou și întrebări</span>

@@ -78,7 +78,7 @@ function Summary({ run, res }: { run: Run; res: Result }) {
     nx = nextLesson(),
     p = pct(tot(run.score))
   useEffect(() => {
-    paint('#13b26b')
+    paint('var(--p6)')
     if (up || p >= 70) setTimeout(confetti, 200)
   }, [up, p])
   return (

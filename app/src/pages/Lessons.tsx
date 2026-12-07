@@ -11,7 +11,7 @@ import { micSupported } from '../lib/speech'
 let lastTab: Level | null = null
 
 export function Lessons() {
-  usePaint('#2f6bff')
+  usePaint('var(--p2)')
   const nav = useNavigate()
   const { S } = useApp()
   const lv = S.level!

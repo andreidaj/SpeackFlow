@@ -6,11 +6,13 @@ import { update, useApp } from '../state/store'
 import { BadgeGrid, usePaint } from '../ui/common'
 import { pct, tot } from '../lib/util'
 import { deleteAccount, logout } from '../account'
+import { getPalette, PALETTES, setPalette } from '../lib/theme'
 
 export function Profile() {
-  usePaint('#13b26b')
+  usePaint('var(--p6)')
   const nav = useNavigate()
   const { S, account } = useApp()
+  const [pal, setPal] = useState(getPalette)
   const ss = S.sessions,
     t = ss.reduce<[number, number]>(
       (a, s) => {
@@ -88,6 +90,32 @@ export function Profile() {
           {[5, 10, 15, 20].map((m) => (
             <button key={m} className={`chip${m === S.mins ? ' sel' : ''}`} onClick={() => update((s) => (s.mins = m))}>
               {m} minute
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="glass setcard">
+        <h3>Culori</h3>
+        <p className="sub">Alege tema care îți place. Se schimbă imediat.</p>
+        <div className="palettes">
+          {PALETTES.map((p) => (
+            <button
+              key={p.id}
+              className={`palette${p.id === pal ? ' sel' : ''}`}
+              style={{ background: p.bg }}
+              aria-pressed={p.id === pal}
+              onClick={() => {
+                setPalette(p.id)
+                setPal(p.id)
+              }}
+            >
+              <span className="dots">
+                {p.dots.map((d) => (
+                  <i key={d} style={{ background: d }} />
+                ))}
+              </span>
+              <b>{p.name}</b>
+              <small>{p.desc}</small>
             </button>
           ))}
         </div>

@@ -5,7 +5,7 @@ import { dshort, weekKey } from '../lib/util'
 import { leagueRows, type LeagueRow } from '../account'
 
 export function League() {
-  usePaint('#ffc93c')
+  usePaint('var(--p4)')
   const { S, account } = useApp()
   const w = weekKey(),
     mine = S.xpw[w] || 0
@@ -26,8 +26,8 @@ export function League() {
         <h1 className="mega sm">Clasament</h1>
         <p className="lead">Liga săptămânii: cine strânge cele mai multe XP de luni până duminică.</p>
       </header>
-      <div className="glass practice tilt" style={{ '--sc': '#ffc93c' } as React.CSSProperties}>
-        <Ring p={100} c="#ffc93c" big={mine} small="XP" />
+      <div className="glass practice tilt" style={{ '--sc': 'var(--p4)' } as React.CSSProperties}>
+        <Ring p={100} c="var(--p4)" big={mine} small="XP" />
         <div>
           <b>Săptămâna asta</b>
           <span>Câștigi XP la fiecare răspuns corect, lecție, articol, antrenament de vorbit, scenariu și provocare.</span>

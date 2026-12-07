@@ -7,7 +7,7 @@ import { usePaint } from '../ui/common'
 import { shuffle } from '../lib/util'
 
 export function LevelPick() {
-  usePaint('#e8363b')
+  usePaint('var(--p7)')
   const nav = useNavigate()
   const L = content().levels
   return (
@@ -43,7 +43,7 @@ export function LevelPick() {
 
 /** Testul de plasare. `after` = unde mergi după rezultat. */
 export function LevelTest({ after = '/start/minute' }: { after?: string }) {
-  usePaint('#e8363b')
+  usePaint('var(--p7)')
   const nav = useNavigate()
   const T = content().test
   const [i, setI] = useState(0)
@@ -97,7 +97,7 @@ export function LevelTest({ after = '/start/minute' }: { after?: string }) {
 }
 
 export function MinutesPick() {
-  usePaint('#e8363b')
+  usePaint('var(--p7)')
   const nav = useNavigate()
   const { S } = useApp()
   const opts: [number, string, string][] = [
@@ -133,7 +133,7 @@ export function MinutesPick() {
 }
 
 export function Interests({ first }: { first?: boolean }) {
-  usePaint('#e0338a')
+  usePaint('var(--p3)')
   const nav = useNavigate()
   const { S } = useApp()
   const [sel, setSel] = useState(() => new Set(S.interests))

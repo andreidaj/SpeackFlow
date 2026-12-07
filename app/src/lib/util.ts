@@ -113,15 +113,15 @@ export function grammarCheck(v: string) {
   return [...new Set(out)]
 }
 
-export const LVC: Record<string, string> = { A1: '#13b26b', A2: '#2f6bff', B1: '#7b4dff', B2: '#e0338a' }
+export const LVC: Record<string, string> = { A1: 'var(--p6)', A2: 'var(--p2)', B1: 'var(--p1)', B2: 'var(--p3)' }
 export const SECS = ['Cuvinte', 'Propoziții', 'Gramatică', 'Audio', 'Conversație', 'Citire'] as const
 export const SC: Record<string, string> = {
-  Cuvinte: '#2f6bff',
-  Propoziții: '#e8363b',
-  Gramatică: '#7b4dff',
-  Audio: '#ff8a1f',
-  Conversație: '#0fa98f',
-  Citire: '#e0338a',
+  Cuvinte: 'var(--p2)',
+  Propoziții: 'var(--p7)',
+  Gramatică: 'var(--p1)',
+  Audio: 'var(--p5)',
+  Conversație: 'var(--p8)',
+  Citire: 'var(--p3)',
 }
 /** [cuvinte, scris, propoziții, gramatică, audio, conversație] în funcție de minutele pe zi */
 export const MIN: Record<number, number[]> = { 5: [4, 0, 2, 2, 2, 2], 10: [6, 2, 3, 3, 3, 3], 15: [8, 3, 4, 4, 4, 4], 20: [8, 4, 4, 4, 4, 4] }

@@ -8,7 +8,7 @@ import { shuffle } from "../lib/util";
 import { say } from "../lib/speech";
 
 export function Practice() {
-  usePaint("#ff8a1f");
+  usePaint("var(--p5)");
   const nav = useNavigate();
   const { S } = useApp();
   const [mix, setMix] = useState(0);
@@ -43,11 +43,11 @@ export function Practice() {
       <div className="pgrid">
         <div
           className="glass practice tilt"
-          style={{ "--sc": "#2f6bff" } as React.CSSProperties}
+          style={{ "--sc": "var(--p2)" } as React.CSSProperties}
         >
           <Ring
             p={tot2 ? (strong / tot2) * 100 : 0}
-            c="#2f6bff"
+            c="var(--p2)"
             big={due.length}
             small="de azi"
           />
@@ -64,7 +64,7 @@ export function Practice() {
               <div className="row">
                 <button
                   className="go"
-                  style={{ "--sc": "#2f6bff" } as React.CSSProperties}
+                  style={{ "--sc": "var(--p2)" } as React.CSSProperties}
                   onClick={() => nav("/exerseaza/recapitulare")}
                 >
                   Începe · {Math.min(15, due.length)} cuvinte
@@ -76,7 +76,7 @@ export function Practice() {
         <div className="glass practice tilt">
           <Ring
             p={rep ? Math.min(100, rep * 10) : 100}
-            c="#ff8a1f"
+            c="var(--p5)"
             big={rep}
             small="greșeli"
           />

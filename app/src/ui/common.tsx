@@ -70,6 +70,13 @@ export const Icon = ({ k, s = 22 }: { k: string; s?: number }) => (
 
 export const Cube = () => (
   <div className="scene" aria-hidden="true">
+    <div className="orbit">
+      <i />
+      <i />
+    </div>
+    <div className="orbit b">
+      <i />
+    </div>
     <div className="cube">
       <i className="f1">Hello</i>
       <i className="f2">Salut</i>

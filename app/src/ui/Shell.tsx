@@ -4,6 +4,7 @@ import { ready, useApp } from '../state/store'
 import { today } from '../lib/util'
 import { Icon } from './common'
 import { Toasts } from './toast'
+import { Scene } from './Scene'
 
 export const MENU: [string, string, string][] = [
   ['acasa', 'Acasă', '/'],
@@ -46,11 +47,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="bg" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-      </div>
+      <Scene />
       <div className="shell">
         <aside className="side">
           <div className="logo">

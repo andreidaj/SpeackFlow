@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070b1f" />
+    <meta name="theme-color" content="#0b1026" />
+    <script>
+      // tema de culoare, aplicată înainte de prima afișare (fără „flash”)
+      try { document.documentElement.dataset.palette = localStorage.getItem('speakflow-palette') || 'aurora' } catch (e) { document.documentElement.dataset.palette = 'aurora' }
+    </script>
     <title>SpeakFlow · Engleză</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

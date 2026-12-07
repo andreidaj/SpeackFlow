@@ -32,7 +32,7 @@ const secOf = (list: SessionRec[], k: string) =>
   )
 
 export function Progress() {
-  usePaint('#2f6bff')
+  usePaint('var(--p2)')
   const nav = useNavigate()
   const { S } = useApp()
   const [fl, setFl] = useState('Toate')

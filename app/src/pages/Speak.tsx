@@ -23,7 +23,7 @@ const Back = ({ to = '/vorbeste', label = '← Vorbește' }: { to?: string; labe
 const C = (c: string) => ({ '--c': c }) as React.CSSProperties
 
 export function SpeakHub() {
-  usePaint('#e0338a')
+  usePaint('var(--p3)')
   const nav = useNavigate()
   const { S } = useApp()
   return (
@@ -39,19 +39,19 @@ export function SpeakHub() {
         </div>
       )}
       <div className="tiles2">
-        <button className="tile tilt big" style={C('#e0338a')} onClick={() => nav('/vorbeste/60')}>
+        <button className="tile tilt big" style={C('var(--p3)')} onClick={() => nav('/vorbeste/60')}>
           <Icon k="vorbeste" s={34} />
           <b>Vorbește 60 de secunde</b>
           <span>Primești un subiect și vorbești un minut. Claude îți arată unde te-ai blocat și ce cuvinte de legătură ți-au lipsit.</span>
           <em>{S.speak || 0} antrenamente făcute</em>
         </button>
-        <button className="tile tilt big" style={C('#7b4dff')} onClick={() => nav('/vorbeste/scenarii')}>
+        <button className="tile tilt big" style={C('var(--p1)')} onClick={() => nav('/vorbeste/scenarii')}>
           <Icon k="clasament" s={34} />
           <b>Scenarii din viața reală</b>
           <span>Interviu, restaurant, aeroport, suport tehnic… joci rolul tău cu Claude.</span>
           <em>{S.scen || 0} scenarii terminate</em>
         </button>
-        <button className="tile tilt big" style={C('#ffc93c')} onClick={() => nav('/vorbeste/fraze')}>
+        <button className="tile tilt big" style={C('var(--p4)')} onClick={() => nav('/vorbeste/fraze')}>
           <Icon k="exerseaza" s={34} />
           <b>Fraze de salvare</b>
           <span>Expresii care îți câștigă timp când te blochezi: „Let me think…”, „What I mean is…”.</span>
@@ -59,7 +59,7 @@ export function SpeakHub() {
             {Object.keys(S.rescue).length} din {content().rescue.length} stăpânite
           </em>
         </button>
-        <button className="tile tilt big" style={C('#16c784')} onClick={() => nav('/vorbeste/pronuntie')}>
+        <button className="tile tilt big" style={C('var(--p6)')} onClick={() => nav('/vorbeste/pronuntie')}>
           <Icon k="vorbeste" s={34} />
           <b>Pronunție</b>
           <span>Spui o propoziție la microfon și vezi exact ce cuvinte n-au fost înțelese.</span>
@@ -72,7 +72,7 @@ export function SpeakHub() {
 
 /* ---------- Vorbește 60 de secunde ---------- */
 export function Speak60() {
-  usePaint('#e0338a')
+  usePaint('var(--p3)')
   const [n, setN] = useState(0)
   return <Speak60Inner key={n} other={() => setN(n + 1)} />
 }
@@ -227,7 +227,7 @@ function Speak60Inner({ other }: { other: () => void }) {
           ))}
         </p>
         <div className="spk">
-          <Ring p={(left / 60) * 100} c="#e0338a" big={left} small="secunde" />
+          <Ring p={(left / 60) * 100} c="var(--p3)" big={left} small="secunde" />
           <div className="row" style={{ margin: 0 }}>
             <button className="go big3d" disabled={phase === 'done'} onClick={start}>
               {phase === 'run' ? '■ Oprește' : d.supported ? '● Începe să vorbești' : '▶ Pornește cronometrul'}
@@ -261,7 +261,7 @@ function Speak60Inner({ other }: { other: () => void }) {
 
 /* ---------- Fraze de salvare ---------- */
 export function RescueList() {
-  usePaint('#ffc93c')
+  usePaint('var(--p4)')
   const nav = useNavigate()
   const { S } = useApp()
   const R = content().rescue
@@ -309,7 +309,7 @@ export function RescueList() {
 }
 
 export function RescueQuiz() {
-  usePaint('#ffc93c')
+  usePaint('var(--p4)')
   const nav = useNavigate()
   const R = content().rescue
   const [round, setRound] = useState(0)
@@ -395,7 +395,7 @@ export function RescueQuiz() {
 
 /* ---------- Pronunție ---------- */
 export function Pron() {
-  usePaint('#16c784')
+  usePaint('var(--p6)')
   const [n, setN] = useState(0)
   return <PronInner key={n} other={() => setN(n + 1)} />
 }
@@ -507,7 +507,7 @@ function PronInner({ other }: { other: () => void }) {
 
 /* ---------- Scenarii ---------- */
 export function ScenList() {
-  usePaint('#7b4dff')
+  usePaint('var(--p1)')
   const nav = useNavigate()
   const { S } = useApp()
   const on = ai().available()
@@ -524,7 +524,7 @@ export function ScenList() {
       </header>
       <div className="lgrid">
         {list.map((s) => (
-          <button key={s.id} className="lcard tilt" style={C('#7b4dff')} disabled={!on} onClick={() => nav('/vorbeste/scenarii/' + s.id)}>
+          <button key={s.id} className="lcard tilt" style={C('var(--p1)')} disabled={!on} onClick={() => nav('/vorbeste/scenarii/' + s.id)}>
             <b>{s.title}</b>
             <small>{s.desc}</small>
             <span className="st">{S.scenDone[s.id] ? `✓ ${S.scenDone[s.id]}/10` : 'joacă'}</span>
@@ -538,7 +538,7 @@ export function ScenList() {
 type Line = { id: number; cls: '' | 'me' | 'tip'; node: ReactNode }
 const MAXT = 6
 export function ScenPlay() {
-  usePaint('#7b4dff')
+  usePaint('var(--p1)')
   const { id = '' } = useParams()
   const sc = content().scenarios.find((s) => s.id === id)
   const nav = useNavigate()

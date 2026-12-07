@@ -28,7 +28,7 @@ export function installTilt() {
         x = (e.clientX - r.left) / r.width - 0.5,
         y = (e.clientY - r.top) / r.height - 0.5
       t.classList.add('tilting')
-      t.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-3px)`
+      t.style.transform = `perspective(900px) rotateX(${(-y * 11).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg) translateY(-6px) scale(1.01)`
       t.style.setProperty('--mx', ((x + 0.5) * 100).toFixed(1) + '%')
       t.style.setProperty('--my', ((y + 0.5) * 100).toFixed(1) + '%')
     },
@@ -54,7 +54,8 @@ export function confetti() {
   }
   const W = (c.width = innerWidth),
     H = (c.height = innerHeight),
-    cols = ['#ffc93c', '#e0338a', '#2f6bff', '#13b26b', '#7b4dff', '#ff8a1f'],
+    cs = getComputedStyle(document.documentElement),
+    cols = ['--p4', '--p3', '--p2', '--p6', '--p1', '--p5'].map((v) => cs.getPropertyValue(v).trim() || '#ffc93c'),
     P = [...Array(140)].map(() => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.3,
       y: H * 0.35,

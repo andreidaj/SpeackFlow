@@ -6,7 +6,7 @@ import { accountsOn, enterLocal, signInEmail, signInGoogle } from '../account'
 import { useApp } from '../state/store'
 
 export function Login() {
-  usePaint('#7b4dff')
+  usePaint('var(--p1)')
   const nav = useNavigate()
   const { account } = useApp()
   const [email, setEmail] = useState('')
@@ -89,15 +89,15 @@ export function Login() {
         <Cube />
       </section>
       <div className="tiles3">
-        <div className="tile tilt" style={{ '--c': '#2f6bff' } as React.CSSProperties}>
+        <div className="tile tilt" style={{ '--c': 'var(--p2)' } as React.CSSProperties}>
           <b>48 de lecții</b>
           <span>pe 4 niveluri, cu stele de câștigat</span>
         </div>
-        <div className="tile tilt" style={{ '--c': '#e0338a' } as React.CSSProperties}>
+        <div className="tile tilt" style={{ '--c': 'var(--p3)' } as React.CSSProperties}>
           <b>Vorbește liber</b>
           <span>microfon, pronunție și scenarii reale</span>
         </div>
-        <div className="tile tilt" style={{ '--c': '#13b26b' } as React.CSSProperties}>
+        <div className="tile tilt" style={{ '--c': 'var(--p6)' } as React.CSSProperties}>
           <b>XP și clasament</b>
           <span>insigne și ligă săptămânală</span>
         </div>
