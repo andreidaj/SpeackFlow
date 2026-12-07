@@ -9,6 +9,7 @@ import { Home } from './pages/Home'
 import { LessonIntro, Lessons, NotFound } from './pages/Lessons'
 import { LessonRoute, ReviewRoute, SrsRoute } from './lesson/Player'
 import { Practice } from './pages/Practice'
+import { Words } from './pages/Words'
 import { Pron, RescueList, RescueQuiz, ScenList, ScenPlay, Speak60, SpeakHub } from './pages/Speak'
 import { Articles, NewArticle, ReadArticle } from './pages/Articles'
 import { Progress } from './pages/Progress'
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/lectii/:id" element={<Need><LessonIntro /></Need>} />
           <Route path="/lectie/:id" element={<Need><LessonRoute /></Need>} />
           <Route path="/exerseaza" element={<Need><Practice /></Need>} />
+          <Route path="/exerseaza/cuvinte" element={<Need><Words /></Need>} />
           <Route path="/exerseaza/recapitulare" element={<Need><SrsRoute /></Need>} />
           <Route path="/exerseaza/greseli" element={<Need><ReviewRoute /></Need>} />
           <Route path="/vorbeste" element={<Need><SpeakHub /></Need>} />
