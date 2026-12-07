@@ -1,0 +1,110 @@
+import { useNavigate } from 'react-router-dom'
+import { content } from '../content'
+import { ORDER } from '../content/types'
+import { update, useApp } from '../state/store'
+import { BadgeGrid, usePaint } from '../ui/common'
+import { pct, tot } from '../lib/util'
+import { logout } from '../account'
+
+export function Profile() {
+  usePaint('#13b26b')
+  const nav = useNavigate()
+  const { S, account } = useApp()
+  const ss = S.sessions,
+    t = ss.reduce<[number, number]>(
+      (a, s) => {
+        const x = tot(s.score)
+        return [a[0] + x[0], a[1] + x[1]]
+      },
+      [0, 0],
+    )
+  const cloud = account.mode === 'cloud'
+  return (
+    <>
+      <header className="phead">
+        <h1 className="mega sm">Profil</h1>
+      </header>
+      <div className="glass prof tilt">
+        <span className="av xl">{((account.name || 'T').trim()[0] || 'T').toUpperCase()}</span>
+        <div>
+          <b>{cloud ? account.name || 'Contul tău' : 'Fără cont'}</b>
+          <span>
+            {S.xp || 0} XP · {cloud ? 'progres salvat în cont' : 'progres salvat doar pe acest dispozitiv'}
+          </span>
+        </div>
+      </div>
+      <div className="kpis">
+        <div>
+          <b>{ss.length}</b>
+          <span>sesiuni</span>
+        </div>
+        <div>
+          <b>{ss.length ? pct(t) + '%' : '–'}</b>
+          <span>răspunsuri corecte</span>
+        </div>
+        <div>
+          <b>{Object.keys(S.learned).length}</b>
+          <span>cuvinte</span>
+        </div>
+        <div>
+          <b>
+            {Object.keys(S.badges).length}/{content().badges.length}
+          </b>
+          <span>insigne</span>
+        </div>
+      </div>
+      <div className="glass setcard">
+        <h3>Insignele tale</h3>
+        <BadgeGrid />
+      </div>
+      <div className="glass setcard">
+        <h3>Interesele tale</h3>
+        <p className="sub">{S.interests.length ? S.interests.join(' · ') : 'Nu ai ales încă.'}</p>
+        <div className="row">
+          <button className="glassbtn" onClick={() => nav('/profil/interese')}>
+            Schimbă interesele
+          </button>
+        </div>
+      </div>
+      <div className="glass setcard">
+        <h3>Nivelul tău</h3>
+        <p className="sub">Schimbă-l dacă lecțiile ți se par prea ușoare sau prea grele.</p>
+        <div className="chips">
+          {ORDER.map((l) => (
+            <button key={l} className={`chip${l === S.level ? ' sel' : ''}`} onClick={() => update((s) => (s.level = l))}>
+              {l} · {content().levels[l][0]}
+            </button>
+          ))}
+          <button className="chip" onClick={() => nav('/profil/test')}>
+            Refă testul de nivel
+          </button>
+        </div>
+      </div>
+      <div className="glass setcard">
+        <h3>Timp pe zi</h3>
+        <div className="chips">
+          {[5, 10, 15, 20].map((m) => (
+            <button key={m} className={`chip${m === S.mins ? ' sel' : ''}`} onClick={() => update((s) => (s.mins = m))}>
+              {m} minute
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="glass setcard">
+        <h3>Cont</h3>
+        <p className="sub">{cloud ? 'Când ieși, progresul rămâne salvat în cont.' : 'Fără cont, progresul e doar în acest browser.'}</p>
+        <div className="row">
+          <button
+            className="glassbtn danger"
+            onClick={async () => {
+              await logout()
+              nav('/intra')
+            }}
+          >
+            Ieși din cont
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}

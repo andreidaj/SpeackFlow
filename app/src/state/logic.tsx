@@ -1,0 +1,156 @@
+import { content, lessonById } from '../content'
+import { ORDER, type Level } from '../content/types'
+import { addDays, dkey, pct, PASS, REQ, today, tot, weekKey } from '../lib/util'
+import { confetti } from '../lib/fx'
+import { toast } from '../ui/toast'
+import { getS, save } from './store'
+import type { Mistake, State } from './types'
+
+/* ---------- XP, insigne, clasament ---------- */
+let onXP: (() => void) | null = null
+/** Partea de cont o folosește ca să actualizeze clasamentul. */
+export const setXPHook = (f: (() => void) | null) => (onXP = f)
+
+export function addXP(n: number) {
+  if (!n) return
+  const S = getS(),
+    w = weekKey()
+  S.xp = (S.xp || 0) + n
+  S.xpw[w] = (S.xpw[w] || 0) + n
+  toast(`+${n} XP`, 'xp')
+  onXP?.()
+}
+
+export function streak(S: State = getS()) {
+  let n = 0
+  const d = new Date()
+  if (!S.days[today()]) d.setDate(d.getDate() - 1)
+  while (S.days[dkey(d)]) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+const isLesson = (id: string) => /^[ab]\d/.test(id)
+const RULES: Record<string, (s: State) => boolean> = {
+  first: (s) => s.sessions.some((x) => isLesson(x.id)),
+  streak3: (s) => streak(s) >= 3,
+  streak7: (s) => streak(s) >= 7,
+  streak30: (s) => streak(s) >= 30,
+  w50: (s) => Object.keys(s.learned).length >= 50,
+  w200: (s) => Object.keys(s.learned).length >= 200,
+  perfect: (s) => s.sessions.some((x) => isLesson(x.id) && pct(tot(x.score)) === 100),
+  star3: (s) => Object.values(s.stars || {}).some((v) => v >= 3),
+  speak5: (s) => (s.speak || 0) >= 5,
+  scen3: (s) => (s.scen || 0) >= 3,
+  pron10: (s) => (s.pron || 0) >= 10,
+  art5: (s) => s.articles.length >= 5,
+  xp1000: (s) => (s.xp || 0) >= 1000,
+  b1: (s) => ORDER.indexOf(s.level as Level) >= 2,
+}
+
+export function checkBadges() {
+  const S = getS()
+  const got = content().badges.filter((b) => !S.badges[b.id] && RULES[b.id]?.(S))
+  got.forEach((b, i) => {
+    S.badges[b.id] = today()
+    setTimeout(
+      () =>
+        toast(
+          <>
+            <b>Insignă nouă!</b> {b.name}
+          </>,
+          'badge',
+        ),
+      400 + i * 900,
+    )
+  })
+  if (got.length) {
+    save()
+    setTimeout(confetti, 300)
+  }
+}
+
+/* ---------- repetare la intervale ---------- */
+export function srsAdd(e: string) {
+  const S = getS()
+  if (!S.srs[e]) S.srs[e] = { b: 0, due: addDays(1) }
+}
+export function srsDue(): [string, { b: number; due: string }][] {
+  const S = getS()
+  Object.keys(S.learned).forEach((e) => {
+    if (!S.srs[e]) S.srs[e] = { b: 0, due: today() }
+  })
+  return Object.entries(S.srs)
+    .filter(([e, v]) => S.learned[e] && v.due <= today())
+    .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
+}
+
+/* ---------- niveluri ---------- */
+export const avail = (id: string) => !!lessonById(id)
+
+export function levelStat(lv: Level) {
+  const S = getS(),
+    ts = content().topics.filter((t) => t.lv === lv),
+    done = ts.filter((t) => S.done[t.id]).length,
+    req = Math.min(REQ, ts.filter((t) => avail(t.id)).length || REQ),
+    t = S.sessions
+      .filter((s) => ts.some((x) => x.id === s.id))
+      .reduce<[number, number]>(
+        (a, s) => {
+          const x = tot(s.score)
+          return [a[0] + x[0], a[1] + x[1]]
+        },
+        [0, 0],
+      )
+  return { total: ts.length, done, req, p: pct(t) }
+}
+
+/** Progresul spre nivelul următor, în procente. */
+export function levelProgress(lv: Level) {
+  const st = levelStat(lv)
+  return Math.round(((Math.min(st.done, st.req) / st.req) * 0.5 + (Math.min(st.p, PASS) / PASS) * 0.5) * 100)
+}
+
+export function tryLevelUp(): Level | null {
+  const S = getS(),
+    i = ORDER.indexOf(S.level as Level),
+    st = levelStat(S.level as Level)
+  if (i < ORDER.length - 1 && st.done >= st.req && st.p >= PASS) {
+    S.level = ORDER[i + 1]
+    return ORDER[i]
+  }
+  return null
+}
+
+export const lastPct = (id: string) => {
+  const s = getS()
+    .sessions.filter((x) => x.id === id)
+    .pop()
+  return s ? pct(tot(s.score)) : 0
+}
+
+/** Lecția recomandată acum. */
+export function nextLesson() {
+  const S = getS(),
+    ts = content().topics.filter((t) => t.lv === S.level)
+  return (
+    ts.find((t) => !S.done[t.id] && avail(t.id)) ||
+    ts.filter((t) => S.done[t.id]).sort((a, b) => lastPct(a.id) - lastPct(b.id))[0] ||
+    ts[0]
+  ).id
+}
+
+export const openMistakes = () => getS().mist.filter((m) => !m.fixed)
+
+export function addMist(e: Partial<Mistake> & { q: string; your: string; right: string; why: string; sec: string }) {
+  getS().mist.push({ k: 'x|' + Date.now() + Math.random(), t: 'conv', d: today(), n: 1, ...e })
+}
+
+/* ---------- provocarea zilei ---------- */
+export function challengeToday() {
+  const list = content().challenges,
+    n = Math.floor(new Date(today() + 'T12:00:00').getTime() / 864e5)
+  return list[n % list.length]
+}
