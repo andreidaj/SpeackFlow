@@ -10,7 +10,7 @@ export function Login() {
   const nav = useNavigate()
   const { account } = useApp()
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'err'>('idle')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'err' | 'temp'>('idle')
   const on = accountsOn()
 
   // Dacă intrarea în cont s-a terminat (link din email deschis în alt tab), mergem mai departe.
@@ -24,8 +24,8 @@ export function Login() {
     try {
       await signInEmail(email.trim())
       setState('sent')
-    } catch {
-      setState('err')
+    } catch (e) {
+      setState((e as Error).message === 'disposable_email' ? 'temp' : 'err')
     }
   }
 
@@ -68,6 +68,7 @@ export function Login() {
                   </div>
                 )}
                 {state === 'err' && <p className="note">Nu a mers. Verifică adresa de email și încearcă din nou.</p>}
+                {state === 'temp' && <p className="note">Adresele de email temporare nu sunt acceptate. Folosește adresa ta obișnuită, ca să-ți poți recupera progresul oricând.</p>}
               </>
             ) : (
               <>

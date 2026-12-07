@@ -19,6 +19,8 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
    - *Providers → Email*: pornit (implicit). Utilizatorii primesc un link de intrare, fără parolă.
    - *Providers → Google*: ai nevoie de un „OAuth client” din [Google Cloud Console](https://console.cloud.google.com/apis/credentials); Supabase îți arată exact ce adresă de redirect să pui acolo.
 
+   - *Emailuri pentru utilizatori reali*: vezi [`EMAIL.md`](EMAIL.md). Ai nevoie de Resend și de domeniul tău.
+
 ## 2. Cheia pentru Claude (server)
 1. Fă-ți cont pe [console.anthropic.com](https://console.anthropic.com), adaugă o metodă de plată și creează o **API key**.
 2. Pune cheia pe server și publică funcțiile:
