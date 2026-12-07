@@ -84,13 +84,33 @@ const RULES: [RegExp, string][] = [
   [/\bi am (go|work|study|learn|play|read)\b/, 'După „I am” verbul are nevoie de -ing (I am working) sau renunți la „am” (I work).'],
   [/\byesterday i (go|eat|see|buy|have|do)\b/, '„Yesterday” cere trecutul: went, ate, saw, bought, had, did.'],
   [/\bi (want|like) go\b/, 'Între „want / like” și alt verb pui „to”: „I want to go”.'],
+  [/\bvery (amazing|awesome|fantastic|wonderful|perfect|excellent|terrible|awful|huge|delicious)\b/, '„Amazing”, „perfect”, „terrible” sunt deja cuvinte foarte puternice și nu merg cu „very”. Spune „really amazing” sau doar „amazing”.'],
+  [/(^|[,.;!?]\s*)(is|was|has|have) (a|an|the|very|so|really|\d+)\b/, 'Lipsește subiectul. În engleză propoziția are mereu subiect: „It is…”, „It was…”, „It has…”.'],
 ]
+const SPELL: Record<string, string> = {
+  swiming: 'swimming',
+  runing: 'running',
+  becouse: 'because',
+  beacause: 'because',
+  realy: 'really',
+  beautifull: 'beautiful',
+  verry: 'very',
+  wich: 'which',
+  wether: 'weather',
+  freind: 'friend',
+  frend: 'friend',
+  tomorow: 'tomorrow',
+  untill: 'until',
+  wanna: 'want to',
+  gonna: 'going to',
+}
 /** Verificări simple pentru greșelile tipice ale românilor, când Claude nu e disponibil. */
 export function grammarCheck(v: string) {
   const low = v.toLowerCase(),
     out = RULES.filter(([r]) => r.test(low)).map((r) => r[1])
   if (/(^|[\s,.])i(\s|'|$)/.test(v)) out.push('„I” (eu) se scrie mereu cu literă mare.')
-  return out
+  for (const w of low.match(/[a-z]+/g) ?? []) if (SPELL[w]) out.push(`„${w}” se scrie „${SPELL[w]}”.`)
+  return [...new Set(out)]
 }
 
 export const LVC: Record<string, string> = { A1: '#13b26b', A2: '#2f6bff', B1: '#7b4dff', B2: '#e0338a' }
@@ -108,3 +128,11 @@ export const MIN: Record<number, number[]> = { 5: [4, 0, 2, 2, 2, 2], 10: [6, 2,
 export const PASS = 70
 export const REQ = 8
 export const IV = [1, 3, 7, 14, 30, 60]
+
+/** Nota pentru un răspuns liber, după scorul 0-10. */
+export function gradeOf(score: number): { label: string; cls: string } {
+  if (score >= 9) return { label: 'Excelent', cls: 'g4' }
+  if (score >= 7) return { label: 'Foarte bine', cls: 'g3' }
+  if (score >= 5) return { label: 'Bine', cls: 'g2' }
+  return { label: 'Rău', cls: 'g1' }
+}

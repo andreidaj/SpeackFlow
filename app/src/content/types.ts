@@ -6,7 +6,8 @@ export type Word = [string, string]
 /** [propoziție în română, traducerea în engleză fără punctuație] */
 export type Sentence = [string, string]
 /** [propoziție cu ___, răspuns, variante, explicație „De ce?” opțională] */
-export type GramQ = [string, string, string[], string?]
+/** [propoziția cu ___, răspunsul, variantele, de ce (opțional), traducerea în română (opțional)] */
+export type GramQ = [string, string, string[], string?, string?]
 /** [întrebare, răspuns corect, răspunsuri greșite, explicație opțională] */
 export type ListenQ = [string, string, string[], string?]
 /** [replica lui Max, indiciu în română, cuvinte-cheie, răspuns model] */
@@ -105,4 +106,17 @@ export interface Content {
   badges: BadgeMeta[]
   interests: string[]
   fallbackArticle: Article
+  /** Explicații în plus pentru o regulă de gramatică, după numele ei din catalog. */
+  gramMore: Record<string, GramMore>
+}
+
+/** „Vezi mai mult” la o regulă de gramatică: un tabel (de ex. verbele neregulate). */
+export interface GramMore {
+  title: string
+  intro?: string
+  cols: string[]
+  rows: string[][]
+  /** Coloanele citite cu voce când apeși pe un rând. */
+  speak: number[]
+  note?: string
 }

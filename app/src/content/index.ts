@@ -1,4 +1,4 @@
-import type { Content, Lesson, Level } from './types'
+import type { Content, GramMore, Lesson, Level } from './types'
 import catalog from '../../../continut/catalog-lectii.json'
 import written from '../../../continut/lectii-scrise.json'
 import why from '../../../continut/explicatii.json'
@@ -12,6 +12,7 @@ import scenarios from '../../../continut/scenarii.json'
 import badges from '../../../continut/insigne.json'
 import interests from '../../../continut/interese.json'
 import article from '../../../continut/articol-exersare.json'
+import gramMore from '../../../continut/gramatica-detalii.json'
 
 /**
  * Fișierele din folderul `continut/`, cu numele fără „.json”.
@@ -33,6 +34,7 @@ export const BUNDLED: RawContent = {
   insigne: badges,
   interese: interests,
   'articol-exersare': article,
+  'gramatica-detalii': gramMore,
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -57,7 +59,20 @@ export function fromRaw(raw: RawContent, extraLessons: Lesson[] = []): Content {
     badges: (r('insigne') as any[]).map((b) => ({ id: b.id, name: b.nume, desc: b.descriere })),
     interests: r('interese'),
     fallbackArticle: r('articol-exersare'),
+    gramMore: gramMoreOf(r('gramatica-detalii') ?? {}),
   }
+}
+
+function gramMoreOf(raw: Record<string, any>): Record<string, GramMore> {
+  const one = (x: any): GramMore | null =>
+    x && Array.isArray(x.randuri) ? { title: x.titlu, intro: x.intro, cols: x.coloane ?? [], rows: x.randuri, speak: x.citeste ?? [0], note: x.nota } : null
+  const out: Record<string, GramMore> = {}
+  for (const [k, v] of Object.entries(raw)) {
+    if (k.startsWith('_')) continue
+    const g = one(v?.['la fel ca'] ? raw[v['la fel ca']] : v)
+    if (g) out[k] = g
+  }
+  return out
 }
 
 let C: Content = fromRaw(BUNDLED)
@@ -71,3 +86,9 @@ export function setContent(c: Content) {
 export const topic = (id: string) => C.topics.find((t) => t.id === id)
 export const lessonById = (id: string): Lesson | null => C.lessons[id] ?? null
 export const diffOf = (lv: Level | null) => C.diff[lv || 'A1']
+
+/** „Vezi mai mult” pentru gramatica unei lecții (după subiectul din catalog), dacă există. */
+export const gramMoreFor = (lessonId: string): GramMore | null => {
+  const g = topic(lessonId)?.grammar
+  return (g && C.gramMore[g]) || null
+}

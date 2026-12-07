@@ -1,0 +1,327 @@
+{
+ "_despre": "Explicații în plus pentru regulile de gramatică, arătate cu butonul „Vezi mai mult”. Cheia e numele gramaticii din catalog-lectii.json (câmpul „gramatica”). „la fel ca” refolosește altă intrare.",
+ "past simple": {
+  "titlu": "Cele mai folosite 50 de verbe neregulate",
+  "intro": "Aceste verbe nu primesc <b>-ed</b> la trecut. Le înveți pe de rost, câte 5 pe zi. Apasă pe un rând ca să-l auzi.",
+  "coloane": [
+   "Verb",
+   "Trecut",
+   "Participiu",
+   "Înseamnă"
+  ],
+  "randuri": [
+   [
+    "be",
+    "was / were",
+    "been",
+    "a fi"
+   ],
+   [
+    "have",
+    "had",
+    "had",
+    "a avea"
+   ],
+   [
+    "do",
+    "did",
+    "done",
+    "a face"
+   ],
+   [
+    "go",
+    "went",
+    "gone",
+    "a merge"
+   ],
+   [
+    "say",
+    "said",
+    "said",
+    "a spune"
+   ],
+   [
+    "get",
+    "got",
+    "got",
+    "a primi / a obține"
+   ],
+   [
+    "make",
+    "made",
+    "made",
+    "a face (a crea)"
+   ],
+   [
+    "know",
+    "knew",
+    "known",
+    "a ști"
+   ],
+   [
+    "think",
+    "thought",
+    "thought",
+    "a gândi"
+   ],
+   [
+    "take",
+    "took",
+    "taken",
+    "a lua"
+   ],
+   [
+    "see",
+    "saw",
+    "seen",
+    "a vedea"
+   ],
+   [
+    "come",
+    "came",
+    "come",
+    "a veni"
+   ],
+   [
+    "give",
+    "gave",
+    "given",
+    "a da"
+   ],
+   [
+    "find",
+    "found",
+    "found",
+    "a găsi"
+   ],
+   [
+    "tell",
+    "told",
+    "told",
+    "a spune (cuiva)"
+   ],
+   [
+    "become",
+    "became",
+    "become",
+    "a deveni"
+   ],
+   [
+    "leave",
+    "left",
+    "left",
+    "a pleca"
+   ],
+   [
+    "feel",
+    "felt",
+    "felt",
+    "a simți"
+   ],
+   [
+    "bring",
+    "brought",
+    "brought",
+    "a aduce"
+   ],
+   [
+    "begin",
+    "began",
+    "begun",
+    "a începe"
+   ],
+   [
+    "keep",
+    "kept",
+    "kept",
+    "a păstra"
+   ],
+   [
+    "write",
+    "wrote",
+    "written",
+    "a scrie"
+   ],
+   [
+    "stand",
+    "stood",
+    "stood",
+    "a sta în picioare"
+   ],
+   [
+    "hear",
+    "heard",
+    "heard",
+    "a auzi"
+   ],
+   [
+    "let",
+    "let",
+    "let",
+    "a lăsa"
+   ],
+   [
+    "mean",
+    "meant",
+    "meant",
+    "a însemna"
+   ],
+   [
+    "meet",
+    "met",
+    "met",
+    "a întâlni"
+   ],
+   [
+    "run",
+    "ran",
+    "run",
+    "a alerga"
+   ],
+   [
+    "pay",
+    "paid",
+    "paid",
+    "a plăti"
+   ],
+   [
+    "sit",
+    "sat",
+    "sat",
+    "a sta jos"
+   ],
+   [
+    "speak",
+    "spoke",
+    "spoken",
+    "a vorbi"
+   ],
+   [
+    "read",
+    "read",
+    "read",
+    "a citi"
+   ],
+   [
+    "spend",
+    "spent",
+    "spent",
+    "a cheltui / a petrece"
+   ],
+   [
+    "grow",
+    "grew",
+    "grown",
+    "a crește"
+   ],
+   [
+    "lose",
+    "lost",
+    "lost",
+    "a pierde"
+   ],
+   [
+    "buy",
+    "bought",
+    "bought",
+    "a cumpăra"
+   ],
+   [
+    "send",
+    "sent",
+    "sent",
+    "a trimite"
+   ],
+   [
+    "build",
+    "built",
+    "built",
+    "a construi"
+   ],
+   [
+    "understand",
+    "understood",
+    "understood",
+    "a înțelege"
+   ],
+   [
+    "eat",
+    "ate",
+    "eaten",
+    "a mânca"
+   ],
+   [
+    "drink",
+    "drank",
+    "drunk",
+    "a bea"
+   ],
+   [
+    "sleep",
+    "slept",
+    "slept",
+    "a dormi"
+   ],
+   [
+    "drive",
+    "drove",
+    "driven",
+    "a conduce (mașina)"
+   ],
+   [
+    "swim",
+    "swam",
+    "swum",
+    "a înota"
+   ],
+   [
+    "fly",
+    "flew",
+    "flown",
+    "a zbura"
+   ],
+   [
+    "forget",
+    "forgot",
+    "forgotten",
+    "a uita"
+   ],
+   [
+    "teach",
+    "taught",
+    "taught",
+    "a preda"
+   ],
+   [
+    "catch",
+    "caught",
+    "caught",
+    "a prinde"
+   ],
+   [
+    "sell",
+    "sold",
+    "sold",
+    "a vinde"
+   ],
+   [
+    "wear",
+    "wore",
+    "worn",
+    "a purta (haine)"
+   ]
+  ],
+  "citeste": [
+   0,
+   1,
+   2
+  ],
+  "nota": "Coloana „Participiu” îți trebuie mai târziu, la present perfect (I have <b>seen</b>)."
+ },
+ "present perfect": {
+  "la fel ca": "past simple"
+ },
+ "present perfect vs past simple": {
+  "la fel ca": "past simple"
+ }
+}

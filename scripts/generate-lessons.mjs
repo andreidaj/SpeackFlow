@@ -45,7 +45,7 @@ Fill in:
 - words: exactly 8 pairs [english word or short phrase, traducere în română]: new, useful vocabulary for the topic.
 - sent: exactly 4 pairs [Propoziție în română., English translation]. The English has no punctuation at all (no commas, no full stop), 4 to ${t.nivel === 'A1' || t.nivel === 'A2' ? 9 : 13} words, and the Romanian sentence means exactly the same.
 - gram.name: name of the grammar point, in Romanian. gram.rule: 2-3 short sentences in Romanian explaining the rule, with English examples; put key forms in **double asterisks**.
-- gram.q: exactly 4 exercises: an English sentence with ___ for the gap, the answer, 3 wrong options, and a one-sentence explanation in Romanian of why the answer is right. Every sentence practises the grammar focus.
+- gram.q: exactly 4 exercises: an English sentence with ___ for the gap, the answer, 3 wrong options, a one-sentence explanation in Romanian of why the answer is right, and the Romanian translation of the full sentence with the gap filled in (ro). Every sentence practises the grammar focus.
 - listen: exactly 4 items: a question in English, a natural correct answer, 2 plausible but wrong answers, a one-sentence explanation in Romanian of why the answer fits the question.
 - conv: exactly 4 turns of the chatbot Max: a short friendly reaction plus ONE question about the topic, a hint in Romanian on how to answer with an English starter phrase, 3 to 6 lowercase English keywords a good answer will likely contain, and a model answer in English.
 Everything must fit level ${t.nivel} (${LEVEL_STYLE[t.nivel]}). Wrong options are plausible but clearly wrong for a teacher. Romanian uses correct diacritics (ă, â, î, ș, ț). No quotation marks inside strings.`
@@ -56,7 +56,7 @@ const obj = (properties) => ({ type: 'object', properties, required: Object.keys
 const SCHEMA = obj({
   words: arr(arr(S)),
   sent: arr(arr(S)),
-  gram: obj({ name: S, rule: S, q: arr(obj({ sentence: S, answer: S, wrong: arr(S), why: S })) }),
+  gram: obj({ name: S, rule: S, q: arr(obj({ sentence: S, answer: S, wrong: arr(S), why: S, ro: S })) }),
   listen: arr(obj({ question: S, answer: S, wrong: arr(S), why: S })),
   conv: arr(obj({ max: S, hint: S, keywords: arr(S), model: S })),
 })
@@ -79,7 +79,7 @@ function cleanLesson(r, t) {
     .map((x) => {
       const a = clean(x.answer)
       const o = [...new Set([a, ...(x.wrong || []).map(clean)].filter(Boolean))].slice(0, 4)
-      return [clean(x.sentence).replace(/_{3,}/, '___'), a, o, clean(x.why)]
+      return [clean(x.sentence).replace(/_{3,}/, '___'), a, o, clean(x.why), clean(x.ro)]
     })
     .filter((x) => x[2].length >= 2)
     .slice(0, 4)
@@ -118,7 +118,7 @@ ${rows(l.sent, (s) => `- ${s[0]} → *${s[1]}*`)}
 ## Regula: ${l.gram.name}
 ${l.gram.rule.replace(/<\/?b>/g, '**')}
 
-${rows(l.gram.q, (q) => `- ${q[0]} → **${q[1]}** (variante: ${q[2].join(' / ')})\n  - De ce: ${q[3]}`)}
+${rows(l.gram.q, (q) => `- ${q[0]} → **${q[1]}** (variante: ${q[2].join(' / ')})\n  - De ce: ${q[3]}\n  - Traducere: ${q[4] || '—'}`)}
 
 ## Audio
 ${rows(l.listen, (q) => `- ${q[0]} → **${q[1]}** (greșite: ${q[2].join(' / ')})\n  - De ce: ${q[3]}`)}

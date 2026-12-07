@@ -49,7 +49,10 @@ ${extra}
 Learner's answer: "${answer.replace(/"/g, "'")}"
 At this level a good answer has at least ${DIFF[lv].minW} words${DIFF[lv].link ? ' and uses at least one linking word (because, so, but, however, although…)' : ''}, answers the question and is grammatically correct.
 Reply with: score (integer 0-10), good (one short sentence in Romanian about what is good), fixes (exact fragment from the answer, corrected fragment, clear explanation in Romanian of the rule, for a teenager), better (an improved version of the whole answer in English, at level ${lv}).
-At most 4 fixes, only real mistakes (grammar, word choice, spelling, missing words). If the answer is not in English or does not answer the question, give a low score and explain that in "good".`
+At most 4 fixes, only real mistakes (grammar, word choice, spelling, missing words), most important first.
+An answer counts as answering the question if it gives the information asked for, even indirectly or without repeating the question's words (for "Where did you go?", "At the pool in Timișoara." is a valid answer). Only call an answer off-topic when it is clearly about something else.
+Score scale (it is shown to the learner as a grade): 0-4 = not in English, off-topic, or so many mistakes that it is hard to understand; 5-6 = understandable and on topic but with several mistakes; 7-8 = on topic with only small mistakes; 9-10 = correct and natural for level ${lv}.
+If the answer is not in English or does not answer the question, give a score of 0-4 and explain that in "good".`
 
 export const speechPrompt = (lv: Level, topic: string, text: string, secs: number) => `You coach a Romanian-speaking learner (CEFR ${lv}) who freezes when speaking English. They spoke for ${secs} seconds about: "${topic}". Transcript (from speech recognition, may lack punctuation): "${text.replace(/"/g, "'")}"
 Reply with: score (0-10), summary (2 sentences in Romanian: what went well and the main thing to improve), fixes (exact fragment, correction, short rule in Romanian), links (2-3 linking words or phrases they could have used, in English), phrases (exactly 3 pairs: a useful English phrase for this topic, its Romanian translation), better (a short improved version of what they said, in English, at level ${lv}).

@@ -30,7 +30,7 @@ Când termină, baza de date are deja tabelele și tot conținutul din `continut
 copy supabase\functions\.env.example supabase\functions\.env
 npx supabase functions serve
 ```
-(`copy` doar prima dată.) În modul de test, Claude răspunde cu texte de probă care încep cu „(test)”: vezi toate ecranele fără cheie API și fără costuri.
+(`copy` doar prima dată.) În modul de test, Claude răspunde cu texte de probă care încep cu „(test)”: vezi toate ecranele fără cheie API și fără costuri. La conversația cu Max, nota de test depinde doar de lungimea răspunsului (1-3 cuvinte = Rău, 4-6 = Bine, 7-11 = Foarte bine, 12+ = Excelent), ca să vezi toate notele; corecturile adevărate vin doar de la Claude.
 
 **Fereastra 3, aplicația**:
 ```powershell

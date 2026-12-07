@@ -129,7 +129,7 @@ input[type=text]:focus,textarea:focus{border-color:var(--sc);outline:none;box-sh
 .flip3d .big{margin:0;transform-origin:50% 60%}
 .flip3d .fbk{color:color-mix(in srgb,var(--sc) 60%,var(--ink));animation:flipin .55s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes flipin{from{transform:rotateX(-90deg);opacity:0}to{transform:none;opacity:1}}
-.go .cd{opacity:.75;font-weight:700;margin-left:6px}
+.fb .tr{display:block;margin-top:6px;color:var(--soft);font-size:.95em}
 .stats3,.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
 @media(max-width:760px){.stats3,.tiles3{grid-template-columns:1fr}}
 .stat{display:flex;align-items:center;gap:16px;padding:18px}
@@ -288,3 +288,19 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .aq{border-top:1px solid var(--line);padding:14px 0}.aq .eq{margin:0}
 .htitle{font-size:clamp(24px,4vw,34px)}
 .load .bar{margin-top:18px}
+/* „Vezi mai mult” la regula de gramatică */
+.gmore{margin-top:14px}
+.gmore>button{color:var(--sc,#7b4dff);font-weight:800;padding:8px 4px;min-height:44px}
+.gmore-in{margin-top:6px;padding:16px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--sc,#7b4dff) 6%,transparent);animation:flipin .35s ease both}
+.gmore-in h3{margin:0 0 6px;font-family:Sora,system-ui,sans-serif;font-size:19px}
+.gmore-scroll{max-height:340px;overflow:auto;border-radius:12px}
+.gmore th{position:sticky;top:0;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);padding:8px 6px;background:var(--card,#fff)}
+.gmore td{text-align:left!important}
+.gmore td.b{font-weight:800}
+.gmore tbody tr{cursor:pointer}
+.gmore tbody tr:hover,.gmore tbody tr:focus-visible{background:color-mix(in srgb,var(--sc,#7b4dff) 12%,transparent);outline:none}
+.gmore .sm{font-size:14px;color:var(--soft);margin:10px 0 0}
+/* nota la conversația cu Max */
+.grade{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-right:4px}
+.grade.g1{background:#e8363b}.grade.g2{background:#ff8a1f}.grade.g3{background:#2f6bff}.grade.g4{background:#13b26b}
+.msg .again{margin-top:8px;font-weight:700}

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { paint } from '../lib/fx'
 import { safeRich, shuffle } from '../lib/util'
-import { useDictation } from '../lib/speech'
-import { content } from '../content'
+import { say, useDictation } from '../lib/speech'
+import { content, gramMoreFor } from '../content'
 import { getS } from '../state/store'
 import type { Mistake } from '../state/types'
 
@@ -164,40 +164,8 @@ export function FlipWord({ front, back, flipped }: { front: string; back: string
   )
 }
 
-/** Câte secunde așteptăm după un răspuns corect înainte să trecem singuri mai departe. */
-export const AUTO_NEXT = 5
-
-/** Caseta „Corect! / Nu chiar.” cu explicația „De ce?” și butonul Continuă.
- *  La un răspuns corect trece singură mai departe după AUTO_NEXT secunde (butonul sare peste așteptare). */
+/** Caseta „Corect! / Nu chiar.” cu explicația „De ce?” și butonul Continuă. */
 export function Feedback({ ok, children, why, onNext, nextLabel = 'Continuă' }: { ok: boolean; children?: ReactNode; why?: ReactNode; onNext?: () => void; nextLabel?: string }) {
-  const nextRef = useRef(onNext)
-  nextRef.current = onNext
-  const done = useRef(false)
-  const auto = ok && !!onNext
-  const [left, setLeft] = useState(AUTO_NEXT)
-  const go = () => {
-    if (done.current) return
-    done.current = true
-    nextRef.current?.()
-  }
-  useEffect(() => {
-    if (!auto) return
-    done.current = false
-    setLeft(AUTO_NEXT)
-    const t = setInterval(() => {
-      setLeft((n) => {
-        if (n <= 1) {
-          clearInterval(t)
-          setTimeout(go, 0)
-          return 0
-        }
-        return n - 1
-      })
-    }, 1000)
-    return () => {
-      clearInterval(t)
-    }
-  }, [auto]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`fb ${ok ? 'ok' : 'no'}`}>
       <b>{ok ? 'Corect!' : 'Nu chiar.'}</b> {children}
@@ -208,9 +176,8 @@ export function Feedback({ ok, children, why, onNext, nextLabel = 'Continuă' }:
       ) : null}
       {onNext && (
         <div className="row">
-          <button className="go" autoFocus onClick={go}>
+          <button className="go" autoFocus onClick={onNext}>
             {nextLabel}
-            {auto && left > 0 && <span className="cd">({left})</span>}
           </button>
         </div>
       )}
@@ -307,3 +274,47 @@ export const Loading = ({ title, sub, progress }: { title: string; sub: string; 
     <p className="note">Claude scrie conținutul…</p>
   </div>
 )
+
+/** Butonul „Vezi mai mult” sub o regulă de gramatică: deschide un tabel (de ex. verbele neregulate).
+ *  Datele vin din continut/gramatica-detalii.json; dacă regula nu are nimic acolo, nu apare nimic. */
+export function GramMoreBox({ lessonId }: { lessonId: string }) {
+  const g = gramMoreFor(lessonId)
+  const [open, setOpen] = useState(false)
+  if (!g) return null
+  return (
+    <div className="gmore">
+      <button className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? 'Ascunde' : 'Vezi mai mult'} <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+      </button>
+      {open && (
+        <div className="gmore-in">
+          <h3>{g.title}</h3>
+          {g.intro && <Rich as="p" html={g.intro} />}
+          <div className="gmore-scroll">
+            <table>
+              <thead>
+                <tr>
+                  {g.cols.map((c) => (
+                    <th key={c}>{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((r) => (
+                  <tr key={r.join('|')} tabIndex={0} title="Apasă ca să auzi" onClick={() => say(g.speak.map((i) => r[i]).join(', '), 0.85)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(g.speak.map((i) => r[i]).join(', '), 0.85) } }}>
+                    {r.map((c, i) => (
+                      <td key={i} className={i === 0 ? 'b' : ''}>
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {g.note && <Rich as="p" className="sm" html={g.note} />}
+        </div>
+      )}
+    </div>
+  )
+}

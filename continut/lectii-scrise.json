@@ -66,7 +66,9 @@
             "am",
             "is",
             "are"
-          ]
+          ],
+          "",
+          "Eu sunt student."
         ],
         [
           "She ___ my sister.",
@@ -75,7 +77,9 @@
             "is",
             "am",
             "are"
-          ]
+          ],
+          "",
+          "Ea este sora mea."
         ],
         [
           "They ___ friends.",
@@ -84,7 +88,9 @@
             "are",
             "is",
             "am"
-          ]
+          ],
+          "",
+          "Ei sunt prieteni."
         ],
         [
           "You ___ late.",
@@ -93,7 +99,9 @@
             "are",
             "am",
             "is"
-          ]
+          ],
+          "",
+          "Tu ai întârziat. (Tu ești în întârziere.)"
         ]
       ]
     },
@@ -239,7 +247,9 @@
             "drinks",
             "drink",
             "drinking"
-          ]
+          ],
+          "",
+          "Ea bea apă în fiecare zi."
         ],
         [
           "I ___ bread for breakfast.",
@@ -248,7 +258,9 @@
             "eat",
             "eats",
             "eating"
-          ]
+          ],
+          "",
+          "Eu mănânc pâine la micul dejun."
         ],
         [
           "He ___ apples.",
@@ -257,7 +269,9 @@
             "likes",
             "like",
             "liking"
-          ]
+          ],
+          "",
+          "Lui îi plac merele."
         ],
         [
           "We ___ coffee in the morning.",
@@ -266,7 +280,9 @@
             "drink",
             "drinks",
             "drinking"
-          ]
+          ],
+          "",
+          "Noi bem cafea dimineața."
         ]
       ]
     },
@@ -416,7 +432,9 @@
             "went",
             "go",
             "goes"
-          ]
+          ],
+          "",
+          "Ieri am mers la plajă."
         ],
         [
           "We ___ a film last night.",
@@ -425,7 +443,9 @@
             "watched",
             "watch",
             "watches"
-          ]
+          ],
+          "",
+          "Aseară ne-am uitat la un film."
         ],
         [
           "She ___ very tired.",
@@ -434,7 +454,9 @@
             "was",
             "were",
             "is"
-          ]
+          ],
+          "",
+          "Ea era foarte obosită."
         ],
         [
           "They ___ happy after the trip.",
@@ -443,7 +465,9 @@
             "were",
             "was",
             "are"
-          ]
+          ],
+          "",
+          "Ei erau fericiți după excursie."
         ]
       ]
     },
@@ -600,7 +624,9 @@
             "is studying",
             "studies",
             "study"
-          ]
+          ],
+          "",
+          "Chiar acum ea învață pentru un examen."
         ],
         [
           "We ___ dinner at the moment.",
@@ -609,7 +635,9 @@
             "are having",
             "have",
             "has"
-          ]
+          ],
+          "",
+          "Luăm cina în acest moment."
         ],
         [
           "Look! It ___.",
@@ -618,7 +646,9 @@
             "is raining",
             "rains",
             "rain"
-          ]
+          ],
+          "",
+          "Uite! Plouă."
         ],
         [
           "I ___ a book now.",
@@ -627,7 +657,9 @@
             "am reading",
             "read",
             "reads"
-          ]
+          ],
+          "",
+          "Acum citesc o carte."
         ]
       ]
     },
@@ -778,7 +810,9 @@
             "is going to",
             "will",
             "goes to"
-          ]
+          ],
+          "",
+          "Uită-te la norii aceia! O să plouă."
         ],
         [
           "I think I ___ pass the exam.",
@@ -787,7 +821,9 @@
             "will",
             "am going",
             "go"
-          ]
+          ],
+          "",
+          "Cred că o să iau examenul."
         ],
         [
           "We bought tickets. We ___ visit London.",
@@ -796,7 +832,9 @@
             "are going to",
             "will",
             "go to"
-          ]
+          ],
+          "",
+          "Am cumpărat bilete. O să vizităm Londra."
         ],
         [
           "The phone is ringing. I ___ answer it!",
@@ -805,7 +843,9 @@
             "will",
             "am going to",
             "answer"
-          ]
+          ],
+          "",
+          "Sună telefonul. Răspund eu!"
         ]
       ]
     },
@@ -957,7 +997,9 @@
             "because",
             "however",
             "although"
-          ]
+          ],
+          "",
+          "Am stat acasă pentru că eram bolnav."
         ],
         [
           "___ it was cold, we went out.",
@@ -966,7 +1008,9 @@
             "Although",
             "Because",
             "Therefore"
-          ]
+          ],
+          "",
+          "Deși era frig, am ieșit afară."
         ],
         [
           "It is expensive. ___, it is good quality.",
@@ -975,7 +1019,9 @@
             "However",
             "Because",
             "So that"
-          ]
+          ],
+          "",
+          "Este scump. Totuși, este de calitate bună."
         ],
         [
           "He studied a lot; ___, he passed.",
@@ -984,7 +1030,9 @@
             "therefore",
             "although",
             "however"
-          ]
+          ],
+          "",
+          "A învățat mult; prin urmare, a luat examenul."
         ]
       ]
     },

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { content, lessonById } from '../content'
 import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
-import { Feedback, FixList, FlipWord, MicButton, Options, Rich } from '../ui/common'
-import { grammarCheck, IV, lev, LINK, LINK2, norm, shuffle } from '../lib/util'
+import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, Options, Rich } from '../ui/common'
+import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle } from '../lib/util'
 import { say } from '../lib/speech'
 import { ai } from '../ai'
 import type { Info, Run, Step } from './run'
@@ -204,6 +204,7 @@ export function RuleStep({ l, next }: StepProps) {
       <span className="tag">Regula de azi</span>
       <h2 style={{ fontSize: 'clamp(24px,4.4vw,32px)', marginBottom: 12 }}>{l.gram.name}</h2>
       <Rich as="p" className="mid" html={l.gram.rule} />
+      <GramMoreBox lessonId={l.id} />
       <div className="row">
         <button className="go" autoFocus onClick={next}>
           Am înțeles, să exersez
@@ -215,7 +216,7 @@ export function RuleStep({ l, next }: StepProps) {
 
 /* ---------- gramatică: completezi golul ---------- */
 export function GramStep({ step, l, mark, next }: StepProps) {
-  const [q, a, o, w] = step.q!
+  const [q, a, o, w, tr] = step.q!
   const [fb, setFb] = useState<FB>(null)
   const [pre, post] = q.split('___')
   return (
@@ -235,11 +236,14 @@ export function GramStep({ step, l, mark, next }: StepProps) {
           setFb({
             ok,
             body: (
-              <i>
-                {pre}
-                <mark>{a}</mark>
-                {post}
-              </i>
+              <>
+                <i>
+                  {pre}
+                  <mark>{a}</mark>
+                  {post}
+                </i>
+                {tr && <span className="tr">În română: {tr}</span>}
+              </>
             ),
             why: ok ? '' : why + ` Tu ai ales „${y}”.`,
           })
@@ -325,11 +329,22 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
     endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [msgs])
 
+  // câte încercări s-au folosit la întrebarea curentă (la un răspuns „Rău” primești încă o șansă)
+  const [tries, setTries] = useState(0)
+  const [retry, setRetry] = useState(false)
+  const last = useRef({ text: '', why: '' })
+  const advance = () => {
+    setRetry(false)
+    setTries(0)
+    setTimeout(() => setJ((x) => x + 1), 500)
+  }
+
   const send = async () => {
     const text = v.trim()
     if (!text || wait || j >= turns.length) return
     setV('')
     setWait(true)
+    setRetry(false)
     const [bot, hint, kw, model] = turns[j],
       low = ' ' + norm(text) + ' '
     add('me', text)
@@ -337,25 +352,28 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       if (low.includes(' ' + w + ' ')) run.linkUsed.add(w)
     })
     const words = text.split(/\s+/).length,
-      on = kw.some((k) => low.includes(k)),
+      on = kw.some((k) => low.includes(k)) || (/^\s*where\b/i.test(bot.split(/[.!]\s+/).pop() || '') && / (at|in|to|on) /.test(low)),
       linked = !D.link || LINK2.some((w) => low.includes(' ' + w + ' '))
-    let ok: boolean | null = null,
+    let score: number | null = null,
       why: string[] = [],
-      node: ReactNode = null
+      body: ReactNode = null
     if (ai().available()) {
       const th = add('tip', 'Max se gândește…')
       try {
         const e = await ai().evalAnswer(l.lv, bot, text, `Topic: ${l.title}. Hint given to the learner: ${hint}`)
-        ok = e.score >= 7 && words >= D.minW && linked
-        if (words < D.minW) why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte.`)
-        if (!linked) why.push('Leagă ideile cu un cuvânt ca because, so, but sau however.')
+        score = Math.max(0, Math.min(10, Math.round(e.score)))
+        if (words < D.minW) {
+          why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte.`)
+          score = Math.min(score, 6)
+        }
+        if (!linked) {
+          why.push('Leagă ideile cu un cuvânt ca because, so, but sau however.')
+          score = Math.min(score, 8)
+        }
         const extra = [...why]
         why.push(...e.fixes.map((f) => `„${f.wrong}” → „${f.right}”: ${f.why}`))
-        node = (
+        body = (
           <>
-            <b>
-              {ok ? 'Bine!' : 'De lucrat'} · {e.score}/10.
-            </b>{' '}
             {e.good}
             {e.fixes.length > 0 && <FixList fx={e.fixes} />}
             {extra.length > 0 && (
@@ -371,38 +389,65 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           </>
         )
       } catch {
-        ok = null
+        score = null
       }
       drop(th)
     }
-    if (ok === null) {
+    if (score === null) {
+      // fără Claude: o notă aproximativă din verificările simple
       const gram = grammarCheck(text)
-      why = []
-      if (!on) why.push(`Răspunsul nu se potrivește cu întrebarea lui Max („${bot}”). ${hint}`)
-      if (on && words < D.minW) why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.`)
-      if (on && words >= D.minW && !linked) why.push('La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.')
-      why.push(...gram)
-      ok = on && words >= D.minW && linked && !gram.length
-      node = ok ? (
+      why = [...gram]
+      let s = 10 - Math.min(6, gram.length * 2)
+      if (words < D.minW) {
+        why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.`)
+        s -= 3
+      }
+      if (!linked) {
+        why.push('La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.')
+        s -= 2
+      }
+      if (!on) {
+        why.push(`Poți răspunde mai direct la întrebare. ${hint}`)
+        s -= 2
+      }
+      score = Math.max(1, s)
+      body = (
         <>
-          <b>Bine!</b> Un alt mod de a spune: <mark>{model}</mark>
-        </>
-      ) : (
-        <>
-          <b>De corectat:</b>
-          <ul className="wl">
-            {why.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-          Exemplu: <mark>{model}</mark>
+          {why.length > 0 && (
+            <ul className="wl">
+              {why.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          )}
+          <div>
+            {why.length ? 'Exemplu' : 'Un alt mod de a spune'}: <mark>{model}</mark>
+          </div>
         </>
       )
     }
-    mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
-    add('tip', node)
+    const g = gradeOf(score)
+    const again = score < 5 && tries === 0
+    add(
+      'tip',
+      <>
+        <b className={'grade ' + g.cls}>
+          {g.label} · {score}/10
+        </b>{' '}
+        {body}
+        {again && <div className="again">Mai ai o încercare: scrie din nou răspunsul, ținând cont de corecturi.</div>}
+      </>,
+    )
     setWait(false)
-    setTimeout(() => setJ((x) => x + 1), 500)
+    if (again) {
+      last.current = { text, why: why.join(' ') }
+      setTries(1)
+      setRetry(true)
+      return
+    }
+    const ok = score >= 5
+    mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+    advance()
   }
 
   return (
@@ -450,8 +495,21 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
             />
             <MicButton value={v} onChange={setV} onUsed={() => (run.voice = true)} />
             <button className="go" disabled={wait} onClick={send}>
-              Trimite
+              {retry ? 'Încearcă din nou' : 'Trimite'}
             </button>
+            {retry && (
+              <button
+                className="ghost"
+                disabled={wait}
+                onClick={() => {
+                  const [bot, , , model] = turns[j]
+                  mark(false, { q: `Max: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
+                  advance()
+                }}
+              >
+                Treci mai departe
+              </button>
+            )}
           </>
         )}
       </div>
