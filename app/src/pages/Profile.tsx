@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { content } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
 import { BadgeGrid, usePaint } from '../ui/common'
 import { pct, tot } from '../lib/util'
-import { logout } from '../account'
+import { deleteAccount, logout } from '../account'
 
 export function Profile() {
   usePaint('#13b26b')
@@ -19,6 +20,7 @@ export function Profile() {
       [0, 0],
     )
   const cloud = account.mode === 'cloud'
+  const [del, setDel] = useState<'' | 'ask' | 'busy' | 'err'>('')
   return (
     <>
       <header className="phead">
@@ -104,6 +106,40 @@ export function Profile() {
             Ieși din cont
           </button>
         </div>
+        {cloud && (
+          <>
+            <p className="sub">Poți șterge oricând contul și tot progresul salvat. Nu se mai poate recupera.</p>
+            <div className="row">
+              {del === 'ask' || del === 'busy' ? (
+                <>
+                  <button
+                    className="glassbtn danger"
+                    disabled={del === 'busy'}
+                    onClick={async () => {
+                      setDel('busy')
+                      try {
+                        await deleteAccount()
+                        nav('/intra')
+                      } catch {
+                        setDel('err')
+                      }
+                    }}
+                  >
+                    Da, șterge definitiv
+                  </button>
+                  <button className="ghost" onClick={() => setDel('')}>
+                    Renunță
+                  </button>
+                </>
+              ) : (
+                <button className="ghost danger" onClick={() => setDel('ask')}>
+                  Șterge contul
+                </button>
+              )}
+            </div>
+            {del === 'err' && <p className="note">Nu am putut șterge contul acum. Încearcă din nou mai târziu.</p>}
+          </>
+        )}
       </div>
     </>
   )
