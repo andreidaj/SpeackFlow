@@ -1,0 +1,104 @@
+[
+  {
+    "categorie": "Câștigi timp",
+    "engleza": "Let me think for a second.",
+    "romana": "Stai să mă gândesc o secundă.",
+    "cand": "Când ai nevoie de timp să-ți aduni ideile"
+  },
+  {
+    "categorie": "Câștigi timp",
+    "engleza": "That's a good question.",
+    "romana": "Bună întrebare.",
+    "cand": "Când întrebarea te prinde nepregătit"
+  },
+  {
+    "categorie": "Câștigi timp",
+    "engleza": "How can I put this…",
+    "romana": "Cum să zic…",
+    "cand": "Când cauți cuvintele potrivite"
+  },
+  {
+    "categorie": "Câștigi timp",
+    "engleza": "Give me a moment.",
+    "romana": "Dă-mi o clipă.",
+    "cand": "Când chiar ai nevoie de o pauză"
+  },
+  {
+    "categorie": "Reformulezi",
+    "engleza": "What I mean is…",
+    "romana": "Ce vreau să spun e că…",
+    "cand": "Când ai spus ceva neclar"
+  },
+  {
+    "categorie": "Reformulezi",
+    "engleza": "In other words…",
+    "romana": "Cu alte cuvinte…",
+    "cand": "Când vrei să explici mai simplu"
+  },
+  {
+    "categorie": "Reformulezi",
+    "engleza": "Let me put it another way.",
+    "romana": "Să o spun altfel.",
+    "cand": "Când celălalt n-a înțeles"
+  },
+  {
+    "categorie": "Reformulezi",
+    "engleza": "Basically…",
+    "romana": "Practic…",
+    "cand": "Când rezumi o idee lungă"
+  },
+  {
+    "categorie": "Ceri ajutor",
+    "engleza": "Sorry, what's the word for…?",
+    "romana": "Scuze, cum se spune la…?",
+    "cand": "Când nu știi un cuvânt"
+  },
+  {
+    "categorie": "Ceri ajutor",
+    "engleza": "Could you repeat that, please?",
+    "romana": "Poți să repeți, te rog?",
+    "cand": "Când n-ai înțeles ce s-a spus"
+  },
+  {
+    "categorie": "Ceri ajutor",
+    "engleza": "Could you speak a bit more slowly?",
+    "romana": "Poți vorbi puțin mai rar?",
+    "cand": "Când cineva vorbește prea repede"
+  },
+  {
+    "categorie": "Ceri ajutor",
+    "engleza": "What does … mean?",
+    "romana": "Ce înseamnă …?",
+    "cand": "Când auzi un cuvânt nou"
+  },
+  {
+    "categorie": "Legi ideile",
+    "engleza": "On the other hand…",
+    "romana": "Pe de altă parte…",
+    "cand": "Când aduci argumentul opus"
+  },
+  {
+    "categorie": "Legi ideile",
+    "engleza": "That's why…",
+    "romana": "De aceea…",
+    "cand": "Când arăți o urmare"
+  },
+  {
+    "categorie": "Legi ideile",
+    "engleza": "For example…",
+    "romana": "De exemplu…",
+    "cand": "Când vrei să dai un exemplu"
+  },
+  {
+    "categorie": "Legi ideile",
+    "engleza": "The thing is…",
+    "romana": "Chestia e că…",
+    "cand": "Când introduci ideea principală"
+  },
+  {
+    "categorie": "Legi ideile",
+    "engleza": "Anyway, …",
+    "romana": "Oricum…",
+    "cand": "Când revii la subiect"
+  }
+]

@@ -1,0 +1,338 @@
+[
+  {
+    "id": "a1-1",
+    "nivel": "A1",
+    "titlu": "Salut, eu sunt…",
+    "gramatica": "to be",
+    "scrisa": true
+  },
+  {
+    "id": "a1-2",
+    "nivel": "A1",
+    "titlu": "Mâncare și băutură",
+    "gramatica": "present simple -s",
+    "scrisa": true
+  },
+  {
+    "id": "a1-3",
+    "nivel": "A1",
+    "titlu": "Familia mea",
+    "gramatica": "have got",
+    "scrisa": false
+  },
+  {
+    "id": "a1-4",
+    "nivel": "A1",
+    "titlu": "Casa mea",
+    "gramatica": "there is / there are",
+    "scrisa": false
+  },
+  {
+    "id": "a1-5",
+    "nivel": "A1",
+    "titlu": "Zilele și ora",
+    "gramatica": "prepositions of time: at / on / in",
+    "scrisa": false
+  },
+  {
+    "id": "a1-6",
+    "nivel": "A1",
+    "titlu": "Haine și culori",
+    "gramatica": "adjectives before nouns",
+    "scrisa": false
+  },
+  {
+    "id": "a1-7",
+    "nivel": "A1",
+    "titlu": "La cumpărături",
+    "gramatica": "how much / how many and numbers",
+    "scrisa": false
+  },
+  {
+    "id": "a1-8",
+    "nivel": "A1",
+    "titlu": "Animale",
+    "gramatica": "plural nouns",
+    "scrisa": false
+  },
+  {
+    "id": "a1-9",
+    "nivel": "A1",
+    "titlu": "Corpul și sănătatea",
+    "gramatica": "imperatives",
+    "scrisa": false
+  },
+  {
+    "id": "a1-10",
+    "nivel": "A1",
+    "titlu": "Vremea",
+    "gramatica": "it is + weather adjectives",
+    "scrisa": false
+  },
+  {
+    "id": "a1-11",
+    "nivel": "A1",
+    "titlu": "Hobby-uri",
+    "gramatica": "like + -ing",
+    "scrisa": false
+  },
+  {
+    "id": "a1-12",
+    "nivel": "A1",
+    "titlu": "Orașul meu",
+    "gramatica": "prepositions of place",
+    "scrisa": false
+  },
+  {
+    "id": "a2-1",
+    "nivel": "A2",
+    "titlu": "Weekendul trecut",
+    "gramatica": "past simple",
+    "scrisa": true
+  },
+  {
+    "id": "a2-2",
+    "nivel": "A2",
+    "titlu": "Școală și muncă",
+    "gramatica": "present continuous",
+    "scrisa": true
+  },
+  {
+    "id": "a2-3",
+    "nivel": "A2",
+    "titlu": "Călătorii",
+    "gramatica": "comparatives",
+    "scrisa": false
+  },
+  {
+    "id": "a2-4",
+    "nivel": "A2",
+    "titlu": "La restaurant",
+    "gramatica": "some / any, countable and uncountable nouns",
+    "scrisa": false
+  },
+  {
+    "id": "a2-5",
+    "nivel": "A2",
+    "titlu": "Tehnologia de zi cu zi",
+    "gramatica": "adverbs of frequency",
+    "scrisa": false
+  },
+  {
+    "id": "a2-6",
+    "nivel": "A2",
+    "titlu": "Sport",
+    "gramatica": "past continuous",
+    "scrisa": false
+  },
+  {
+    "id": "a2-7",
+    "nivel": "A2",
+    "titlu": "Filme și seriale",
+    "gramatica": "superlatives",
+    "scrisa": false
+  },
+  {
+    "id": "a2-8",
+    "nivel": "A2",
+    "titlu": "Prietenie",
+    "gramatica": "object pronouns",
+    "scrisa": false
+  },
+  {
+    "id": "a2-9",
+    "nivel": "A2",
+    "titlu": "La doctor",
+    "gramatica": "should / shouldn't",
+    "scrisa": false
+  },
+  {
+    "id": "a2-10",
+    "nivel": "A2",
+    "titlu": "Planuri de weekend",
+    "gramatica": "going to",
+    "scrisa": false
+  },
+  {
+    "id": "a2-11",
+    "nivel": "A2",
+    "titlu": "Cumpărături online",
+    "gramatica": "much / many / a lot of",
+    "scrisa": false
+  },
+  {
+    "id": "a2-12",
+    "nivel": "A2",
+    "titlu": "Amintiri din copilărie",
+    "gramatica": "used to",
+    "scrisa": false
+  },
+  {
+    "id": "b1-1",
+    "nivel": "B1",
+    "titlu": "Planuri de viitor",
+    "gramatica": "will vs going to",
+    "scrisa": true
+  },
+  {
+    "id": "b1-2",
+    "nivel": "B1",
+    "titlu": "Păreri și argumente",
+    "gramatica": "linking words",
+    "scrisa": true
+  },
+  {
+    "id": "b1-3",
+    "nivel": "B1",
+    "titlu": "Interviul de angajare",
+    "gramatica": "present perfect",
+    "scrisa": false
+  },
+  {
+    "id": "b1-4",
+    "nivel": "B1",
+    "titlu": "Rețele sociale",
+    "gramatica": "first conditional",
+    "scrisa": false
+  },
+  {
+    "id": "b1-5",
+    "nivel": "B1",
+    "titlu": "Mediul înconjurător",
+    "gramatica": "present passive",
+    "scrisa": false
+  },
+  {
+    "id": "b1-6",
+    "nivel": "B1",
+    "titlu": "Bani și economii",
+    "gramatica": "must / have to",
+    "scrisa": false
+  },
+  {
+    "id": "b1-7",
+    "nivel": "B1",
+    "titlu": "Viața în străinătate",
+    "gramatica": "present perfect vs past simple",
+    "scrisa": false
+  },
+  {
+    "id": "b1-8",
+    "nivel": "B1",
+    "titlu": "Inteligența artificială",
+    "gramatica": "second conditional",
+    "scrisa": false
+  },
+  {
+    "id": "b1-9",
+    "nivel": "B1",
+    "titlu": "Stres și echilibru",
+    "gramatica": "gerund vs infinitive",
+    "scrisa": false
+  },
+  {
+    "id": "b1-10",
+    "nivel": "B1",
+    "titlu": "Educația online",
+    "gramatica": "relative clauses: who / which / that",
+    "scrisa": false
+  },
+  {
+    "id": "b1-11",
+    "nivel": "B1",
+    "titlu": "Voluntariat",
+    "gramatica": "phrasal verbs",
+    "scrisa": false
+  },
+  {
+    "id": "b1-12",
+    "nivel": "B1",
+    "titlu": "Știri false",
+    "gramatica": "reported speech",
+    "scrisa": false
+  },
+  {
+    "id": "b2-1",
+    "nivel": "B2",
+    "titlu": "Cariera în IT",
+    "gramatica": "third conditional",
+    "scrisa": false
+  },
+  {
+    "id": "b2-2",
+    "nivel": "B2",
+    "titlu": "Securitate online",
+    "gramatica": "passive with modal verbs",
+    "scrisa": false
+  },
+  {
+    "id": "b2-3",
+    "nivel": "B2",
+    "titlu": "Startup-uri",
+    "gramatica": "mixed conditionals",
+    "scrisa": false
+  },
+  {
+    "id": "b2-4",
+    "nivel": "B2",
+    "titlu": "Etica tehnologiei",
+    "gramatica": "wish / if only",
+    "scrisa": false
+  },
+  {
+    "id": "b2-5",
+    "nivel": "B2",
+    "titlu": "Leadership",
+    "gramatica": "modals of deduction",
+    "scrisa": false
+  },
+  {
+    "id": "b2-6",
+    "nivel": "B2",
+    "titlu": "Negociere",
+    "gramatica": "contrast linkers: whereas / despite / nevertheless",
+    "scrisa": false
+  },
+  {
+    "id": "b2-7",
+    "nivel": "B2",
+    "titlu": "Sănătate mintală",
+    "gramatica": "causative have / get",
+    "scrisa": false
+  },
+  {
+    "id": "b2-8",
+    "nivel": "B2",
+    "titlu": "Orașe inteligente",
+    "gramatica": "future continuous and future perfect",
+    "scrisa": false
+  },
+  {
+    "id": "b2-9",
+    "nivel": "B2",
+    "titlu": "Munca de la distanță",
+    "gramatica": "participle clauses",
+    "scrisa": false
+  },
+  {
+    "id": "b2-10",
+    "nivel": "B2",
+    "titlu": "Globalizare",
+    "gramatica": "cleft sentences",
+    "scrisa": false
+  },
+  {
+    "id": "b2-11",
+    "nivel": "B2",
+    "titlu": "Creativitate",
+    "gramatica": "collocations",
+    "scrisa": false
+  },
+  {
+    "id": "b2-12",
+    "nivel": "B2",
+    "titlu": "Prezentări în public",
+    "gramatica": "reported questions",
+    "scrisa": false
+  }
+]

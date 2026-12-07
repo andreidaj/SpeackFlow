@@ -1,0 +1,88 @@
+{
+  "niveluri": {
+    "A1": [
+      "Începător",
+      "Știu doar câteva cuvinte"
+    ],
+    "A2": [
+      "Elementar",
+      "Înțeleg propoziții simple"
+    ],
+    "B1": [
+      "Intermediar",
+      "Pot vorbi puțin, dar mă blochez"
+    ],
+    "B2": [
+      "Avansat",
+      "Vorbesc bine, dar vreau să sun natural"
+    ]
+  },
+  "dificultate": {
+    "A1": {
+      "rate": 0.8,
+      "opts": 3,
+      "extra": 2,
+      "write": 0,
+      "minW": 3,
+      "hint": "show",
+      "text": "btn",
+      "link": false,
+      "list": [
+        "Variante de răspuns mai puține",
+        "Indiciile în română apar direct",
+        "Vorbire rară la audio",
+        "Răspunsuri scurte, de minim 3 cuvinte",
+        "Articole scurte, cu fraze simple"
+      ]
+    },
+    "A2": {
+      "rate": 0.95,
+      "opts": 4,
+      "extra": 3,
+      "write": 2,
+      "minW": 5,
+      "hint": "btn",
+      "text": "btn",
+      "link": false,
+      "list": [
+        "Mai multe variante, mai ușor de confundat",
+        "Scrii mai multe cuvinte singur",
+        "Mai multe cuvinte-capcană la propoziții",
+        "Indiciul apare doar dacă îl ceri",
+        "Răspunsuri de minim 5 cuvinte"
+      ]
+    },
+    "B1": {
+      "rate": 1.05,
+      "opts": 5,
+      "extra": 5,
+      "write": 99,
+      "minW": 7,
+      "hint": "btn",
+      "text": "after",
+      "link": true,
+      "list": [
+        "Scrii toate cuvintele noi singur",
+        "Audio în ritm normal, fără text ajutător",
+        "Multe cuvinte-capcană la propoziții",
+        "Răspunsuri de minim 7 cuvinte, cu un cuvânt de legătură în fiecare"
+      ]
+    },
+    "B2": {
+      "rate": 1.12,
+      "opts": 5,
+      "extra": 6,
+      "write": 99,
+      "minW": 10,
+      "hint": "btn",
+      "text": "after",
+      "link": true,
+      "list": [
+        "Vocabular bogat și gramatică avansată",
+        "Audio mai rapid, fără text ajutător",
+        "Răspunsuri de minim 10 cuvinte, cu argumente legate între ele",
+        "Articole lungi, de nivel profesional"
+      ]
+    }
+  }
+}

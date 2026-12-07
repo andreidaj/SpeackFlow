@@ -1,0 +1,72 @@
+[
+  {
+    "id": "first",
+    "nume": "Primul pas",
+    "descriere": "Ai terminat prima lecție"
+  },
+  {
+    "id": "streak3",
+    "nume": "3 zile la rând",
+    "descriere": "Ai învățat 3 zile la rând"
+  },
+  {
+    "id": "streak7",
+    "nume": "O săptămână",
+    "descriere": "7 zile la rând fără pauză"
+  },
+  {
+    "id": "streak30",
+    "nume": "De neoprit",
+    "descriere": "30 de zile la rând"
+  },
+  {
+    "id": "w50",
+    "nume": "50 de cuvinte",
+    "descriere": "Ai învățat 50 de cuvinte"
+  },
+  {
+    "id": "w200",
+    "nume": "200 de cuvinte",
+    "descriere": "Vocabular de 200 de cuvinte"
+  },
+  {
+    "id": "perfect",
+    "nume": "Fără greșeli",
+    "descriere": "O lecție cu 100% corect"
+  },
+  {
+    "id": "star3",
+    "nume": "Trei stele",
+    "descriere": "O lecție cu toate cele 3 stele"
+  },
+  {
+    "id": "speak5",
+    "nume": "Vorbitor",
+    "descriere": "5 antrenamente de 60 de secunde"
+  },
+  {
+    "id": "scen3",
+    "nume": "Actor",
+    "descriere": "3 scenarii jucate până la capăt"
+  },
+  {
+    "id": "pron10",
+    "nume": "Accent bun",
+    "descriere": "10 propoziții pronunțate perfect"
+  },
+  {
+    "id": "art5",
+    "nume": "Cititor IT",
+    "descriere": "5 articole citite"
+  },
+  {
+    "id": "xp1000",
+    "nume": "1000 XP",
+    "descriere": "Ai strâns 1000 de puncte"
+  },
+  {
+    "id": "b1",
+    "nume": "Nivel B1",
+    "descriere": "Ai ajuns la nivelul B1"
+  }
+]

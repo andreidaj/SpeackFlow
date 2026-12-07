@@ -1,0 +1,110 @@
+[
+  {
+    "id": "interviu",
+    "titlu": "Interviu de angajare în IT",
+    "descriere": "Ești la un interviu pentru un post de junior developer. Recrutoarea te întreabă despre tine, experiență și de ce vrei jobul.",
+    "rol": "a friendly HR recruiter at a software company interviewing the learner for a junior developer job",
+    "obiective": [
+      "Prezintă-te pe scurt",
+      "Spune ce știi să faci",
+      "Explică de ce vrei jobul",
+      "Pune tu o întrebare la final"
+    ]
+  },
+  {
+    "id": "restaurant",
+    "titlu": "La restaurant",
+    "descriere": "Ești la un restaurant în Londra. Ospătarul îți ia comanda.",
+    "rol": "a polite waiter in a London restaurant",
+    "obiective": [
+      "Cere meniul sau o recomandare",
+      "Comandă mâncare și o băutură",
+      "Cere ceva special (fără ceapă, de exemplu)",
+      "Cere nota de plată"
+    ]
+  },
+  {
+    "id": "aeroport",
+    "titlu": "Check-in la aeroport",
+    "descriere": "Faci check-in pentru un zbor spre Dublin. Angajata companiei aeriene îți cere actele și te întreabă de bagaje.",
+    "rol": "an airline check-in agent at an airport",
+    "obiective": [
+      "Spune unde zbori",
+      "Răspunde despre bagaje",
+      "Cere un loc la geam",
+      "Întreabă de poarta de îmbarcare"
+    ]
+  },
+  {
+    "id": "hotel",
+    "titlu": "Cazare la hotel",
+    "descriere": "Ajungi la un hotel și vorbești cu recepționerul.",
+    "rol": "a hotel receptionist",
+    "obiective": [
+      "Spune că ai o rezervare",
+      "Întreabă de micul dejun",
+      "Cere parola de Wi-Fi",
+      "Raportează o problemă în cameră"
+    ]
+  },
+  {
+    "id": "retur",
+    "titlu": "Returnezi un produs",
+    "descriere": "Ai cumpărat căști care nu merg și vrei banii înapoi.",
+    "rol": "a shop assistant in an electronics store",
+    "obiective": [
+      "Explică problema",
+      "Spune când ai cumpărat produsul",
+      "Cere banii înapoi sau un schimb",
+      "Mulțumește politicos"
+    ]
+  },
+  {
+    "id": "helpdesk",
+    "titlu": "Suport tehnic",
+    "descriere": "Laptopul tău nu se conectează la Wi-Fi. Suni la suport tehnic.",
+    "rol": "an IT helpdesk technician on the phone",
+    "obiective": [
+      "Descrie problema",
+      "Răspunde la întrebările tehnicianului",
+      "Urmează pașii propuși",
+      "Confirmă dacă s-a rezolvat"
+    ]
+  },
+  {
+    "id": "petrecere",
+    "titlu": "Cunoști pe cineva nou",
+    "descriere": "Ești la o petrecere și cunoști un student din Canada.",
+    "rol": "a friendly Canadian student at a party",
+    "obiective": [
+      "Prezintă-te",
+      "Vorbește despre hobby-uri",
+      "Pune întrebări despre Canada",
+      "Propune să păstrați legătura"
+    ]
+  },
+  {
+    "id": "doctor",
+    "titlu": "La doctor",
+    "descriere": "Te doare gâtul de trei zile și mergi la doctor.",
+    "rol": "a calm family doctor",
+    "obiective": [
+      "Descrie simptomele",
+      "Spune de când te doare",
+      "Răspunde la întrebări",
+      "Întreabă ce trebuie să faci"
+    ]
+  },
+  {
+    "id": "echipa",
+    "titlu": "Call cu echipa",
+    "descriere": "Ești într-un call de dimineață cu colegi din alte țări și spui la ce lucrezi.",
+    "rol": "a team lead running a daily stand-up meeting in an international team",
+    "obiective": [
+      "Spune ce ai făcut ieri",
+      "Spune ce faci azi",
+      "Menționează o problemă",
+      "Cere ajutor unui coleg"
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "generic": [
+    "Describe your perfect weekend.",
+    "What is the best advice you have ever received?",
+    "Should students learn programming at school?",
+    "Talk about a place you would like to visit and why.",
+    "What makes a good friend?",
+    "Is it better to live in a city or in the countryside?",
+    "Describe a skill you want to learn this year.",
+    "How has technology changed your life?"
+  ],
+  "IT și programare": [
+    "Why do you like technology?",
+    "Should everyone learn to code?",
+    "Describe an app you would like to build."
+  ],
+  "Jocuri video": [
+    "What is your favourite video game and why?",
+    "Are video games good or bad for young people?",
+    "Describe a game you would like to create."
+  ],
+  "Sport": [
+    "Which sport do you like most and why?",
+    "Should sport be compulsory at school?",
+    "Describe an unforgettable match."
+  ],
+  "Muzică": [
+    "What kind of music do you listen to and when?",
+    "Describe your favourite artist.",
+    "Can music help you study?"
+  ],
+  "Filme și seriale": [
+    "Describe a film or series you recommend.",
+    "Are films better than books?",
+    "Which character would you like to be?"
+  ],
+  "Călătorii": [
+    "Describe your dream trip.",
+    "Is it better to travel alone or with friends?",
+    "What did you learn from a trip?"
+  ],
+  "Mâncare": [
+    "Describe your favourite meal.",
+    "Is fast food a problem?",
+    "What Romanian dish would you show a foreigner?"
+  ],
+  "Modă": [
+    "Does fashion matter to you?",
+    "Describe your style.",
+    "Should schools have uniforms?"
+  ],
+  "Știință": [
+    "Which scientific discovery is the most important?",
+    "Would you like to travel to Mars?",
+    "How can science help the planet?"
+  ],
+  "Afaceri și bani": [
+    "Would you like to have your own business?",
+    "How do you save money?",
+    "Is it better to be rich or happy?"
+  ]
+}

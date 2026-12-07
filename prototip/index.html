@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpeakFlow · Engleză</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energic, modern, pentru tineri: o aplicație care arată ca un joc premium
+   IDEA: un cockpit de învățare noaptea în oraș: sticlă, lumini de neon colorate, obiecte 3D care plutesc
+   PICTURE: cubul 3D care se rotește cu „Hello / Salut / EN / IT”; carduri de sticlă care se înclină sub cursor
+   COLOUR and TYPE: noapte #070b1f, lumini violet / albastru / roz / galben; fiecare secțiune cu neonul ei; Sora + Nunito Sans
+   LAYOUT: meniu lateral cu 6 pagini (bară jos pe telefon), conținut de 1000px, carduri de sticlă în grilă */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ff,#070b1f);--glass:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));--solid:light-dark(#ffffff,#10163a);--ink:light-dark(#141838,#f1f2ff);--soft:light-dark(#5a608e,#9ea6d8);--line:light-dark(rgba(30,40,110,.12),rgba(255,255,255,.1));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14));--tint:light-dark(#f3f4ff,rgba(255,255,255,.06));--sh:light-dark(0 18px 40px -16px rgba(40,40,120,.35),0 24px 50px -18px rgba(0,0,0,.75));--red:#ff4d6d;--ok:#16c784;--mark:#ffc93c;--sc:#7b4dff;--hi:light-dark(#4b3bdb,#a99bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.02em}
+button,input,textarea{font:inherit}
+mark{background:linear-gradient(transparent 12%,rgba(255,201,60,.85) 12%);color:inherit;padding:0 .2em;border-radius:3px}
+mark{color:#1a1400;background:#ffd34d}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:light-dark(.45,.55);animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#7b4dff}
+.bg i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:10vh;background:#e0338a;animation-delay:-7s}
+.bg i:nth-child(3){width:40vw;height:40vw;left:30vw;bottom:-18vw;background:#2f6bff;animation-delay:-13s}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);opacity:.6}
+@keyframes drift{to{transform:translate(6vw,5vh) scale(1.12)}}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+body:not(.authed) .shell{grid-template-columns:minmax(0,1fr)}
+body:not(.authed) .side,body:not(.authed) .tabbar{display:none}
+.side{position:sticky;top:0;height:100vh;padding:22px 16px;display:flex;flex-direction:column;gap:18px;border-right:1px solid var(--line);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:19px}
+.logo i{width:38px;height:38px;border-radius:12px;background:conic-gradient(from 200deg,#7b4dff,#2f6bff,#e0338a,#ffc93c,#7b4dff);box-shadow:0 8px 20px -6px #7b4dff,inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px;transform:rotate(-8deg)}
+#sidenav{display:grid;gap:4px}
+#sidenav button{box-shadow:none;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border:0;border-radius:14px;background:none;color:var(--soft);font-weight:700;cursor:pointer;text-align:left;transition:background .2s,color .2s,transform .2s}
+#sidenav button:hover{box-shadow:none;background:var(--tint);color:var(--ink);transform:translateX(3px)}
+#sidenav button.on{background:linear-gradient(90deg,rgba(123,77,255,.28),rgba(47,107,255,.12));color:var(--ink);box-shadow:inset 3px 0 0 #a99bff}
+#sideuser{display:flex;align-items:center;gap:10px;margin-top:auto}
+.un{display:grid}.un b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.un small{font-size:12px;color:var(--soft)}
+#sidestats{display:grid;gap:6px;margin-top:auto;padding:12px 4px 0;border-top:1px solid var(--line)}
+#sidestats .bar{height:8px}
+.goalline{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}.goalline b{color:var(--ink)}
+#sideuser{margin-top:0!important}
+.av{width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ffc93c,#ff8a1f);color:#2a1600;display:grid;place-items:center;font-family:Sora,system-ui,sans-serif;font-weight:800;box-shadow:0 6px 16px -6px #ff8a1f}
+.av.xl{width:76px;height:76px;font-size:32px}
+.tabbar{display:none}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:10px;z-index:20;padding:6px;border-radius:22px;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--edge);box-shadow:var(--sh)}
+ .tabbar button{white-space:nowrap;box-shadow:none;display:grid;justify-items:center;gap:2px;min-height:52px;border:0;border-radius:16px;background:none;color:var(--soft);font-size:11px;font-weight:700;cursor:pointer}
+ .tabbar button.on{color:#fff;background:linear-gradient(135deg,#7b4dff,#2f6bff);box-shadow:0 8px 18px -8px #7b4dff}
+ body.focus .tabbar{display:none}
+ main{padding-bottom:96px!important}}
+main{padding:28px clamp(16px,3.5vw,44px) 64px;max-width:1080px;width:100%;margin:0 auto}
+main.enter>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+main.enter>*:nth-child(2){animation-delay:.05s}main.enter>*:nth-child(3){animation-delay:.1s}main.enter>*:nth-child(4){animation-delay:.15s}main.enter>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+</style>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="shell">
+<aside class="side"><div class="logo"><i>SF</i>SpeakFlow</div><nav id="sidenav"></nav><div id="sidestats"></div><div id="sideuser"></div></aside>
+<style>
+.glass,.card{position:relative;background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--sh),inset 0 1px 0 var(--edge)}
+.card{padding:clamp(18px,3.4vw,32px);margin-bottom:22px}
+.card::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--sc),transparent)}
+.tilt{transition:transform .25s ease,box-shadow .25s;transform-style:preserve-3d;will-change:transform}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.18),transparent 45%);opacity:0;transition:opacity .25s}
+.tilt.tilting::after{opacity:1}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(22px,4vw,44px);margin-bottom:22px;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(123,77,255,.45),transparent 65%)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .scene{order:-1;height:170px}}
+.mega{font-size:clamp(32px,5.2vw,54px);font-weight:800;line-height:1.02;margin:10px 0 12px}
+.mega.sm{font-size:clamp(30px,4.4vw,44px);margin:6px 0 6px}
+.grad{background:linear-gradient(90deg,#a99bff,#ff7ac2 50%,#ffc93c);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=light] .grad{background-image:linear-gradient(90deg,#5b3df0,#d81b7a 50%,#e07b00)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .grad{background-image:linear-gradient(90deg,#5b3df0,#d81b7a 50%,#e07b00)}}
+.lead{font-size:clamp(17px,2vw,19px);color:var(--soft);margin:0 0 6px;max-width:56ch}
+.phead{margin:6px 0 20px}.phead2{display:flex;justify-content:space-between;align-items:center;margin:28px 0 12px}.phead2 h2{font-size:24px}
+.scene{height:250px;perspective:900px;display:grid;place-items:center;position:relative}
+.cube{width:130px;height:130px;position:relative;transform-style:preserve-3d;animation:spin 18s linear infinite}
+.cube i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:24px;color:#fff;border-radius:22px;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 40px rgba(255,255,255,.18),0 0 40px -6px rgba(123,77,255,.6);backface-visibility:visible}
+.f1{background:linear-gradient(135deg,#7b4dff,#2f6bff);transform:translateZ(65px)}
+.f2{background:linear-gradient(135deg,#e0338a,#ff8a1f);transform:rotateY(180deg) translateZ(65px)}
+.f3{background:linear-gradient(135deg,#2f6bff,#16c784);transform:rotateY(90deg) translateZ(65px)}
+.f4{background:linear-gradient(135deg,#ff8a1f,#ffc93c);transform:rotateY(-90deg) translateZ(65px);color:#3a2000!important}
+.f5{background:linear-gradient(135deg,#16c784,#2f6bff);transform:rotateX(90deg) translateZ(65px);font-size:20px!important}
+.f6{background:linear-gradient(135deg,#e0338a,#7b4dff);transform:rotateX(-90deg) translateZ(65px)}
+.scene::after{content:"";position:absolute;bottom:14px;width:150px;height:22px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%);filter:blur(4px)}
+@keyframes spin{0%{transform:rotateX(-18deg) rotateY(0)}50%{transform:rotateX(24deg) rotateY(180deg) translateY(-10px)}100%{transform:rotateX(-18deg) rotateY(360deg)}}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--hi);background:light-dark(rgba(123,77,255,.1),rgba(169,155,255,.12));border:1px solid light-dark(rgba(123,77,255,.2),rgba(169,155,255,.25));padding:4px 12px;border-radius:20px;margin-bottom:10px}
+.card .tag{color:color-mix(in srgb,var(--sc) 70%,var(--ink));background:color-mix(in srgb,var(--sc) 14%,transparent);border-color:color-mix(in srgb,var(--sc) 30%,transparent)}
+.big{font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(32px,6.5vw,50px);line-height:1.05;margin:4px 0 8px;letter-spacing:-.02em}
+.mid{font-family:Sora,system-ui,sans-serif;font-weight:600;font-size:clamp(20px,3.4vw,25px);line-height:1.3}
+.sub{color:var(--soft);margin:6px 0 0}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<style>
+button{cursor:pointer;min-height:48px;border-radius:16px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);padding:10px 18px;font-weight:700;text-align:left;box-shadow:0 5px 0 var(--line),0 10px 20px -12px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s,border-color .15s,background .2s}
+button:not(:disabled):hover{border-color:color-mix(in srgb,var(--sc) 60%,transparent);transform:translateY(-2px);box-shadow:0 7px 0 var(--line),0 16px 26px -12px color-mix(in srgb,var(--sc) 60%,transparent)}
+button:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.go{background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 82%,#fff),var(--sc));border-color:transparent;color:#fff;text-align:center;box-shadow:0 6px 0 color-mix(in srgb,var(--sc) 55%,#000),0 16px 30px -10px var(--sc);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.go:not(:disabled):hover{border-color:transparent;box-shadow:0 8px 0 color-mix(in srgb,var(--sc) 55%,#000),0 22px 36px -10px var(--sc)}
+.go:not(:disabled):active{box-shadow:0 1px 0 color-mix(in srgb,var(--sc) 55%,#000)}
+.big3d{font-size:18px;padding:14px 28px;min-height:56px;border-radius:18px}
+.glassbtn{background:var(--tint);text-align:center}
+.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.ghost{border-color:transparent;background:none;color:var(--soft);box-shadow:none}
+.ghost:not(:disabled):hover{box-shadow:none;background:var(--tint)}
+.wide{width:100%;margin-top:12px;text-align:center}
+.tiny{min-height:32px;padding:0 8px;font-size:14px}
+.say{background:linear-gradient(180deg,#ffd970,#ffc93c);border-color:transparent;color:#3a2600;text-align:center;box-shadow:0 5px 0 #c48a00,0 14px 24px -10px #ffc93c}
+.mic{border-color:#e0338a;color:#ff7ac2;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.opts{display:grid;gap:12px;margin-top:18px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.opts.two{grid-template-columns:1fr}}
+.opt small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.opt.sel{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,var(--glass2))}
+.right{background:linear-gradient(180deg,#3ee0a1,var(--ok))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 5px 0 #0a8a57,0 0 30px -6px var(--ok)!important}
+.wrong{background:linear-gradient(180deg,#ff7a91,var(--red))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 5px 0 #b3203d,0 0 30px -6px var(--red)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+input[type=text],textarea{width:100%;font-size:17px;border:1px solid var(--edge);border-radius:16px;padding:14px 16px;background:var(--tint);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--sc);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 25%,transparent)}
+.fb{margin-top:16px;padding:16px 18px;border-radius:18px;animation:rise .35s both}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.fb.no{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.fb.ok>b:first-child{color:var(--ok)}.fb.no>b:first-child{color:var(--red)}
+.why{margin:10px 0 0;font-size:15px;line-height:1.55}
+.bar{height:14px;border-radius:9px;background:var(--tint);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 70%,#fff),var(--sc));border-radius:9px;box-shadow:0 0 16px var(--sc);transition:width .4s}
+.lhead{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 16px 8px 8px;border-radius:20px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--edge)}
+.lhead .bar{flex:1}
+.sec{font-weight:800;color:color-mix(in srgb,var(--sc) 70%,var(--ink));font-size:14px;margin:0 0 12px 6px;text-shadow:0 0 18px var(--sc)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;border-radius:16px}
+.tiles.ans{border:2px dashed color-mix(in srgb,var(--sc) 50%,var(--line));background:color-mix(in srgb,var(--sc) 7%,transparent);margin-top:16px}
+.tiles button{text-align:center;padding:6px 14px;min-height:44px}
+.flip3d{perspective:900px;margin:4px 0 12px}
+.fin{display:grid;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.ff,.fbk{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;margin:0}
+.fbk{transform:rotateX(180deg);color:color-mix(in srgb,var(--sc) 60%,var(--ink))}
+.flip3d.on .fin{transform:rotateX(180deg)}
+</style>
+<style>
+.stats3,.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+@media(max-width:760px){.stats3,.tiles3{grid-template-columns:1fr}}
+.stat{display:flex;align-items:center;gap:16px;padding:18px}
+.stat b{display:block;font-family:Sora,system-ui,sans-serif;font-size:17px}.stat span{font-size:14px;color:var(--soft)}
+.ring{--s:92px;width:var(--s);height:var(--s);flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--tint) 0);box-shadow:0 0 30px -8px var(--c);position:relative}
+.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--solid)}
+.ring div{position:relative;text-align:center;line-height:1.05}.ring b{font-family:Sora,system-ui,sans-serif;font-size:22px;display:block}.ring span{font-size:11px;color:var(--soft)}
+.flame{width:92px;height:92px;flex:none;display:grid;place-items:center;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:38px;color:#fff;border-radius:30px 30px 30px 8px;transform:rotate(-45deg);background:radial-gradient(circle at 70% 30%,#ffe08a,#ff8a1f 45%,#e0338a);box-shadow:0 14px 30px -10px #ff8a1f}
+.flame b{transform:rotate(45deg);font-size:38px}
+.today{padding:20px 22px;margin-bottom:22px}
+.bars{display:flex;gap:8px;margin-top:4px}
+.bars div{display:grid;gap:4px;min-width:0}
+.bars i{height:12px;border-radius:8px;background:var(--c);box-shadow:0 0 14px -2px var(--c)}
+.bars span{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bars small{color:var(--soft);font-size:12px}
+@media(max-width:520px){.bars{flex-wrap:wrap}.bars div{flex:1 1 40%!important}}
+.tile{display:grid;gap:6px;align-content:start;text-align:left;padding:22px;border-radius:24px;min-height:150px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,transparent),var(--glass) 60%);border:1px solid color-mix(in srgb,var(--c) 40%,var(--edge));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh),0 0 40px -18px var(--c);position:relative}
+.tile svg{color:var(--c);filter:drop-shadow(0 0 10px var(--c))}
+.tile b{font-family:Sora,system-ui,sans-serif;font-size:20px}.tile span{color:var(--soft);font-size:14px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin-bottom:18px;border-radius:22px}
+.seg button{display:grid;justify-items:start;gap:0;min-height:62px;border-radius:16px;background:none;border-color:transparent;box-shadow:none;padding:8px 14px}
+.seg button b{font-family:Sora,system-ui,sans-serif;font-size:20px;color:var(--c)}.seg button span{font-size:13px;color:var(--soft)}.seg em{font-style:normal;font-size:11px;color:var(--soft)}
+.seg button.on{background:color-mix(in srgb,var(--c) 22%,var(--glass2));border-color:color-mix(in srgb,var(--c) 50%,transparent);box-shadow:0 0 24px -8px var(--c)}
+@media(max-width:520px){.seg button span{display:none}}
+.lvinfo{display:flex;gap:18px;align-items:center;padding:18px 20px;margin-bottom:18px}
+.lvinfo b{display:block}.lvinfo span{color:var(--soft);font-size:14px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.lcard{position:relative;display:grid;gap:4px;align-content:start;min-height:150px;padding:18px;border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 24%,transparent),var(--glass) 55%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--c) 35%,var(--edge));overflow:hidden}
+.lcard .num{font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:40px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--c);opacity:.9}
+.lcard b{font-family:Sora,system-ui,sans-serif;font-size:17px}.lcard small{color:var(--soft)}
+.lcard .st{margin-top:auto;font-size:13px;font-weight:800;color:var(--c)}
+.lcard.did{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}.lcard.did .st{color:var(--ok)}
+.locked{opacity:.5;filter:saturate(.4)}
+.practice{display:flex;gap:20px;align-items:center;padding:20px 22px}
+.practice b{display:block;font-family:Sora,system-ui,sans-serif;font-size:20px}.practice span{color:var(--soft)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:14px;perspective:1000px}
+.fcard{padding:0;min-height:130px;border:0;background:none;box-shadow:none;text-align:center}
+.fcard:not(:disabled):hover{transform:none;box-shadow:none}
+.fcard .in{display:grid;height:100%;min-height:130px;transition:transform .7s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.fcard.flip .in{transform:rotateY(180deg)}
+.fr,.bk{grid-area:1/1;display:grid;place-content:center;gap:4px;padding:14px;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:20px;border:1px solid var(--edge);box-shadow:var(--sh)}
+.fr{background:linear-gradient(160deg,rgba(123,77,255,.35),var(--glass2))}
+.fcard.hard .fr{background:linear-gradient(160deg,rgba(255,138,31,.4),var(--glass2))}
+.bk{background:linear-gradient(160deg,#2f6bff,#7b4dff);color:#fff;transform:rotateY(180deg)}
+.fr small,.bk small{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:600;font-size:12px;opacity:.75}
+.empty{padding:24px;display:grid;gap:4px}.empty span{color:var(--soft)}
+.prof{display:flex;gap:18px;align-items:center;padding:22px;margin-bottom:18px}.prof b{display:block;font-family:Sora,system-ui,sans-serif;font-size:22px}.prof span{color:var(--soft)}
+.setcard{padding:20px 22px;margin-bottom:16px}.setcard h3{font-size:19px}
+.hero.login .scene{height:300px}
+.auth{margin-top:18px;padding:18px;border-radius:20px;background:var(--glass2);border:1px solid var(--edge)}
+.auth h3{font-size:21px}
+.sync{background:rgba(255,201,60,.18);border:1px solid rgba(255,201,60,.5);border-radius:14px;padding:10px 14px;font-size:14px;margin:0 0 16px}
+.practice>div:first-child{flex:none}
+@media(max-width:760px){
+ .stats3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .stat{flex-direction:column;text-align:center;gap:8px;padding:14px 8px}
+ .stat .ring{--s:70px}.stat .ring::before{inset:7px}.stat .ring b{font-size:18px}.stat .ring span{font-size:10px}
+ .flame{width:62px;height:62px;border-radius:22px 22px 22px 6px}.flame b{font-size:26px}
+ .stat b{font-size:14px}.stat span{font-size:12px}.stat .flame b{font-size:26px}
+ .tiles3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .tile{min-height:0;padding:14px 12px;border-radius:20px;gap:4px}.tile b{font-size:15px}.tile span{display:none}.tile svg{width:26px;height:26px}
+ .practice{flex-direction:column;text-align:center}
+ .hero{padding:20px}.big3d{width:100%}
+ .tabbar{background:light-dark(rgba(255,255,255,.92),rgba(14,18,48,.9))}
+}
+@media(max-width:600px){
+ .lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .lcard{min-height:132px;padding:14px;border-radius:18px}.lcard .num{font-size:30px}.lcard b{font-size:15px}.lcard small{font-size:12px}
+ .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .fcard,.fcard .in{min-height:110px}.fr,.bk{font-size:18px}
+ .login .scene{height:190px!important}.login .cube{transform:scale(.85)}
+}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:8px;justify-items:end;pointer-events:none}
+@media(max-width:900px){#toasts{bottom:96px;right:12px}}
+.toast{padding:8px 16px;border-radius:999px;font-weight:800;font-family:Sora,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7b4dff,#2f6bff);box-shadow:0 12px 28px -10px #7b4dff;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both;transition:opacity .4s,transform .4s}
+.toast.badge{background:linear-gradient(135deg,#ffc93c,#ff8a1f);color:#3a2000;padding:12px 18px;border-radius:18px;font-size:15px}
+.toast.out{opacity:0;transform:translateY(-14px)}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px)}}
+.stars{display:inline-flex;gap:2px;font-size:18px;line-height:1;vertical-align:middle}
+.stars i{font-style:normal;color:var(--line);text-shadow:none}.stars i.on{color:#ffc93c;text-shadow:0 0 12px rgba(255,201,60,.7)}
+.lcard .stars{margin-top:6px}
+.sumstars{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 6px}.sumstars .stars{font-size:34px}.sumstars span{color:var(--soft)}
+.starlist{display:grid;gap:8px;margin:16px 0}.starlist div{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--tint);color:var(--soft)}
+.starlist b{color:var(--line);min-width:3.2em}.starlist .got{color:var(--ink)}.starlist .got b{color:#ffc93c;text-shadow:0 0 10px rgba(255,201,60,.6)}
+.intro .stars{font-size:30px}
+.go.hard{--sc:#e0338a}
+.chal{padding:20px 22px;margin-bottom:22px}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:640px){.tiles2{grid-template-columns:1fr}}
+.tile.big{min-height:200px}.tile.big span{display:block!important;font-size:15px;line-height:1.45}.tile em{font-style:normal;margin-top:auto;font-size:13px;font-weight:800;color:var(--c)}
+@media(max-width:760px){.tile.big{min-height:0;padding:18px}.tile.big b{font-size:18px}}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
+.spk{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:16px 0}.spk .ring{--s:104px}
+.kpis.mini{margin:16px 0 8px}.kpis.mini div{padding:12px 14px}.kpis.mini b{font-size:24px}
+.pw{border-radius:6px;padding:0 .12em}.pw.ok{color:var(--ok)}.pw.no{color:var(--red);text-decoration:underline wavy}
+.goals{margin:10px 0;padding-left:20px;color:var(--soft);font-size:15px}
+.league{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.league li{display:grid;grid-template-columns:2.2em auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--tint)}
+.league li.me{background:linear-gradient(90deg,rgba(255,201,60,.25),var(--tint));border:1px solid rgba(255,201,60,.5)}
+.league .pos{font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:20px;color:var(--soft)}
+.league li:nth-child(1) .pos{color:#ffc93c}.league li:nth-child(2) .pos{color:#c9d1e6}.league li:nth-child(3) .pos{color:#e08a4a}
+.league .nm{display:grid}.league .nm small{color:var(--soft)}
+.av.sm{width:34px;height:34px;font-size:15px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.badge{display:grid;gap:2px;justify-items:center;text-align:center;padding:14px 10px;border-radius:18px;background:var(--tint);opacity:.55}
+.badge i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:800;background:var(--line);color:var(--soft);margin-bottom:4px}
+.badge.got{opacity:1;background:linear-gradient(160deg,rgba(255,201,60,.18),var(--tint))}.badge.got i{background:radial-gradient(circle at 35% 30%,#ffe08a,#ff8a1f);color:#fff;box-shadow:0 8px 20px -8px #ff8a1f}
+.badge b{font-size:14px}.badge span{font-size:12px;color:var(--soft)}
+#sheet{position:fixed;inset:0;z-index:40;background:rgba(5,8,25,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;padding:12px 12px 96px}
+#sheet[hidden]{display:none}
+.sheetin{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;animation:rise .25s both}
+.sheetin button{display:flex;gap:10px;align-items:center;min-height:56px}
+#more.on{color:#fff;background:linear-gradient(135deg,#7b4dff,#2f6bff)}
+
+</style>
+<style>
+.chat{display:grid;gap:10px;margin-top:8px}
+.msg{max-width:85%;padding:12px 16px;border-radius:20px 20px 20px 6px;background:color-mix(in srgb,var(--sc) 16%,var(--glass2));border:1px solid var(--edge);animation:rise .3s both}
+.msg.me{justify-self:end;background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 80%,#fff),var(--sc));color:#fff;border-radius:20px 20px 6px 20px;box-shadow:0 10px 24px -12px var(--sc)}
+.msg .hint{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.msg.tip{max-width:100%;background:var(--tint);border:1px dashed var(--line);font-size:15px;border-radius:16px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right}
+.err{border-top:1px solid var(--line);padding:14px 0 4px}.err p{margin:4px 0}.eq{font-weight:700}
+.err s,.wl s{color:var(--red)}
+.wl{margin:8px 0;padding-left:20px}.wl li{margin:5px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+@media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis div{border-radius:22px;padding:16px 18px;color:#fff;position:relative;overflow:hidden;box-shadow:0 18px 30px -16px var(--k),inset 0 1px 0 rgba(255,255,255,.35)}
+.kpis div::after{content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.15)}
+.kpis div:nth-child(1){--k:#2f6bff;background:linear-gradient(145deg,#5a8bff,#2f4fd6)}.kpis div:nth-child(2){--k:#16c784;background:linear-gradient(145deg,#3ee0a1,#0f9e68)}.kpis div:nth-child(3){--k:#7b4dff;background:linear-gradient(145deg,#a080ff,#5b30e0)}.kpis div:nth-child(4){--k:#ff8a1f;background:linear-gradient(145deg,#ffad5c,#e8670a)}
+.kpis b{display:block;font-family:Sora,system-ui,sans-serif;font-size:clamp(26px,4.4vw,36px);line-height:1.1}.kpis span{font-size:14px;opacity:.92}
+.card h3{font-size:20px}
+.cols{position:relative;display:flex;align-items:flex-end;gap:8px;height:210px;margin-top:16px;padding-bottom:24px}
+.cols.short{height:160px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.col i{width:100%;max-width:46px;background:var(--tint);border-radius:10px 10px 4px 4px;border:1px solid var(--edge)}
+.col i.hi{background:linear-gradient(180deg,#a99bff,#7b4dff 50%,#2f6bff);box-shadow:0 0 22px -4px #7b4dff;border-color:transparent}
+.col em{font-style:normal;font-size:13px;font-weight:800;margin-bottom:4px;white-space:nowrap}
+.col span{position:absolute;bottom:-24px;font-size:12px;color:var(--soft);white-space:nowrap}
+.goal{position:absolute;left:0;right:0;border-top:2px dashed var(--red);pointer-events:none;opacity:.8}
+.meters{display:grid;gap:14px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:10px;align-items:center;font-weight:700}
+.mrow .bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c));box-shadow:0 0 14px var(--c)}
+.mv{text-align:right;white-space:nowrap}
+.up{color:var(--ok)}.dn{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:6px 16px;border-radius:22px;font-size:14px;box-shadow:none}
+.chip.sel{background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 60%,#2f6bff));color:#fff;border-color:transparent;box-shadow:0 8px 18px -8px var(--sc)}
+.chip.hot{background:linear-gradient(135deg,#e0338a,#7b4dff);color:#fff;border-color:transparent}
+.done{color:var(--ok)}
+.lv{display:inline-block;color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;font-size:14px;font-family:Sora,system-ui,sans-serif}
+.lv.A1{background:#13b26b}.lv.A2{background:#2f6bff}.lv.B1{background:#7b4dff}.lv.B2{background:#e0338a}
+.lvup{background:linear-gradient(135deg,#7b4dff,#2f6bff 60%,#e0338a)!important;color:#fff}
+.lvup .tag{background:#ffc93c;color:#3a2600;border-color:transparent}.lvup .sub{color:#eef}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);min-height:32px}
+.art .ap{font-size:18px;line-height:1.75;margin:14px 0;max-width:68ch}
+.aq{border-top:1px solid var(--line);padding:14px 0}.aq .eq{margin:0}
+.htitle{font-size:clamp(24px,4vw,34px)}
+.load .bar{margin-top:18px}
+</style>
+<main id="app"></main><div id="toasts" aria-live="polite"></div><div id="sheet" hidden></div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+
+<script>
+{
+/* ---------- conținut (exemplu: 6 lecții, 3 niveluri) ---------- */
+const STATIC=[
+{id:"a1-1",lv:"A1",title:"Salut, eu sunt…",words:[["hello","salut"],["name","nume"],["friend","prieten"],["family","familie"],["morning","dimineață"],["thank you","mulțumesc"],["please","te rog"],["goodbye","la revedere"]],
+sent:[["Numele meu este Ana.","My name is Ana"],["Eu sunt din România.","I am from Romania"],["Ea este prietena mea.","She is my friend"],["Cum te numești?","What is your name"]],
+gram:{name:"Verbul „to be” (a fi)",rule:"<b>I am</b> = eu sunt · <b>you are</b> = tu ești · <b>he / she / it is</b> = el / ea este · <b>we / they are</b> = noi suntem / ei sunt.<br>Prescurtat în vorbire: <mark>I'm, you're, she's, they're</mark>.",
+q:[["I ___ a student.","am",["am","is","are"]],["She ___ my sister.","is",["is","am","are"]],["They ___ friends.","are",["are","is","am"]],["You ___ late.","are",["are","am","is"]]]},
+listen:[["What is your name?","My name is Dan.",["I am fine.","It is Monday."]],["How are you?","I am fine, thanks.",["I am from Cluj.","My name is Dan."]],["Where are you from?","I am from Romania.",["I am twenty.","Yes, please."]],["How old are you?","I am twenty years old.",["I am from Iași.","Goodbye!"]]],
+conv:[["Hi! I'm Max. What's your name?","Spune-ți numele: My name is…",["name","i am","i'm"],"My name is Andrei."],["Nice to meet you! Where are you from?","Spune de unde ești: I am from…",["from"],"I am from Brașov, in Romania."],["Cool! How old are you?","Spune vârsta: I am … years old.",["old","years","i am","i'm"],"I am nineteen years old."],["Who is your best friend?","Spune cine e: My best friend is…",["friend","is"],"My best friend is Maria."]]},
+
+{id:"a1-2",lv:"A1",title:"Mâncare și băutură",words:[["apple","măr"],["bread","pâine"],["water","apă"],["hungry","flămând"],["breakfast","mic dejun"],["cheese","brânză"],["eat","a mânca"],["drink","a bea"]],
+sent:[["Eu mănânc un măr.","I eat an apple"],["Ea bea apă.","She drinks water"],["Mi-e foame.","I am hungry"],["Îmi place brânza.","I like cheese"]],
+gram:{name:"Prezentul simplu: -s la he / she / it",rule:"<b>I / you / we / they eat</b>, dar <b>he / she / it eat<mark>s</mark></b>.<br>Exemple: <i>I drink tea. She drink<mark>s</mark> coffee.</i>",
+q:[["She ___ water every day.","drinks",["drinks","drink","drinking"]],["I ___ bread for breakfast.","eat",["eat","eats","eating"]],["He ___ apples.","likes",["likes","like","liking"]],["We ___ coffee in the morning.","drink",["drink","drinks","drinking"]]]},
+listen:[["What do you eat for breakfast?","I eat bread and cheese.",["I am from Iași.","It is blue."]],["Are you hungry?","Yes, I am very hungry.",["Yes, it is my friend.","No, it is Tuesday."]],["Do you like apples?","Yes, I like apples.",["Yes, I am apples.","I am twenty."]],["What do you drink in the morning?","I drink tea.",["I drink in the morning.","I eat a chair."]]],
+conv:[["What's your favourite food?","Spune ce-ți place: I like… / My favourite food is…",["like","favourite","favorite","love"],"My favourite food is pizza."],["What do you eat for breakfast?","I eat … for breakfast.",["eat","breakfast"],"I eat eggs and bread for breakfast."],["Do you cook at home?","Yes, I cook… / No, I don't…",["yes","no","cook"],"Yes, I cook pasta sometimes."],["What do you drink in the morning?","I drink…",["drink","coffee","tea","water","milk"],"I drink coffee with milk."]]},
+
+{id:"a2-1",lv:"A2",title:"Weekendul trecut",words:[["yesterday","ieri"],["trip","excursie"],["tired","obosit"],["mountain","munte"],["weather","vreme"],["beach","plajă"],["ticket","bilet"],["last week","săptămâna trecută"]],
+sent:[["Ieri am mers la munte.","Yesterday I went to the mountains"],["Am fost foarte obosit.","I was very tired"],["Vremea a fost frumoasă.","The weather was nice"],["Am cumpărat un bilet.","I bought a ticket"]],
+gram:{name:"Trecutul simplu (past simple)",rule:"Verbe regulate: adaugi <mark>-ed</mark> (visit → visit<b>ed</b>, watch → watch<b>ed</b>).<br>Neregulate, de învățat pe de rost: <b>go → went</b>, <b>be → was / were</b>, <b>buy → bought</b>, <b>see → saw</b>.",
+q:[["Yesterday I ___ to the beach.","went",["went","go","goes"]],["We ___ a film last night.","watched",["watched","watch","watches"]],["She ___ very tired.","was",["was","were","is"]],["They ___ happy after the trip.","were",["were","was","are"]]]},
+listen:[["What did you do last weekend?","I visited my grandparents.",["I visit every day.","I will go tomorrow."]],["Where did you go?","I went to the beach.",["I go to the beach.","I am going."]],["How was the weather?","It was sunny and warm.",["It is my ticket.","I was a mountain."]],["Were you tired after the trip?","Yes, I was very tired.",["Yes, I am a trip.","No, it was a bus."]]],
+conv:[["Hey! What did you do last weekend?","Spune ce ai făcut: I went… / I visited…",["went","visited","was","watched","played","stayed","saw","did","had","ed "],"I visited my friends and we watched a film."],["Sounds fun! Where did you go?","I went to…",["went","was","to"],"I went to the mountains with my family."],["How was the weather?","It was…",["was","sunny","cold","warm","rainy","nice"],"It was cold but sunny."],["What was the best part?","The best part was…",["best","was"],"The best part was the food."]]},
+
+{id:"a2-2",lv:"A2",title:"Școală și muncă",words:[["job","loc de muncă"],["boss","șef"],["colleague","coleg"],["homework","teme"],["exam","examen"],["salary","salariu"],["schedule","program"],["interview","interviu"]],
+sent:[["Am un examen mâine.","I have an exam tomorrow"],["Colegul meu este amabil.","My colleague is kind"],["Lucrez de luni până vineri.","I work from Monday to Friday"],["Am un interviu azi.","I have an interview today"]],
+gram:{name:"Prezentul continuu (acum, în acest moment)",rule:"<b>am / is / are + verb-ing</b> pentru ce se întâmplă <i>acum</i>.<br><i>I <mark>am learning</mark> English right now. She <mark>is working</mark> today.</i>",
+q:[["Right now she ___ for an exam.","is studying",["is studying","studies","study"]],["We ___ dinner at the moment.","are having",["are having","have","has"]],["Look! It ___.","is raining",["is raining","rains","rain"]],["I ___ a book now.","am reading",["am reading","read","reads"]]]},
+listen:[["What do you do?","I am a student.",["I did it yesterday.","Yes, please."]],["Do you like your job?","Yes, I really like it.",["Yes, it is Monday.","I am a job."]],["What are you doing right now?","I am learning English.",["I learned English.","I am Monday."]],["When is your exam?","It is on Friday.",["It is my boss.","I am an exam."]]],
+conv:[["So, do you study or work?","I study… / I work as…",["study","work","student","job"],"I am a student, and I work part-time in a café."],["What do you like about it?","I like … because…",["like","because"],"I like it because I meet new people."],["What are you doing this week?","This week I am…ing",["ing","am","exam","working","studying"],"This week I am preparing for an exam."],["What is your dream job?","My dream job is…",["dream","job","want","would"],"My dream job is to be a programmer."]]},
+
+{id:"b1-1",lv:"B1",title:"Planuri de viitor",words:[["goal","obiectiv"],["achieve","a realiza"],["career","carieră"],["improve","a îmbunătăți"],["confident","încrezător"],["abroad","în străinătate"],["skill","abilitate"],["decide","a decide"]],
+sent:[["Vreau să-mi îmbunătățesc engleza.","I want to improve my English"],["Voi lucra în străinătate.","I will work abroad"],["Mă simt mai încrezător.","I feel more confident"],["Obiectivul meu este clar.","My goal is clear"]],
+gram:{name:"Viitorul: will sau going to",rule:"<b>going to</b> = plan deja hotărât sau semn clar acum (<i>We bought tickets — we're <mark>going to</mark> fly.</i>)<br><b>will</b> = decizie pe loc, părere, promisiune (<i>I think I <mark>will</mark> pass.</i>)",
+q:[["Look at those clouds! It ___ rain.","is going to",["is going to","will","goes to"]],["I think I ___ pass the exam.","will",["will","am going","go"]],["We bought tickets. We ___ visit London.","are going to",["are going to","will","go to"]],["The phone is ringing. I ___ answer it!","will",["will","am going to","answer"]]]},
+listen:[["What are your plans for next year?","I am going to start university.",["I started university.","I am a plan."]],["Where would you like to live?","I would like to live abroad.",["I lived in a house.","Yes, I would."]],["What skill do you want to improve?","I want to improve my speaking.",["I improved yesterday.","It is a skill."]],["Why is English important for you?","Because it will help my career.",["Because it was Monday.","English is a language."]]],
+conv:[["What are your plans for the next year?","I am going to… / I will…",["going to","will","plan","want"],"I am going to finish school and find a job."],["Why is that important to you?","Because…",["because","important","want","help"],"Because I want to be independent."],["What skill do you need for that?","I need to improve…",["need","improve","skill","learn"],"I need to improve my English and my confidence."],["How will you do it?","First I will…, then…",["will","first","then","going"],"First I will practise every day, then I will take a course."]]},
+
+{id:"b1-2",lv:"B1",title:"Păreri și argumente",words:[["opinion","părere"],["however","totuși"],["therefore","prin urmare"],["agree","a fi de acord"],["disadvantage","dezavantaj"],["although","deși"],["because of","din cauza"],["in my view","din punctul meu de vedere"]],
+sent:[["Nu sunt de acord cu tine.","I do not agree with you"],["Totuși, are un dezavantaj.","However it has a disadvantage"],["Deși e greu, merită.","Although it is hard it is worth it"],["Din punctul meu de vedere, e util.","In my view it is useful"]],
+gram:{name:"Cuvinte de legătură",rule:"Ele leagă ideile ca să nu te blochezi între ele:<br><b>because</b> = pentru că (motiv) · <b>however</b> = totuși (contrast) · <b>although</b> = deși · <b>therefore / so</b> = prin urmare (urmare).<br><i>I think phones are useful. <mark>However</mark>, they distract us.</i>",
+q:[["I stayed home ___ I was sick.","because",["because","however","although"]],["___ it was cold, we went out.","Although",["Although","Because","Therefore"]],["It is expensive. ___, it is good quality.","However",["However","Because","So that"]],["He studied a lot; ___, he passed.","therefore",["therefore","although","however"]]]},
+listen:[["Should phones be banned in schools?","In my view, no, because they can be useful.",["I went to school.","Yes, it is Monday."]],["Do you agree that social media is bad?","I partly agree; however, it has advantages.",["I am social media.","Yes, I agreed yesterday."]],["Is it better to study alone or in a group?","In a group, because we help each other.",["I study a group.","It was better."]],["What is the main disadvantage of big cities?","The main disadvantage is the traffic.",["The city is big.","I disadvantage it."]]],
+conv:[["Let's debate! Should phones be banned in schools?","Spune părerea: In my view… / I think…",["think","view","opinion","believe","should"],"In my view, phones should not be banned."],["Interesting. Why do you think so?","Dă un motiv: because…",["because","since","as"],"Because students can use them to learn."],["But they distract students, don't they?","Recunoaște, apoi contrazice: That's true; however…",["however","but","although","true","agree"],"That's true; however, teachers can set clear rules."],["So what is your conclusion?","Încheie: So / Therefore / In conclusion…",["so","therefore","conclusion","overall"],"So, I think phones are useful if we use them wisely."]]}];
+
+const LV={A1:["Începător","Știu doar câteva cuvinte"],A2:["Elementar","Înțeleg propoziții simple"],B1:["Intermediar","Pot vorbi puțin, dar mă blochez"]};
+const MIN={5:[4,0,2,2,2,2],10:[6,2,3,3,3,3],15:[8,3,4,4,4,4],20:[8,4,4,4,4,4]};
+const LINK=["because","however","although","therefore","so","but","first","then","also","in my view","i think"];
+const TEST=[["Cum se spune „câine” în engleză?","dog",["dog","cat","house"],"A1"],["I ___ a student.","am",["am","is","are"],"A1"],["Yesterday I ___ to the cinema.","went",["went","go","going"],"A2"],["She ___ TV right now.","is watching",["is watching","watches","watch"],"A2"],["If it rains, we ___ at home.","will stay",["will stay","stayed","stay to"],"B1"],["___ it was late, he kept working.","Although",["Although","Because","Therefore"],"B1"]];
+
+/* ---------- explicații „De ce?” ---------- */
+const WHY={
+"I ___ a student.":"Cu „I” (eu) se folosește mereu „am”. „Is” e pentru he / she / it, iar „are” pentru you / we / they.",
+"She ___ my sister.":"„She” (ea) e o singură persoană despre care vorbești → „is”.",
+"They ___ friends.":"„They” (ei) e plural → „are”.",
+"You ___ late.":"Cu „you” se folosește mereu „are”, chiar dacă vorbești cu o singură persoană.",
+"She ___ water every day.":"După he / she / it, verbul la prezent primește -s: drink → drinks.",
+"I ___ bread for breakfast.":"Cu „I” verbul rămâne în forma de bază, fără -s.",
+"He ___ apples.":"„He” → verbul primește -s: like → likes.",
+"We ___ coffee in the morning.":"„We” e plural → verbul rămâne fără -s.",
+"Yesterday I ___ to the beach.":"„Yesterday” arată trecutul. „Go” e verb neregulat, iar trecutul lui este „went”.",
+"We ___ a film last night.":"„Last night” = trecut. „Watch” e verb regulat → se adaugă -ed: watched.",
+"She ___ very tired.":"Trecutul lui „to be”: I / he / she / it → was; you / we / they → were.",
+"They ___ happy after the trip.":"„They” e plural → la trecut se folosește „were”.",
+"Right now she ___ for an exam.":"„Right now” = chiar acum → am / is / are + -ing. Cu „she” → is studying.",
+"We ___ dinner at the moment.":"„At the moment” = acum → we are + having.",
+"Look! It ___.":"„Look!” arată ceva ce se întâmplă chiar acum → is raining.",
+"I ___ a book now.":"„Now” → I am + reading.",
+"Look at those clouds! It ___ rain.":"Vezi norii acum, deci ai o dovadă clară → „going to”.",
+"I think I ___ pass the exam.":"„I think” introduce o părere despre viitor → „will”.",
+"We bought tickets. We ___ visit London.":"Biletele sunt deja cumpărate, deci e un plan hotărât → „going to”.",
+"The phone is ringing. I ___ answer it!":"Te hotărăști chiar în clipa asta → „will”.",
+"I stayed home ___ I was sick.":"A doua parte este motivul primei („eram bolnav”) → „because” (pentru că).",
+"___ it was cold, we went out.":"Două idei opuse în aceeași frază (era frig, dar am ieșit) → „Although” (deși).",
+"It is expensive. ___, it is good quality.":"Începi o propoziție nouă care contrazice ce ai spus → „However,” (totuși).",
+"He studied a lot; ___, he passed.":"A doua parte este urmarea primei → „therefore” (prin urmare).",
+"What is your name?":"„What… name?” întreabă cum te cheamă → răspunzi cu „My name is…”.",
+"How are you?":"„How are you?” întreabă cum te simți → „I am fine”.",
+"Where are you from?":"„Where… from?” întreabă de unde ești → „I am from…”.",
+"How old are you?":"„How old?” întreabă vârsta → „I am … years old”.",
+"What do you eat for breakfast?":"„What do you eat?” → spui ce mănânci.",
+"Are you hungry?":"La „Are you…?” se răspunde cu „Yes, I am” sau „No, I'm not”.",
+"Do you like apples?":"La „Do you like…?” se răspunde cu „Yes, I like…” sau „No, I don't”. „I am apples” ar însemna „eu sunt mere”.",
+"What do you drink in the morning?":"„What do you drink?” → numești o băutură: „I drink tea”.",
+"What did you do last weekend?":"„Did” + „last weekend” = întrebare la trecut → și răspunsul e la trecut: visited.",
+"Where did you go?":"„Where did you go?” → „I went to…” (trecutul lui go).",
+"How was the weather?":"„How was…?” → descrii vremea la trecut: „It was sunny”.",
+"Were you tired after the trip?":"La „Were you…?” se răspunde „Yes, I was” sau „No, I wasn't”.",
+"What do you do?":"„What do you do?” întreabă ce ocupație ai (elev, student, job), nu ce faci acum.",
+"Do you like your job?":"„Do you like…?” → „Yes, I like it” sau „No, I don't”.",
+"What are you doing right now?":"Întrebarea e la prezent continuu → răspunsul tot așa: „I am learning…”.",
+"When is your exam?":"„When?” întreabă când → răspunzi cu un moment: „on Friday”.",
+"What are your plans for next year?":"„Next year” = viitor → „I am going to…”.",
+"Where would you like to live?":"„Would you like…?” → „I would like…”.",
+"What skill do you want to improve?":"Răspunsul repetă structura întrebării: „I want to improve…”.",
+"Why is English important for you?":"„Why?” cere un motiv → începi cu „Because…”.",
+"Should phones be banned in schools?":"Ți se cere o părere → „In my view…”, plus un motiv cu „because”.",
+"Do you agree that social media is bad?":"„Do you agree?” → spui cât ești de acord și adaugi contrastul cu „however”.",
+"Is it better to study alone or in a group?":"Întrebarea oferă două variante → alegi una și spui de ce.",
+"What is the main disadvantage of big cities?":"Răspunsul reia întrebarea: „The main disadvantage is…”."};
+const RULES=[
+[/\bi am agree\b/,"„I am agree” → „I agree”. În engleză „agree” e verb, deci nu are nevoie de „am”."],
+[/\bi have (\d+|eighteen|nineteen|twenty\w*) years\b/,"Vârsta se spune cu „to be”: „I am 20 years old”, nu „I have 20 years”."],
+[/\b(he|she|it) (have|do|go|like|want|eat|drink|work|live)\b/,"După he / she / it verbul la prezent primește -s: has, does, goes, likes, wants…"],
+[/\b(he|she|it) don'?t\b/,"Cu he / she / it se folosește „doesn't”, nu „don't”."],
+[/\bmore (better|bigger|easier|worse)\b/,"„Better” e deja comparativ, așa că nu mai pui „more” în fața lui."],
+[/\bpeople is\b/,"„People” e plural în engleză → „people are”."],
+[/\bin (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/,"Cu zilele săptămânii se folosește „on”: „on Monday”."],
+[/\bi am (go|work|study|learn|play|read)\b/,"După „I am” verbul are nevoie de -ing (I am working) sau renunți la „am” (I work)."],
+[/\byesterday i (go|eat|see|buy|have|do)\b/,"„Yesterday” cere trecutul: went, ate, saw, bought, had, did."],
+[/\bi (want|like) go\b/,"Între „want / like” și alt verb pui „to”: „I want to go”."]];
+function grammarCheck(v){const low=v.toLowerCase(),out=RULES.filter(([r])=>r.test(low)).map(r=>r[1]);if(/(^|[\s,.])i(\s|'|$)/.test(v))out.push("„I” (eu) se scrie mereu cu literă mare.");return out}
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+
+/* ---------- catalogul de lecții: 48 de lecții pe 4 niveluri ---------- */
+const TOPICS=[
+["a1-1","A1","Salut, eu sunt…","to be"],["a1-2","A1","Mâncare și băutură","present simple -s"],["a1-3","A1","Familia mea","have got"],["a1-4","A1","Casa mea","there is / there are"],["a1-5","A1","Zilele și ora","prepositions of time: at / on / in"],["a1-6","A1","Haine și culori","adjectives before nouns"],["a1-7","A1","La cumpărături","how much / how many and numbers"],["a1-8","A1","Animale","plural nouns"],["a1-9","A1","Corpul și sănătatea","imperatives"],["a1-10","A1","Vremea","it is + weather adjectives"],["a1-11","A1","Hobby-uri","like + -ing"],["a1-12","A1","Orașul meu","prepositions of place"],
+["a2-1","A2","Weekendul trecut","past simple"],["a2-2","A2","Școală și muncă","present continuous"],["a2-3","A2","Călătorii","comparatives"],["a2-4","A2","La restaurant","some / any, countable and uncountable nouns"],["a2-5","A2","Tehnologia de zi cu zi","adverbs of frequency"],["a2-6","A2","Sport","past continuous"],["a2-7","A2","Filme și seriale","superlatives"],["a2-8","A2","Prietenie","object pronouns"],["a2-9","A2","La doctor","should / shouldn't"],["a2-10","A2","Planuri de weekend","going to"],["a2-11","A2","Cumpărături online","much / many / a lot of"],["a2-12","A2","Amintiri din copilărie","used to"],
+["b1-1","B1","Planuri de viitor","will vs going to"],["b1-2","B1","Păreri și argumente","linking words"],["b1-3","B1","Interviul de angajare","present perfect"],["b1-4","B1","Rețele sociale","first conditional"],["b1-5","B1","Mediul înconjurător","present passive"],["b1-6","B1","Bani și economii","must / have to"],["b1-7","B1","Viața în străinătate","present perfect vs past simple"],["b1-8","B1","Inteligența artificială","second conditional"],["b1-9","B1","Stres și echilibru","gerund vs infinitive"],["b1-10","B1","Educația online","relative clauses: who / which / that"],["b1-11","B1","Voluntariat","phrasal verbs"],["b1-12","B1","Știri false","reported speech"],
+["b2-1","B2","Cariera în IT","third conditional"],["b2-2","B2","Securitate online","passive with modal verbs"],["b2-3","B2","Startup-uri","mixed conditionals"],["b2-4","B2","Etica tehnologiei","wish / if only"],["b2-5","B2","Leadership","modals of deduction"],["b2-6","B2","Negociere","contrast linkers: whereas / despite / nevertheless"],["b2-7","B2","Sănătate mintală","causative have / get"],["b2-8","B2","Orașe inteligente","future continuous and future perfect"],["b2-9","B2","Munca de la distanță","participle clauses"],["b2-10","B2","Globalizare","cleft sentences"],["b2-11","B2","Creativitate","collocations"],["b2-12","B2","Prezentări în public","reported questions"]];
+const ORDER=["A1","A2","B1","B2"],PASS=70,REQ=8;
+const DIFF={
+A1:{rate:.8,opts:3,extra:2,write:0,minW:3,hint:"show",text:"btn",link:false,list:["Variante de răspuns mai puține","Indiciile în română apar direct","Vorbire rară la audio","Răspunsuri scurte, de minim 3 cuvinte","Articole scurte, cu fraze simple"]},
+A2:{rate:.95,opts:4,extra:3,write:2,minW:5,hint:"btn",text:"btn",link:false,list:["Mai multe variante, mai ușor de confundat","Scrii mai multe cuvinte singur","Mai multe cuvinte-capcană la propoziții","Indiciul apare doar dacă îl ceri","Răspunsuri de minim 5 cuvinte"]},
+B1:{rate:1.05,opts:5,extra:5,write:99,minW:7,hint:"btn",text:"after",link:true,list:["Scrii toate cuvintele noi singur","Audio în ritm normal, fără text ajutător","Multe cuvinte-capcană la propoziții","Răspunsuri de minim 7 cuvinte, cu un cuvânt de legătură în fiecare"]},
+B2:{rate:1.12,opts:5,extra:6,write:99,minW:10,hint:"btn",text:"after",link:true,list:["Vocabular bogat și gramatică avansată","Audio mai rapid, fără text ajutător","Răspunsuri de minim 10 cuvinte, cu argumente legate între ele","Articole lungi, de nivel profesional"]}};
+const LINK2=["because","however","although","therefore","so","but","and","then","also","when","if","which","that","since","while","whereas","despite","unless"];
+const SECS=["Cuvinte","Propoziții","Gramatică","Audio","Conversație","Citire"];
+const SC={"Cuvinte":"#2f6bff","Propoziții":"#e8363b","Gramatică":"#7b4dff","Audio":"#ff8a1f","Conversație":"#0fa98f","Citire":"#e0338a"};
+const ART_T=["Inteligență artificială","Securitate online","Programare","Telefoane și gadgeturi","Jocuri video","Internet și rețele sociale","Cloud și date","Roboți","Cariere în IT"];
+const ART_LEN={A1:"about 120 words in 3 short paragraphs, very simple present-tense sentences",A2:"about 180 words in 3-4 paragraphs, simple sentences",B1:"about 280 words in 4 paragraphs",B2:"about 400 words in 5 paragraphs, natural professional style"};
+const FALLBACK_ART={id:"static-pass",lv:"A2",topic:"Securitate online",title:"Why Strong Passwords Matter",intro:"Un articol de exersare despre parole sigure.",
+p:["Every day we use passwords. We use them for email, games, banks and social media. A password is like a key. It keeps other people out of your account.","Many people use easy passwords, like 123456 or their name. These passwords are very weak. A computer program can guess them in a few seconds.","A strong password is long. It has letters, numbers and symbols. A good idea is to use three or four random words together, for example “green-river-piano-42”.","You should also use a different password for every account. If one website loses your password, your other accounts are still safe. A password manager can remember all your passwords for you."],
+gl:[["password","parolă"],["account","cont"],["weak","slab"],["guess","a ghici"],["strong","puternic"],["safe","în siguranță"]],
+qs:[["What is a password like?","A key",["A game","A bank","A computer"],"Paragraful 1 spune că parola e ca o cheie („like a key”)."],["Why is 123456 a bad password?","A program can guess it quickly",["It is too long","It has symbols","It is a name"],"Paragraful 2: un program o poate ghici în câteva secunde."],["What makes a password strong?","It is long and has letters, numbers and symbols",["It is your name","It is short and easy","It is the same everywhere"],"Paragraful 3 descrie parola puternică: lungă, cu litere, cifre și simboluri."],["Why use a different password for every account?","So other accounts stay safe if one leaks",["Because websites ask for it","To make logging in faster","Because short passwords are better"],"Paragraful 4: dacă un site pierde parola, celelalte conturi rămân în siguranță."],["What can a password manager do?","Remember all your passwords",["Guess your passwords","Delete your accounts","Make passwords shorter"],"Ultima propoziție: un password manager îți ține minte toate parolele."]],
+open:"What do you do to keep your accounts safe?"};
+
+/* ---------- utilitare ---------- */
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=s=>String(s??"").replace(/[<>`]/g,"").replace(/"/g,"”").replace(/&/g,"and").replace(/\s+/g," ").trim();
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?;:'’"”„]/g,"").replace(/\s+/g," ").trim();
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+const dshort=k=>k.slice(8)+"."+k.slice(5,7);
+const pct=([a,b])=>b?Math.round(a/b*100):0;
+const tot=sc=>Object.values(sc||{}).reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
+const paint=c=>document.documentElement.style.setProperty("--sc",c);
+const $=id=>document.getElementById(id);
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms))]);
+function say(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||DIFF[S.level||"A1"].rate;speechSynthesis.speak(u)}catch(e){}}
+function parseJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw {code:"bad_json"};return JSON.parse(t.slice(a,b+1))}
+
+let GEN={};try{GEN=JSON.parse(localStorage.getItem("vl-gen")||"{}")}catch(e){}
+const saveGen=()=>{try{localStorage.setItem("vl-gen",JSON.stringify(GEN))}catch(e){}};
+const topic=id=>TOPICS.find(t=>t[0]===id);
+const byId=id=>STATIC.find(l=>l.id===id)||GEN[id]||null;
+
+const BLANK=()=>({level:null,mins:null,done:{},learned:{},days:{},sessions:[],mist:[],articles:[],xp:0,xpw:{},badges:{},stars:{},srs:{},chal:{},interests:[],intAsked:false,speak:0,scen:0,scenDone:{},pron:0,rescue:{},claudeOK:false});
+let S=BLANK();
+try{Object.assign(S,JSON.parse(localStorage.getItem("vl2")||"{}"))}catch(e){}
+
+/* ---------- cont, salvare în cloud, Claude, microfon ---------- */
+let CAP={user:null,db:null,sample:null,dict:null},UID=null,NAME="",REF=null,MODE=null;
+const capP=(async()=>{const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+ const [u,d,s,di,de]=await Promise.all(["user","db","sample","dictation","desktop"].map(use));CAP={user:u,db:d,sample:s,dict:di,desktop:de};
+ if(u){try{UID=await u.id();const me=await u.me();NAME=(me&&me.name)||""}catch(e){}}
+ if(di){try{di.onPartial(({text})=>{if(DT.inp)DT.inp.value=(DT.base+" "+text).trim()});di.onFinal(({text})=>{if(DT.inp){DT.base=(DT.base+" "+text).trim();DT.inp.value=DT.base}});di.onState(({state})=>{DT.on=state==="listening";if(!DT.on&&DT.onIdle){const f=DT.onIdle;DT.onIdle=null;setTimeout(f,50)}if(DT.btn&&DT.btn.isConnected)DT.btn.textContent=DT.on?"■ Oprește":"● Vorbește"})}catch(e){}}})();
+const DT={inp:null,btn:null,base:"",on:false,onIdle:null};
+function micBtn(inp){if(!CAP.dict)return "";return `<button class="mic" type="button" data-mic="${inp}">● Vorbește</button>`}
+function wireMic(){app.querySelectorAll("[data-mic]").forEach(b=>b.onclick=()=>{if(DT.on&&DT.btn===b){CAP.dict.stop().catch(()=>{});return}
+ const inp=$(b.dataset.mic);DT.inp=inp;DT.btn=b;DT.base=inp.value;if(K&&b.dataset.mic==="cin")K.voice=true;CAP.dict.start().catch(e=>{if(e&&e.code==="not_granted"){app.querySelectorAll("[data-mic]").forEach(x=>x.remove());CAP.dict=null}})})}
+
+let tmr=null,busy=false,again=false;
+function save(){S.sessions=S.sessions.slice(-300);S.mist=S.mist.slice(-300);S.articles=S.articles.slice(-100);
+ try{localStorage.setItem("vl2",JSON.stringify(S))}catch(e){}pill();
+ if(MODE==="cloud"&&REF){clearTimeout(tmr);tmr=setTimeout(flush,700)}}
+async function flush(){if(busy){again=true;return}busy=true;
+ try{await REF.set(JSON.parse(JSON.stringify(S)));sync("")}catch(e){sync("Nu am putut salva în cont acum. Progresul rămâne pe acest dispozitiv și încerc din nou la următoarea salvare.")}
+ busy=false;if(again){again=false;flush()}}
+function sync(msg){const n=$("sync");if(n){n.textContent=msg;n.hidden=!msg}}
+
+/* ---------- interfață: meniu, 3D, confetti ---------- */
+const ICON={acasa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+lectii:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/>',
+vorbeste:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+articole:'<path d="M4 5h13v15H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/>',
+exerseaza:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+evolutie:'<path d="M3 20h18"/><path d="M6 16v-5M11 16V6M16 16v-8M21 16V9"/>',
+clasament:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',
+profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+mai:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+const ico=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const MENU=[["acasa","Acasă"],["lectii","Lecții"],["vorbeste","Vorbește"],["exerseaza","Exersează"],["articole","Articole IT"],["evolutie","Evoluție"],["clasament","Clasament"],["profil","Profil"]];
+const LVC={A1:"#13b26b",A2:"#2f6bff",B1:"#7b4dff",B2:"#e0338a"};
+const cube=()=>`<div class="scene" aria-hidden="true"><div class="cube"><i class="f1">Hello</i><i class="f2">Salut</i><i class="f3">EN</i><i class="f4">IT</i><i class="f5">A1→B2</i><i class="f6">Wow</i></div></div>`;
+const ring=(p,c,big,small)=>`<div class="ring" style="--p:${Math.max(0,Math.min(100,p))};--c:${c}"><div><b>${big}</b><span>${small}</span></div></div>`;
+const stars=n=>`<span class="stars" aria-label="${n} din 3 stele">${[1,2,3].map(i=>`<i class="${i<=n?"on":""}">★</i>`).join("")}</span>`;
+const mq=q=>{try{return matchMedia(q).matches}catch(e){return false}};
+const RM=mq("(prefers-reduced-motion: reduce)");
+if(!RM&&mq("(hover:hover) and (pointer:fine)")){let last=null;
+ document.addEventListener("pointermove",e=>{const t=e.target.closest?e.target.closest(".tilt"):null;if(last&&last!==t){last.style.transform="";last.classList.remove("tilting")}last=t;if(!t)return;
+  const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.classList.add("tilting");
+  t.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg) translateY(-3px)`;t.style.setProperty("--mx",((x+.5)*100).toFixed(1)+"%");t.style.setProperty("--my",((y+.5)*100).toFixed(1)+"%")},{passive:true});
+ document.addEventListener("pointerleave",()=>{if(last){last.style.transform="";last=null}})}
+function confetti(){if(RM)return;const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);const x=c.getContext("2d");if(!x){c.remove();return}const W=c.width=innerWidth,H=c.height=innerHeight,
+ cols=["#ffc93c","#e0338a","#2f6bff","#13b26b","#7b4dff","#ff8a1f"],P=[...Array(140)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*6|0],a:Math.random()*6,s:(Math.random()-.5)*.3}));
+ let f=0;(function tick(){x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
+  if(++f<150)requestAnimationFrame(tick);else c.remove()})()}
+function toast(html,cls){const t=document.createElement("div");t.className="toast "+(cls||"");t.innerHTML=html;$("toasts").appendChild(t);setTimeout(()=>t.classList.add("out"),cls==="badge"?3200:1300);setTimeout(()=>t.remove(),cls==="badge"?3700:1800)}
+
+/* ---------- XP, insigne, clasament ---------- */
+function weekKey(d){d=d||new Date();const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return dkey(m)}
+function addXP(n){if(!n)return;S.xp=(S.xp||0)+n;const w=weekKey();S.xpw=S.xpw||{};S.xpw[w]=(S.xpw[w]||0)+n;toast(`+${n} XP`,"xp");leagueSync()}
+const BADGES=[["first","Primul pas","Ai terminat prima lecție",s=>s.sessions.some(x=>/^[ab]\d/.test(x.id))],
+["streak3","3 zile la rând","Ai învățat 3 zile la rând",()=>streak()>=3],["streak7","O săptămână","7 zile la rând fără pauză",()=>streak()>=7],["streak30","De neoprit","30 de zile la rând",()=>streak()>=30],
+["w50","50 de cuvinte","Ai învățat 50 de cuvinte",s=>Object.keys(s.learned).length>=50],["w200","200 de cuvinte","Vocabular de 200 de cuvinte",s=>Object.keys(s.learned).length>=200],
+["perfect","Fără greșeli","O lecție cu 100% corect",s=>s.sessions.some(x=>/^[ab]\d/.test(x.id)&&pct(tot(x.score))===100)],["star3","Trei stele","O lecție cu toate cele 3 stele",s=>Object.values(s.stars||{}).some(v=>v>=3)],
+["speak5","Vorbitor","5 antrenamente de 60 de secunde",s=>(s.speak||0)>=5],["scen3","Actor","3 scenarii jucate până la capăt",s=>(s.scen||0)>=3],["pron10","Accent bun","10 propoziții pronunțate perfect",s=>(s.pron||0)>=10],
+["art5","Cititor IT","5 articole citite",s=>s.articles.length>=5],["xp1000","1000 XP","Ai strâns 1000 de puncte",s=>(s.xp||0)>=1000],["b1","Nivel B1","Ai ajuns la nivelul B1",s=>ORDER.indexOf(s.level)>=2]];
+function checkBadges(){S.badges=S.badges||{};const got=BADGES.filter(b=>!S.badges[b[0]]&&b[3](S));got.forEach((b,i)=>{S.badges[b[0]]=today();setTimeout(()=>toast(`<b>Insignă nouă!</b> ${b[1]}`,"badge"),400+i*900)});if(got.length){save();setTimeout(confetti,300)}}
+let lgT=null,lgBusy=false;
+function leagueSync(){if(!CAP.db||!UID||MODE!=="cloud")return;clearTimeout(lgT);lgT=setTimeout(async()=>{if(lgBusy)return leagueSync();lgBusy=true;const w=weekKey();
+ try{await CAP.db.doc("league/"+UID).set({week:w,xp:(S.xpw||{})[w]||0,lv:S.level||"A1",at:Date.now()})}catch(e){}lgBusy=false},2500)}
+
+/* ---------- repetare la intervale ---------- */
+const IV=[1,3,7,14,30,60];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+function srsAdd(e){S.srs=S.srs||{};if(!S.srs[e])S.srs[e]={b:0,due:addDays(1)}}
+function srsDue(){S.srs=S.srs||{};Object.keys(S.learned).forEach(e=>{if(!S.srs[e])S.srs[e]={b:0,due:today()}});return Object.entries(S.srs).filter(([e,v])=>S.learned[e]&&v.due<=today()).sort((a,b)=>a[1].due<b[1].due?-1:1)}
+function srsSession(){const due=srsDue().slice(0,15);if(!due.length){practice();return}navOn("");
+ K={l:{title:"Recapitulare cuvinte",id:"srs",lv:S.level},st:due.map(([e])=>({t:"srs",w:[e,S.learned[e]],sec:"Cuvinte"})),i:0,ws:[],score:{},start:Date.now(),linkUsed:new Set(),errs:[]};step()}
+function srsStep(s){const [en,ro]=s.w,v=S.srs[en]||{b:0},mc=v.b<2;
+ const upd=ok=>{v.b=ok?Math.min(IV.length-1,v.b+1):0;v.due=addDays(ok?IV[v.b]:1);S.srs[en]=v};
+ if(mc){const pool=Object.values(S.learned).filter(r=>r!==ro),opts=sh([ro,...sh(pool).slice(0,3)]);
+  shell(`<span class="tag">Recapitulare · ce înseamnă?</span><div class="flip3d" id="fl"><div class="fin"><div class="ff big">${esc(en)}</div><div class="fbk big">${esc(ro)}</div></div></div><button class="say" id="sp">▶ Ascultă</button><div class="opts two">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`);
+  $("sp").onclick=()=>say(en);say(en);
+  choose(ro,(ok,y)=>{$("fl").classList.add("on");upd(ok);mark(ok,{q:`Ce înseamnă „${en}”?`,your:y,right:ro,why:""});feedback(ok,`<mark>${esc(en)}</mark> = ${esc(ro)}`,ok?`Revine peste ${IV[v.b]} ${IV[v.b]===1?"zi":"zile"}.`:"Îl repetăm mâine, ca să se fixeze.")})}
+ else{shell(`<span class="tag">Recapitulare · scrie în engleză</span><div class="big">${esc(ro)}</div><input type="text" id="in" autocomplete="off" autocapitalize="off" placeholder="Scrie cuvântul…"><div class="row"><button class="go" id="chk">Verifică</button></div>`);
+  const inp=$("in");inp.focus();const go=()=>{if(!inp.value.trim())return;const y=norm(inp.value).replace(/^to /,""),r=norm(en).replace(/^to /,""),ok=y===r||(lev(y,r)===1&&r.length>4);inp.disabled=true;$("chk").disabled=true;say(en);upd(ok);
+   mark(ok,{q:`Scrie: „${ro}”`,your:inp.value,right:en,why:""});feedback(ok,`${esc(ro)} = <mark>${esc(en)}</mark>`,ok?`Revine peste ${IV[v.b]} ${IV[v.b]===1?"zi":"zile"}.`:`Corect era „${esc(en)}”. Îl repetăm mâine.`)};
+  $("chk").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()}}}
+
+/* ---------- provocarea zilei ---------- */
+const CHAL=[["Expresia zilei","„Break the ice” înseamnă…","a face primul pas într-o discuție",["a sparge gheața la propriu","a face primul pas într-o discuție","a pleca supărat"],"Se folosește când începi o conversație cu oameni noi."],
+["Cuvântul zilei","„Actually” înseamnă…","de fapt",["actual","de fapt","acum"],"Capcană clasică: „actually” nu înseamnă „actual”, ci „de fapt”."],
+["Gramatica zilei","Alege varianta corectă:","She doesn't like coffee.",["She don't like coffee.","She doesn't like coffee.","She not like coffee."],"Cu he / she / it se folosește „doesn't”."],
+["Expresia zilei","„It's up to you” înseamnă…","depinde de tine / tu alegi",["e deasupra ta","depinde de tine / tu alegi","e sus"],"O spui când lași pe altcineva să decidă."],
+["Cuvântul zilei","„Eventually” înseamnă…","până la urmă",["eventual","până la urmă","imediat"],"Încă un prieten fals: „eventually” = în cele din urmă."],
+["Gramatica zilei","Alege varianta corectă:","I have lived here for two years.",["I live here since two years.","I have lived here for two years.","I am living here since two years."],"Pentru ceva început în trecut și care continuă: present perfect + for."],
+["Expresia zilei","„No worries” înseamnă…","nicio problemă",["fără griji financiare","nicio problemă","nu știu"],"Răspuns relaxat la „thank you” sau „sorry”."],
+["Cuvântul zilei","„Library” înseamnă…","bibliotecă",["librărie","bibliotecă","laborator"],"Librăria (unde cumperi cărți) e „bookshop”."],
+["Gramatica zilei","Alege varianta corectă:","I'm good at English.",["I'm good in English.","I'm good at English.","I'm good on English."],"Se spune „good at” + materie sau activitate."],
+["Expresia zilei","„I'm on it” înseamnă…","mă ocup acum",["sunt deasupra","mă ocup acum","am terminat"],"Foarte folosit la job, când preiei o sarcină."],
+["Cuvântul zilei","„Sensible” înseamnă…","rezonabil, cu cap",["sensibil","rezonabil, cu cap","senzațional"],"„Sensibil” în engleză e „sensitive”."],
+["Gramatica zilei","Alege varianta corectă:","If I had time, I would travel more.",["If I would have time, I travel more.","If I had time, I would travel more.","If I have time, I would travel more."],"Condiționalul 2: if + trecut, would + verb."],
+["Expresia zilei","„Hang on” înseamnă…","stai puțin",["agață-te","stai puțin","închide"],"O spui când ai nevoie de o secundă."],
+["Cuvântul zilei","„Deadline” înseamnă…","termen limită",["linie moartă","termen limită","sfârșit de zi"],"Cuvânt de bază la școală și la job."],
+["Gramatica zilei","Alege varianta corectă:","There are many people here.",["There is many people here.","There are many people here.","It has many people here."],"„People” e plural, deci „there are”."],
+["Expresia zilei","„Make sense” înseamnă…","a avea sens",["a face simț","a avea sens","a face bani"],"„That makes sense!” = „Are sens!”"],
+["Cuvântul zilei","„Borrow” înseamnă…","a împrumuta (de la cineva)",["a da cu împrumut","a împrumuta (de la cineva)","a cumpăra"],"Iei de la cineva = borrow; dai cuiva = lend."],
+["Gramatica zilei","Alege varianta corectă:","I'm looking forward to seeing you.",["I'm looking forward to see you.","I'm looking forward to seeing you.","I look forward see you."],"După „looking forward to” vine verbul cu -ing."],
+["Expresia zilei","„Piece of cake” înseamnă…","foarte ușor",["o felie de tort","foarte ușor","o problemă"],"„The test was a piece of cake” = testul a fost floare la ureche."],
+["Cuvântul zilei","„Fun” vs „funny”: „The film was funny” înseamnă…","filmul a fost amuzant (te-a făcut să râzi)",["filmul a fost distractiv","filmul a fost amuzant (te-a făcut să râzi)","filmul a fost ciudat"],"Funny = te face să râzi; fun = distractiv."],
+["Gramatica zilei","Alege varianta corectă:","How long have you been learning English?",["How long are you learning English?","How long have you been learning English?","How long you learn English?"],"Present perfect continuous pentru o acțiune care durează până acum."],
+["Expresia zilei","„Keep in touch” înseamnă…","păstrăm legătura",["atinge-mă","păstrăm legătura","ține minte"],"Se spune la despărțire."],
+["Cuvântul zilei","„Advice” e numărabil?","Nu: „some advice”, nu „an advice”",["Da: „an advice”","Nu: „some advice”, nu „an advice”","Doar la plural"],"Pentru un singur sfat spui „a piece of advice”."],
+["Gramatica zilei","Alege varianta corectă:","She is taller than me.",["She is more tall than me.","She is taller than me.","She is tallest than me."],"Adjectivele scurte primesc -er la comparativ."]];
+function chalToday(){const n=Math.floor(new Date(today()+"T12:00:00").getTime()/864e5);return CHAL[n%CHAL.length]}
+function chalCard(){const c=chalToday(),done=(S.chal||{})[today()];
+ return `<div class="glass chal tilt" id="chal"><span class="tag">Provocarea zilei · ${c[0]}</span><p class="mid" style="margin:4px 0 0">${c[1]}</p>
+ ${done?`<div class="fb ${done.ok?"ok":"no"}"><b>${done.ok?"Corect! +20 XP":"Răspunsul bun: "+c[2]}</b><p class="why">${c[4]}</p><p class="note">Revino mâine pentru o provocare nouă.</p></div>`:`<div class="opts">${sh(c[3]).map(o=>`<button data-o="${o}">${o}</button>`).join("")}</div>`}</div>`}
+function wireChal(){const box=$("chal");if(!box||(S.chal||{})[today()])return;const c=chalToday();
+ choose(c[2],ok=>{S.chal=S.chal||{};S.chal[today()]={ok};addXP(ok?20:5);save();checkBadges();setTimeout(()=>{box.outerHTML=chalCard()},900)},box)}
+
+/* ---------- antet, meniu, rute ---------- */
+function pill(){const on=!!(MODE&&S.level&&S.mins);document.body.classList.toggle("authed",on);
+ const ini=esc(((NAME||"T").trim()[0]||"T").toUpperCase()),tm=Math.round(S.days[today()]||0);
+ $("sideuser").innerHTML=MODE?`<span class="av">${ini}</span><span class="un"><b>${MODE==="cloud"?esc(NAME||"Contul tău"):"Fără cont"}</b><small>${(S.xp||0)} XP · ${MODE==="cloud"?"salvat în cont":"doar pe acest dispozitiv"}</small></span>`:"";
+ $("sidestats").innerHTML=on?`<div class="goalline"><span>Azi</span><b>${tm} / ${S.mins} min</b></div><div class="bar"><i style="width:${Math.min(100,tm/S.mins*100)}%"></i></div>`:""}
+$("sidenav").innerHTML=MENU.map(([k,t])=>`<button data-go="${k}">${ico(k)}<span>${t}</span></button>`).join("");
+$("tabbar").innerHTML=[["acasa","Acasă"],["lectii","Lecții"],["vorbeste","Vorbește"],["exerseaza","Exersează"]].map(([k,t])=>`<button data-go="${k}">${ico(k,22)}<span>${t}</span></button>`).join("")+`<button id="more">${ico("mai",22)}<span>Mai mult</span></button>`;
+$("sheet").innerHTML=`<div class="sheetin glass">${[["articole","Articole IT"],["evolutie","Evoluție"],["clasament","Clasament"],["profil","Profil"]].map(([k,t])=>`<button data-go="${k}">${ico(k,24)}<span>${t}</span></button>`).join("")}</div>`;
+$("more").onclick=()=>{$("sheet").hidden=false};$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("sheet").hidden=true;go(b.dataset.go)});
+const PAGES={acasa:()=>home(),lectii:()=>lessons(),vorbeste:()=>speakHub(),articole:()=>articles(),exerseaza:()=>practice(),evolutie:()=>progress(),clasament:()=>league(),profil:()=>profile()};
+let SKIP=false;
+function go(k){if(location.hash==="#"+k)PAGES[k]();else location.hash=k}
+addEventListener("hashchange",()=>{if(SKIP){SKIP=false;return}const k=location.hash.slice(1);if(PAGES[k]&&MODE&&S.level&&S.mins)PAGES[k]()});
+function navOn(k){if(DT.on&&CAP.dict)CAP.dict.stop().catch(()=>{});clearInterval(SPK.t);
+ document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===k));$("more").classList.toggle("on",["articole","evolutie","clasament","profil"].includes(k));document.body.classList.toggle("focus",!k);
+ if(k&&location.hash!=="#"+k){SKIP=true;location.hash=k}
+ app.classList.remove("enter");void app.offsetWidth;app.classList.add("enter")}
+function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- autentificare și interese ---------- */
+async function login(){MODE=null;REF=null;pill();paint("#7b4dff");navOn("");document.body.classList.remove("focus");
+ app.innerHTML=`<section class="hero glass login"><div class="hcopy"><span class="tag">SpeakFlow · engleză</span><h1 class="mega">Vorbește engleza <span class="grad">fără să te blochezi.</span></h1>
+<p class="lead">10 minute pe zi. Cuvinte, gramatică, vorbit la microfon, scenarii din viața reală și articole despre IT, toate pe nivelul tău.</p>
+<div id="auth" class="auth glass2"><p class="sub">Se verifică contul…</p></div></div>${cube()}</section>
+<div class="tiles3"><div class="tile tilt" style="--c:#2f6bff"><b>48 de lecții</b><span>pe 4 niveluri, cu stele de câștigat</span></div><div class="tile tilt" style="--c:#e0338a"><b>Vorbește liber</b><span>microfon, pronunție și scenarii reale</span></div><div class="tile tilt" style="--c:#13b26b"><b>XP și clasament</b><span>insigne și ligă săptămânală</span></div></div>`;
+ await Promise.race([capP,new Promise(r=>setTimeout(r,10000))]);
+ const a=$("auth");if(!a)return;
+ if(UID&&CAP.db){a.innerHTML=`<h3>Intră în cont</h3><p class="sub">Te autentifici în siguranță cu contul tău Claude, fără altă parolă. Progresul se salvează în cont și îl regăsești pe orice dispozitiv.</p>
+<button class="go wide" id="in1">Continuă ca ${esc(NAME||"tine")}</button><button class="ghost wide" id="in2">Continuă fără cont</button>`;$("in1").onclick=()=>enter(true);$("in2").onclick=()=>enter(false)}
+ else{a.innerHTML=`<h3>Intră în aplicație</h3><p class="sub">Autentificarea cu cont nu e disponibilă în această fereastră, așa că progresul se salvează doar pe acest dispozitiv.</p><button class="go wide" id="in2">Continuă fără cont</button>`;$("in2").onclick=()=>enter(false)}}
+const INTS=["IT și programare","Jocuri video","Sport","Muzică","Filme și seriale","Călătorii","Mâncare","Modă","Știință","Afaceri și bani"];
+function interestsScreen(after){paint("#e0338a");navOn("");const sel=new Set(S.interests||[]);
+ const draw=()=>{app.innerHTML=`<div class="card"><span class="tag">${after?"Pasul 3 din 3":"Interesele tale"}</span><h2 class="htitle">Ce îți place?</h2><p class="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele „Surprinde-mă” vor fi despre lucrurile astea.</p>
+<div class="chips">${INTS.map(t=>`<button class="chip${sel.has(t)?" sel":""}" data-i="${t}">${t}</button>`).join("")}</div><div class="row"><button class="go" id="ok">${sel.size?"Gata":"Sari peste"}</button></div></div>`;
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{sel.has(b.dataset.i)?sel.delete(b.dataset.i):sel.add(b.dataset.i);draw()});
+  $("ok").onclick=()=>{S.interests=[...sel];S.intAsked=true;save();after?home():profile()}};draw()}
+
+/* ---------- Acasă ---------- */
+function home(){paint("#7b4dff");navOn("acasa");const id=next(),tp=topic(id),c=byId(id),t=S.mins,om=open(),st=levelStat(S.level),ni=ORDER[ORDER.indexOf(S.level)+1];
+ const pr=Math.round((Math.min(st.done,st.req)/st.req*.5+Math.min(st.p,PASS)/PASS*.5)*100),tm=Math.round(S.days[today()]||0),due=srsDue().length,first=(NAME||"").trim().split(" ")[0],wxp=(S.xpw||{})[weekKey()]||0;
+ app.innerHTML=`<p class="sync" id="sync" hidden></p>
+<section class="hero glass"><div class="hcopy"><span class="tag">${first?"Salut, "+esc(first)+"!":"Salut!"} · nivel ${S.level} · ${S.xp||0} XP</span><h1 class="mega">${tm>=t?"Obiectivul de azi e <span class=\"grad\">atins!</span>":"Gata de <span class=\"grad\">10 minute</span> de engleză?"}</h1>
+<p class="lead">Lecția de azi: <b>${tp[2]}</b> · ${c?c.gram.name:tp[3]} ${stars(S.stars&&S.stars[id]||0)}</p>
+<div class="row"><button class="go big3d" id="start">▶ Începe lecția</button>${due?`<button class="glassbtn" id="srs">Recapitulare · ${due} cuvinte</button>`:""}</div></div>${cube()}</section>
+<div class="stats3">
+<div class="glass stat tilt">${ring(tm/t*100,"#ffc93c",tm,"din "+t+" min")}<div><b>Obiectivul zilei</b><span>${tm>=t?"Atins. Bravo!":`Mai ai ${t-tm} minute`}</span></div></div>
+<div class="glass stat tilt"><div class="flame"><b>${streak()}</b></div><div><b>Zile la rând</b><span>${wxp} XP săptămâna asta</span></div></div>
+<div class="glass stat tilt">${ring(ni?pr:100,LVC[S.level],S.level,ni?"→ "+ni:"max")}<div><b>Nivelul tău</b><span>${ni?`${Math.min(st.done,st.req)}/${st.req} lecții · ${st.done?st.p+"%":"–"}`:"Cel mai înalt nivel"}</span></div></div></div>
+${chalCard()}
+<div class="tiles3">
+<button class="tile tilt" style="--c:#e0338a" data-go2="vorbeste">${ico("vorbeste",30)}<b>Vorbește</b><span>60 de secunde, pronunție și scenarii reale</span></button>
+<button class="tile tilt" style="--c:#ff8a1f" data-go2="exerseaza">${ico("exerseaza",30)}<b>Exersează</b><span>${due} de recapitulat · ${om.length} greșeli</span></button>
+<button class="tile tilt" style="--c:#2f6bff" data-go2="articole">${ico("articole",30)}<b>Articole IT</b><span>Un text nou și întrebări</span></button></div>`;
+ $("start").onclick=()=>startLesson(id);if($("srs"))$("srs").onclick=srsSession;wireChal();
+ app.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>go(b.dataset.go2));pill();scrollTo(0,0);prefetch()}
+let PF=false;
+async function prefetch(){if(PF||!CAP.sample||!S.claudeOK)return;PF=true;try{const ids=TOPICS.filter(t=>t[1]===S.level&&!byId(t[0])).map(t=>t[0]).slice(0,2);
+ for(const id of ids){await new Promise(r=>setTimeout(r,4000));if(document.hidden)break;try{await ensure(id)}catch(e){break}}}finally{PF=false}}
+
+/* ---------- Lecții ---------- */
+let LTAB=null;
+function lessons(lv){paint("#2f6bff");navOn("lectii");LTAB=lv||LTAB||S.level;const st=levelStat(S.level),ni=ORDER[ORDER.indexOf(S.level)+1],lock=ORDER.indexOf(LTAB)>ORDER.indexOf(S.level),ts=TOPICS.filter(x=>x[1]===LTAB);
+ const starsN=ts.reduce((a,x)=>a+((S.stars||{})[x[0]]||0),0);
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Lecții</h1><p class="lead">48 de lecții pe 4 niveluri. Câștigă până la 3 stele la fiecare: refă lecția în modul greu pentru ★★ și ★★★.</p></header>
+<div class="seg glass">${ORDER.map(l=>`<button data-lv="${l}" class="${l===LTAB?"on":""}" style="--c:${LVC[l]}"><b>${l}</b><span>${LV2[l][0]}</span>${ORDER.indexOf(l)>ORDER.indexOf(S.level)?'<em>blocat</em>':""}</button>`).join("")}</div>
+${LTAB===S.level?`<div class="glass lvinfo">${ring(ni?Math.round((Math.min(st.done,st.req)/st.req*.5+Math.min(st.p,PASS)/PASS*.5)*100):100,LVC[S.level],S.level,ni?"→ "+ni:"max")}<div><b>${ni?`Ca să treci la ${ni}: ${st.req} lecții cu cel puțin ${PASS}% corect`:"Ești la cel mai înalt nivel"}</b><span>${st.done} lecții făcute · ${st.done?st.p+"% corect":"încă niciun scor"} · ${starsN}/${ts.length*3} stele</span>
+<details><summary>Ce e mai greu la nivelul ${S.level}</summary><ul class="wl">${DIFF[S.level].list.map(x=>`<li>${x}</li>`).join("")}</ul></details></div></div>`:lock?`<div class="glass lvinfo"><div><b>Nivelul ${LTAB} se deblochează când termini nivelul ${ORDER[ORDER.indexOf(LTAB)-1]}.</b><span>Până atunci poți vedea ce te așteaptă.</span></div></div>`:""}
+<div class="lgrid">${ts.map((x,i)=>{const ok=avail(x[0]),d=S.done[x[0]],sn=(S.stars||{})[x[0]]||0;return `<button class="lcard tilt${lock||!ok?" locked":""}${d?" did":""}" data-id="${x[0]}" style="--c:${LVC[LTAB]}"${lock||!ok?" disabled":""}>
+<span class="num">${String(i+1).padStart(2,"0")}</span><b>${x[2]}</b><small>${x[3]}</small>${stars(sn)}<span class="st">${lock?"blocată":!ok?"necesită Claude":d?lastPct(x[0])+"% ultima dată":byId(x[0])?"gata de început":"se scrie la deschidere"}</span></button>`}).join("")}</div>
+${CAP.sample?"":`<p class="note">Lecțiile noi sunt scrise de Claude când le deschizi prima dată. În această fereastră Claude nu e disponibil, așa că vezi doar lecțiile gata pregătite.</p>`}`;
+ app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>lessons(b.dataset.lv));
+ app.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>lessonIntro(b.dataset.id));scrollTo(0,0)}
+function lessonIntro(id){const tp=topic(id),sn=(S.stars||{})[id]||0;paint(LVC[tp[1]]);navOn("");
+ app.innerHTML=`<div class="lhead"><button class="ghost" id="bk">← Lecții</button></div><div class="card intro"><span class="tag">Nivel ${tp[1]} · ${tp[3]}</span><h2 class="mega sm">${tp[2]}</h2>${stars(sn)}
+<div class="starlist"><div class="${sn>=1?"got":""}"><b>★</b><span>Termină lecția</span></div><div class="${sn>=2?"got":""}"><b>★★</b><span>Mod greu, cu cel puțin 70% corect</span></div><div class="${sn>=3?"got":""}"><b>★★★</b><span>Mod greu, cu cel puțin 90% corect${CAP.dict?" și răspunsuri cu vocea la conversație":""}</span></div></div>
+<p class="sub">Modul greu: mai multe variante, toate cuvintele scrise de tine, audio mai rapid și fără text, fără indicii și răspunsuri mai lungi.</p>
+<div class="row"><button class="go big3d" id="norm">${S.done[id]?"Refă lecția":"Începe lecția"}</button>${sn>=1?`<button class="go hard" id="hard">Mod greu · ${sn>=2?"pentru ★★★":"pentru ★★"}</button>`:""}</div></div>`;
+ $("bk").onclick=()=>lessons();$("norm").onclick=()=>startLesson(id);if($("hard"))$("hard").onclick=()=>startLesson(id,true);scrollTo(0,0)}
+
+/* ---------- Exersează ---------- */
+function practice(){paint("#ff8a1f");navOn("exerseaza");const om=open(),rep=om.filter(m=>m.t!=="conv"&&byId(m.lid)).length,due=srsDue(),tot2=Object.keys(S.srs||{}).length,strong=Object.values(S.srs||{}).filter(v=>v.b>=3).length;
+ const bad=new Set(om.filter(m=>m.t==="word"||m.t==="write").map(m=>m.item[0]));
+ const cards=Object.entries(S.learned).sort((a,b)=>(bad.has(b[0])?1:0)-(bad.has(a[0])?1:0)).slice(0,24);
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Exersează</h1><p class="lead">Repetarea la intervale îți aduce fiecare cuvânt înapoi exact înainte să-l uiți: după 1, 3, 7, 14, 30 și 60 de zile.</p></header>
+<div class="pgrid"><div class="glass practice tilt" style="--sc:#2f6bff">${ring(tot2?strong/tot2*100:0,"#2f6bff",due.length,"de azi")}<div><b>${due.length?"Recapitularea zilei":"Nimic de recapitulat azi"}</b><span>${tot2?`${strong} din ${tot2} cuvinte sunt deja bine fixate.`:"Cuvintele învățate apar aici automat."}</span>${due.length?`<div class="row"><button class="go" id="srs" style="--sc:#2f6bff">Începe · ${Math.min(15,due.length)} cuvinte</button></div>`:""}</div></div>
+<div class="glass practice tilt">${ring(rep?Math.min(100,rep*10):100,"#ff8a1f",rep,"greșeli")}<div><b>${rep?"Repetă greșelile":"Nicio greșeală de repetat"}</b><span>${rep?"Primești înapoi exercițiile la care ai greșit.":"Ce greșești în lecții apare aici."}</span>${rep?`<div class="row"><button class="go" id="rev">Începe repetarea</button></div>`:""}</div></div></div>
+<div class="phead2"><h2>Cartonașele tale</h2>${cards.length?`<button class="glassbtn" id="mix">Amestecă</button>`:""}</div>
+${cards.length?`<div class="fgrid">${sh(cards).map(([e,r])=>`<button class="fcard${bad.has(e)?" hard":""}" data-e="${esc(e)}"><span class="in"><span class="fr">${esc(e)}<small>${bad.has(e)?"îți scapă des":"apasă ca să întorci"}</small></span><span class="bk">${esc(r)}<small>▶ ascultă</small></span></span></button>`).join("")}</div>`:`<div class="glass empty"><b>Încă nu ai cuvinte învățate.</b><span>Fă o lecție sau citește un articol, iar cuvintele noi apar aici.</span></div>`}`;
+ if($("rev"))$("rev").onclick=review;if($("srs"))$("srs").onclick=srsSession;if($("mix"))$("mix").onclick=practice;
+ app.querySelectorAll(".fcard").forEach(b=>b.onclick=()=>{b.classList.toggle("flip");if(b.classList.contains("flip"))say(b.dataset.e)});scrollTo(0,0)}
+
+/* ---------- Vorbește ---------- */
+const RESCUE=[["Câștigi timp","Let me think for a second.","Stai să mă gândesc o secundă.","Când ai nevoie de timp să-ți aduni ideile"],["Câștigi timp","That's a good question.","Bună întrebare.","Când întrebarea te prinde nepregătit"],["Câștigi timp","How can I put this…","Cum să zic…","Când cauți cuvintele potrivite"],["Câștigi timp","Give me a moment.","Dă-mi o clipă.","Când chiar ai nevoie de o pauză"],
+["Reformulezi","What I mean is…","Ce vreau să spun e că…","Când ai spus ceva neclar"],["Reformulezi","In other words…","Cu alte cuvinte…","Când vrei să explici mai simplu"],["Reformulezi","Let me put it another way.","Să o spun altfel.","Când celălalt n-a înțeles"],["Reformulezi","Basically…","Practic…","Când rezumi o idee lungă"],
+["Ceri ajutor","Sorry, what's the word for…?","Scuze, cum se spune la…?","Când nu știi un cuvânt"],["Ceri ajutor","Could you repeat that, please?","Poți să repeți, te rog?","Când n-ai înțeles ce s-a spus"],["Ceri ajutor","Could you speak a bit more slowly?","Poți vorbi puțin mai rar?","Când cineva vorbește prea repede"],["Ceri ajutor","What does … mean?","Ce înseamnă …?","Când auzi un cuvânt nou"],
+["Legi ideile","On the other hand…","Pe de altă parte…","Când aduci argumentul opus"],["Legi ideile","That's why…","De aceea…","Când arăți o urmare"],["Legi ideile","For example…","De exemplu…","Când vrei să dai un exemplu"],["Legi ideile","The thing is…","Chestia e că…","Când introduci ideea principală"],["Legi ideile","Anyway, …","Oricum…","Când revii la subiect"]];
+const SPT={generic:["Describe your perfect weekend.","What is the best advice you have ever received?","Should students learn programming at school?","Talk about a place you would like to visit and why.","What makes a good friend?","Is it better to live in a city or in the countryside?","Describe a skill you want to learn this year.","How has technology changed your life?"],
+"IT și programare":["Why do you like technology?","Should everyone learn to code?","Describe an app you would like to build."],"Jocuri video":["What is your favourite video game and why?","Are video games good or bad for young people?","Describe a game you would like to create."],"Sport":["Which sport do you like most and why?","Should sport be compulsory at school?","Describe an unforgettable match."],"Muzică":["What kind of music do you listen to and when?","Describe your favourite artist.","Can music help you study?"],"Filme și seriale":["Describe a film or series you recommend.","Are films better than books?","Which character would you like to be?"],"Călătorii":["Describe your dream trip.","Is it better to travel alone or with friends?","What did you learn from a trip?"],"Mâncare":["Describe your favourite meal.","Is fast food a problem?","What Romanian dish would you show a foreigner?"],"Modă":["Does fashion matter to you?","Describe your style.","Should schools have uniforms?"],"Știință":["Which scientific discovery is the most important?","Would you like to travel to Mars?","How can science help the planet?"],"Afaceri și bani":["Would you like to have your own business?","How do you save money?","Is it better to be rich or happy?"]};
+const PRON={A1:["Hello, my name is Alex.","I like pizza and cold water.","My sister is twelve years old.","The weather is nice today.","Where is the bus station?","I have got a small black cat.","Thank you very much for your help.","See you tomorrow morning."],
+A2:["I went to the mountains last weekend.","She is studying for an important exam.","Could I have the menu, please?","This phone is cheaper than that one.","I usually wake up at seven o'clock.","We are going to visit our grandparents.","He was watching a film when I called.","You should drink more water."],
+B1:["I have never been abroad before.","If it rains, we will stay at home.","Although it was late, she kept working.","The bridge was built a hundred years ago.","I'm looking forward to hearing from you.","She asked me where I lived.","Artificial intelligence is changing the world.","I would travel more if I had enough money."],
+B2:["Had I known earlier, I would have helped you.","The project must be finished by Friday.","Despite the difficulties, the team succeeded.","She must have forgotten about the meeting.","By next year, I will have graduated.","It was the presentation that impressed them most.","Whereas cities are noisy, villages are peaceful.","I wish I had studied harder for the exam."]};
+const SCEN=[["interviu","Interviu de angajare în IT","Ești la un interviu pentru un post de junior developer. Recrutoarea te întreabă despre tine, experiență și de ce vrei jobul.","a friendly HR recruiter at a software company interviewing the learner for a junior developer job",["Prezintă-te pe scurt","Spune ce știi să faci","Explică de ce vrei jobul","Pune tu o întrebare la final"]],
+["restaurant","La restaurant","Ești la un restaurant în Londra. Ospătarul îți ia comanda.","a polite waiter in a London restaurant",["Cere meniul sau o recomandare","Comandă mâncare și o băutură","Cere ceva special (fără ceapă, de exemplu)","Cere nota de plată"]],
+["aeroport","Check-in la aeroport","Faci check-in pentru un zbor spre Dublin. Angajata companiei aeriene îți cere actele și te întreabă de bagaje.","an airline check-in agent at an airport",["Spune unde zbori","Răspunde despre bagaje","Cere un loc la geam","Întreabă de poarta de îmbarcare"]],
+["hotel","Cazare la hotel","Ajungi la un hotel și vorbești cu recepționerul.","a hotel receptionist",["Spune că ai o rezervare","Întreabă de micul dejun","Cere parola de Wi-Fi","Raportează o problemă în cameră"]],
+["retur","Returnezi un produs","Ai cumpărat căști care nu merg și vrei banii înapoi.","a shop assistant in an electronics store",["Explică problema","Spune când ai cumpărat produsul","Cere banii înapoi sau un schimb","Mulțumește politicos"]],
+["helpdesk","Suport tehnic","Laptopul tău nu se conectează la Wi-Fi. Suni la suport tehnic.","an IT helpdesk technician on the phone",["Descrie problema","Răspunde la întrebările tehnicianului","Urmează pașii propuși","Confirmă dacă s-a rezolvat"]],
+["petrecere","Cunoști pe cineva nou","Ești la o petrecere și cunoști un student din Canada.","a friendly Canadian student at a party",["Prezintă-te","Vorbește despre hobby-uri","Pune întrebări despre Canada","Propune să păstrați legătura"]],
+["doctor","La doctor","Te doare gâtul de trei zile și mergi la doctor.","a calm family doctor",["Descrie simptomele","Spune de când te doare","Răspunde la întrebări","Întreabă ce trebuie să faci"]],
+["echipa","Call cu echipa","Ești într-un call de dimineață cu colegi din alte țări și spui la ce lucrezi.","a team lead running a daily stand-up meeting in an international team",["Spune ce ai făcut ieri","Spune ce faci azi","Menționează o problemă","Cere ajutor unui coleg"]]];
+const SPK={t:null};
+function speakHub(){paint("#e0338a");navOn("vorbeste");
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Vorbește</h1><p class="lead">Aici lucrezi direct la blocaj: vorbești, primești corectări și înveți frazele care te scot din încurcătură.</p></header>
+${CAP.dict?"":`<div class="glass empty" style="margin-bottom:16px"><b>Microfonul nu e disponibil în această fereastră.</b><span>Merge în Chrome și în aplicația Claude pentru desktop. Până atunci poți scrie răspunsurile, iar pronunția are nevoie de microfon.</span></div>`}
+<div class="tiles2">
+<button class="tile tilt big" style="--c:#e0338a" id="t1">${ico("vorbeste",34)}<b>Vorbește 60 de secunde</b><span>Primești un subiect și vorbești un minut. Claude îți arată unde te-ai blocat și ce cuvinte de legătură ți-au lipsit.</span><em>${S.speak||0} antrenamente făcute</em></button>
+<button class="tile tilt big" style="--c:#7b4dff" id="t2">${ico("clasament",34)}<b>Scenarii din viața reală</b><span>Interviu, restaurant, aeroport, suport tehnic… joci rolul tău cu Claude.</span><em>${S.scen||0} scenarii terminate</em></button>
+<button class="tile tilt big" style="--c:#ffc93c" id="t3">${ico("exerseaza",34)}<b>Fraze de salvare</b><span>Expresii care îți câștigă timp când te blochezi: „Let me think…”, „What I mean is…”.</span><em>${Object.keys(S.rescue||{}).length} din ${RESCUE.length} stăpânite</em></button>
+<button class="tile tilt big" style="--c:#16c784" id="t4">${ico("vorbeste",34)}<b>Pronunție</b><span>Spui o propoziție la microfon și vezi exact ce cuvinte n-au fost înțelese.</span><em>${S.pron||0} propoziții perfecte</em></button></div>`;
+ $("t1").onclick=speak60;$("t2").onclick=scenList;$("t3").onclick=rescue;$("t4").onclick=pron;scrollTo(0,0)}
+const backHub=()=>`<div class="lhead"><button class="ghost" id="bk">← Vorbește</button></div>`;
+function speak60(){paint("#e0338a");navOn("");const pool=[...SPT.generic,...(S.interests||[]).flatMap(i=>SPT[i]||[])],topic0=pool[Math.random()*pool.length|0];
+ app.innerHTML=`${backHub()}<div class="card"><span class="tag">Vorbește 60 de secunde · nivel ${S.level}</span><p class="mid" style="margin:4px 0">${topic0}</p>
+<p class="sub">Începe cu: ${["I think that…","In my opinion…","Let me think for a second…","The thing is…"].map(x=>`<mark>${x}</mark>`).join(" ")}</p>
+<div class="spk">${ring(100,"#e0338a","60","secunde")}<div class="row" style="margin:0"><button class="go big3d" id="go1">${CAP.dict?"● Începe să vorbești":"▶ Pornește cronometrul"}</button><button class="glassbtn" id="other">Alt subiect</button></div></div>
+<textarea id="sp" rows="5" placeholder="${CAP.dict?"Aici apare ce spui…":"Scrie ce ai spune, ca și cum ai vorbi…"}"></textarea><div class="row"><button class="go" id="done" disabled>Gata, analizează</button></div><div id="res"></div></div>`;
+ $("bk").onclick=speakHub;$("other").onclick=speak60;const ta=$("sp");let left=60,started=false;
+ const tick=()=>{left--;const r=app.querySelector(".spk .ring");if(r){r.style.setProperty("--p",left/60*100);r.querySelector("b").textContent=left}if(left<=0)finish()};
+ const finish=async()=>{clearInterval(SPK.t);if(DT.on&&CAP.dict){try{await CAP.dict.stop()}catch(e){}}$("go1").disabled=true;$("done").disabled=true;analyze60(topic0,ta.value.trim(),60-Math.max(0,left))};
+ $("go1").onclick=()=>{if(started){finish();return}started=true;if(CAP.dict){DT.inp=ta;DT.btn=null;DT.base=ta.value;CAP.dict.start().catch(()=>{})}
+  $("go1").textContent="■ Oprește";$("done").disabled=false;ta.focus();SPK.t=setInterval(tick,1000)};
+ $("done").onclick=finish}
+async function analyze60(tp,txt,secs){const res=$("res");if(!txt){res.innerHTML=`<p class="note">N-am prins niciun cuvânt. Mai încearcă o dată.</p>`;$("go1").disabled=false;return}
+ const w=txt.split(/\s+/).length,wpm=Math.round(w/Math.max(10,secs)*60),low=" "+norm(txt)+" ",fill=["um","uh","er","like","you know","so so"].reduce((a,f)=>a+(low.split(" "+f+" ").length-1),0),links=LINK2.filter(l=>low.includes(" "+l+" "));
+ S.speak=(S.speak||0)+1;addXP(40);S.days[today()]=(S.days[today()]||0)+Math.max(1,secs/60);save();checkBadges();
+ res.innerHTML=`<div class="kpis mini"><div><b>${w}</b><span>cuvinte</span></div><div><b>${wpm}</b><span>cuvinte / minut</span></div><div><b>${links.length}</b><span>legături folosite</span></div><div><b>${fill}</b><span>„um / like”</span></div></div>
+ <p class="sub">${wpm<60?"Ritm lent, e normal la început. Folosește frazele de salvare ca să nu taci.":wpm<110?"Ritm bun pentru nivelul tău.":"Ritm foarte bun!"} ${links.length?"Ai legat ideile cu: "+links.map(l=>`<mark>${l}</mark>`).join(" ")+".":"N-ai folosit niciun cuvânt de legătură. Încearcă „because”, „so”, „but”."}</p><div id="ai">${CAP.sample?`<p class="note">Claude îți analizează răspunsul…</p>`:""}</div>
+ <div class="row"><button class="go" id="again">Încă un subiect</button></div>`;$("again").onclick=speak60;
+ if(!CAP.sample)return;
+ try{const r=await CAP.sample(`You coach a Romanian-speaking learner (CEFR ${S.level}) who freezes when speaking English. They spoke for ${secs} seconds about: "${tp}". Transcript (from speech recognition, may lack punctuation): "${txt.replace(/"/g,"'")}"
+Return ONLY JSON: {"score":0-10,"summary":"2 sentences in Romanian: what went well and the main thing to improve","fixes":[{"wrong":"exact fragment","right":"correction","why":"short rule in Romanian"}],"links":["2-3 linking words or phrases they could have used, in English"],"phrases":[["a useful English phrase for this topic","traducere"]],"better":"a short improved version of what they said, in English, at level ${S.level}"}
+At most 4 fixes (ignore missing punctuation and capitals, which come from speech recognition), exactly 3 phrases.`,{modelTier:"default",cache:false});
+  const j=parseJSON(r.text);S.claudeOK=true;const fx=(j.fixes||[]).slice(0,4).map(f=>({wrong:clean(f.wrong),right:clean(f.right),why:clean(f.why)})).filter(f=>f.wrong);
+  fx.forEach(f=>addMist({sec:"Conversație",q:"Vorbește 60 s: "+tp,your:f.wrong,right:f.right,why:f.why}));save();
+  $("ai").innerHTML=`<div class="fb ${+j.score>=6?"ok":"no"}"><b>${Math.max(0,Math.min(10,+j.score||0))}/10.</b> ${esc(clean(j.summary))}${fx.length?fixHtml(fx):""}
+  ${(j.links||[]).length?`<p><b>Legături care te-ar fi ajutat:</b> ${(j.links||[]).slice(0,3).map(l=>`<mark>${esc(clean(l))}</mark>`).join(" ")}</p>`:""}
+  ${(j.phrases||[]).length?`<p><b>Fraze pentru data viitoare:</b></p><ul class="wl">${(j.phrases||[]).slice(0,3).map(p=>`<li><b>${esc(clean(p[0]))}</b> · ${esc(clean(p[1]))}</li>`).join("")}</ul>`:""}
+  <div>Variantă mai bună: <mark>${esc(clean(j.better))}</mark></div></div>`}catch(e){$("ai").innerHTML=`<p class="note">Analiza de la Claude nu a mers acum${e&&e.code==="rate_limited"?" (prea multe cereri, încearcă peste un minut)":""}.</p>`}}
+function rescue(){paint("#ffc93c");navOn("");const cats=[...new Set(RESCUE.map(r=>r[0]))];
+ app.innerHTML=`${backHub()}<header class="phead"><h1 class="mega sm">Fraze de salvare</h1><p class="lead">Când te blochezi, nu tăcea: spune una dintre frazele astea și câștigi timp să te gândești.</p></header>
+<div class="row" style="margin:0 0 16px"><button class="go" id="quiz">Exersează: ce spui când…?</button></div>
+${cats.map(c=>`<div class="card"><h3>${c}</h3><table>${RESCUE.filter(r=>r[0]===c).map(r=>`<tr><td><b>${r[1]}</b><br><span class="note">${r[2]} · ${r[3]}</span></td><td>${(S.rescue||{})[r[1]]?'<span class="done">✓</span> ':""}<button class="ghost tiny" data-s="${esc(r[1])}" aria-label="Ascultă">▶</button></td></tr>`).join("")}</table></div>`).join("")}`;
+ $("bk").onclick=speakHub;app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(b.dataset.s));$("quiz").onclick=()=>rescueQuiz(sh(RESCUE).slice(0,8),0,0);scrollTo(0,0)}
+function rescueQuiz(qs,i,ok){if(i>=qs.length){addXP(ok*5);save();checkBadges();app.innerHTML=`${backHub()}<div class="card"><span class="tag">Gata</span><div class="big">${ok} din ${qs.length}</div><p class="sub">Frazele știute apar cu ✓ în listă. Folosește-le data viitoare când vorbești 60 de secunde.</p><div class="row"><button class="go" id="r1">Încă o rundă</button><button class="glassbtn" id="r2">Vezi frazele</button></div></div>`;$("bk").onclick=speakHub;$("r1").onclick=()=>rescueQuiz(sh(RESCUE).slice(0,8),0,0);$("r2").onclick=rescue;if(ok>=6)confetti();return}
+ const q=qs[i],opts=sh([q[1],...sh(RESCUE.filter(r=>r[1]!==q[1])).slice(0,3).map(r=>r[1])]);
+ app.innerHTML=`${backHub()}<div class="lhead"><div class="bar"><i style="width:${i/qs.length*100}%"></i></div></div><div class="card"><span class="tag">Ce spui când…</span><p class="mid">${q[3].toLowerCase()}?</p><div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${o}</button>`).join("")}</div></div>`;
+ $("bk").onclick=speakHub;choose(q[1],(good)=>{if(good){S.rescue=S.rescue||{};S.rescue[q[1]]=1}say(q[1]);feedback(good,`<mark>${q[1]}</mark> = ${q[2]}`,"");$("cont").onclick=()=>rescueQuiz(qs,i+1,ok+(good?1:0))})}
+function pron(){paint("#16c784");navOn("");const own=[...STATIC,...Object.values(GEN)].filter(l=>l.lv===S.level).flatMap(l=>l.sent.map(s=>s[1])),pool=[...PRON[S.level],...own],sent=pool[Math.random()*pool.length|0];
+ app.innerHTML=`${backHub()}<div class="card"><span class="tag">Pronunție · nivel ${S.level}</span><p class="big" style="font-size:clamp(26px,5vw,38px)" id="target">${esc(sent)}</p>
+<div class="row"><button class="say" id="ls">▶ Ascultă rar</button>${CAP.dict?`<button class="go big3d" id="rec">● Spune propoziția</button>`:""}<button class="glassbtn" id="nx">Altă propoziție</button></div>
+${CAP.dict?"":`<p class="note">Pronunția are nevoie de microfon. Merge în Chrome și în aplicația Claude pentru desktop.</p>`}<p class="sub" id="heard"></p><div id="pres"></div></div>`;
+ $("bk").onclick=speakHub;$("nx").onclick=pron;$("ls").onclick=()=>say(sent,.75);
+ const hid=document.createElement("input");
+ if($("rec"))$("rec").onclick=()=>{const b=$("rec");if(DT.on){CAP.dict.stop().catch(()=>{});return}hid.value="";DT.inp=hid;DT.btn=null;DT.base="";
+  DT.onIdle=()=>{b.textContent="● Spune din nou";comparePron(sent,hid.value)};CAP.dict.start().then(()=>{b.textContent="■ Am terminat"}).catch(()=>{b.textContent="● Spune propoziția";DT.onIdle=null});
+  setTimeout(()=>{if(DT.on)CAP.dict.stop().catch(()=>{})},12000)}}
+function comparePron(target,heard){const T=norm(target).split(" ").filter(Boolean),H=norm(heard).split(" ").filter(Boolean);
+ const L=Array.from({length:T.length+1},()=>Array(H.length+1).fill(0));for(let i=T.length-1;i>=0;i--)for(let j=H.length-1;j>=0;j--)L[i][j]=T[i]===H[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const okSet=new Set();let i=0,j=0;while(i<T.length&&j<H.length){if(T[i]===H[j]){okSet.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const p=T.length?Math.round(okSet.size/T.length*100):0,words=target.split(/\s+/);let k=0;
+ $("target").innerHTML=words.map(w=>{const n=norm(w);if(!n)return esc(w);const c=okSet.has(k)?"pw ok":"pw no";k++;return `<span class="${c}">${esc(w)}</span>`}).join(" ");
+ $("heard").innerHTML=heard?`Am înțeles: „${esc(heard)}”`:"N-am auzit nimic. Verifică microfonul și mai încearcă.";
+ if(!heard)return;if(p>=90){S.pron=(S.pron||0)+1;addXP(15);confetti()}else addXP(5);save();checkBadges();
+ $("pres").innerHTML=`<div class="fb ${p>=90?"ok":"no"}"><b>${p}% din cuvinte recunoscute.</b> ${p>=90?"Excelent, ai fost înțeles perfect!":`Cuvintele roșii n-au fost recunoscute. Ascultă-le rar (▶), repetă-le de câteva ori, apoi spune toată propoziția din nou.`}</div>`}
+function scenList(){paint("#7b4dff");navOn("");const pref=(S.interests||[]).includes("IT și programare")?["interviu","helpdesk","echipa"]:[];
+ const list=[...SCEN].sort((a,b)=>(pref.includes(b[0])?1:0)-(pref.includes(a[0])?1:0));
+ app.innerHTML=`${backHub()}<header class="phead"><h1 class="mega sm">Scenarii</h1><p class="lead">Claude joacă un rol, tu pe al tău. ${CAP.sample?"Primești corectări pe loc și o notă la final.":"Scenariile au nevoie de Claude, care nu e disponibil în această fereastră."}</p></header>
+<div class="lgrid">${list.map(s=>`<button class="lcard tilt" data-sc="${s[0]}" style="--c:#7b4dff"${CAP.sample?"":" disabled"}><b>${s[1]}</b><small>${s[2]}</small>${(S.scenDone||{})[s[0]]?`<span class="st">✓ ${(S.scenDone||{})[s[0]]}/10</span>`:`<span class="st">joacă</span>`}</button>`).join("")}</div>`;
+ $("bk").onclick=speakHub;app.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>scenPlay(SCEN.find(s=>s[0]===b.dataset.sc)));scrollTo(0,0)}
+async function scenPlay(sc){paint("#7b4dff");navOn("");const lv=S.level,D=DIFF[lv],MAXT=6;let turns=0,busy=false;
+ const sys=`Role-play for an English learner (Romanian speaker, CEFR ${lv}). You are ${sc[3]}. Scenario: ${sc[2]} The learner's goals: ${sc[4].join("; ")}.
+Stay in character, speak English at level ${lv}, 1-3 short sentences per reply, always end with a question or a prompt that moves the scenario on.
+Return ONLY JSON every time: {"reply":"your in-character line","fixes":[{"wrong":"exact fragment of the learner's last message","right":"correction","why":"short explanation in Romanian"}],"tip":"optional short tip in Romanian, or empty"}
+For your first message there is no learner message yet, so fixes is empty.`;
+ const msgs=[{role:"user",content:sys+"\nStart the scenario now."}];
+ app.innerHTML=`<div class="lhead"><button class="ghost" id="bk">← Scenarii</button><div class="bar"><i id="sbar" style="width:0%"></i></div></div><div class="card"><span class="tag">${sc[1]}</span>
+<p class="sub">${sc[2]}</p><ul class="goals">${sc[4].map(g=>`<li>${g}</li>`).join("")}</ul><div class="chat" id="chat"></div>
+<div class="row" id="inrow"><input type="text" id="cin" autocomplete="off" placeholder="Răspunde în engleză…" style="flex:1 1 220px">${micBtn("cin")}<button class="go" id="send">Trimite</button></div></div>`;
+ $("bk").onclick=scenList;wireMic();const chat=$("chat"),inp=$("cin");
+ const add=(cls,html)=>{const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;chat.appendChild(d);d.scrollIntoView({block:"nearest",behavior:"smooth"});return d};
+ const callC=async()=>{const th=add("","…");try{const r=await CAP.sample(msgs,{modelTier:"quick",cache:false});S.claudeOK=true;let j;try{j=parseJSON(r.text)}catch(e){j={reply:clean(r.text),fixes:[]}}
+   msgs.push({role:"assistant",content:r.text});const rep=clean(j.reply);th.innerHTML=`<b>${sc[3].split(" ").slice(1,3).join(" ")}:</b> ${esc(rep)} <button class="ghost tiny" aria-label="Ascultă">▶</button>`;th.querySelector("button").onclick=()=>say(rep);say(rep);
+   const fx=(j.fixes||[]).slice(0,3).map(f=>({wrong:clean(f.wrong),right:clean(f.right),why:clean(f.why)})).filter(f=>f.wrong&&f.right);
+   if(fx.length||clean(j.tip))add("tip",`${fx.length?fixHtml(fx):""}${clean(j.tip)?`<span class="note">${esc(clean(j.tip))}</span>`:""}`);fx.forEach(f=>addMist({sec:"Conversație",q:"Scenariu: "+sc[1],your:f.wrong,right:f.right,why:f.why}));return true}
+  catch(e){th.innerHTML=`<span class="note">${e&&e.code==="rate_limited"?"Prea multe cereri. Așteaptă un minut și trimite din nou.":"Claude nu a răspuns. Încearcă din nou."}</span>`;return false}};
+ const send=async()=>{const v=inp.value.trim();if(!v||busy)return;if(DT.on&&CAP.dict)CAP.dict.stop().catch(()=>{});busy=true;inp.value="";DT.base="";add("me",esc(v));turns++;$("sbar").style.width=turns/MAXT*100+"%";
+  msgs.push({role:"user",content:v});
+  if(turns>=MAXT){$("inrow").innerHTML=`<p class="note">Claude îți pregătește nota…</p>`;msgs.push({role:"user",content:`The scenario is over. Step out of the role. Return ONLY JSON: {"score":0-10,"summary":"2-3 sentences in Romanian for the learner","done":[true or false for each goal in order: ${sc[4].join("; ")}],"improve":["2-3 concrete tips in Romanian"]}`});
+   try{const r=await CAP.sample(msgs,{modelTier:"default",cache:false});const j=parseJSON(r.text),sc10=Math.max(0,Math.min(10,+j.score||0));S.scen=(S.scen||0)+1;S.scenDone=S.scenDone||{};S.scenDone[sc[0]]=Math.max(sc10,S.scenDone[sc[0]]||0);
+    S.days[today()]=(S.days[today()]||0)+5;addXP(60);save();checkBadges();if(sc10>=7)confetti();
+    $("inrow").innerHTML=`<div class="fb ${sc10>=6?"ok":"no"}" style="width:100%"><b>${sc10}/10.</b> ${esc(clean(j.summary))}<ul class="wl">${sc[4].map((g,i)=>`<li>${(j.done||[])[i]?"✓":"✗"} ${g}</li>`).join("")}</ul>${(j.improve||[]).length?`<p><b>Data viitoare:</b></p><ul class="wl">${j.improve.slice(0,3).map(x=>`<li>${esc(clean(x))}</li>`).join("")}</ul>`:""}<div class="row"><button class="go" id="again">Alt scenariu</button></div></div>`;$("again").onclick=scenList}
+   catch(e){$("inrow").innerHTML=`<p class="note">Nu am putut calcula nota acum.</p><button class="go" id="again">Înapoi la scenarii</button>`;$("again").onclick=scenList}return}
+  await callC();busy=false;inp.focus()};
+ $("send").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};busy=true;await callC();busy=false}
+
+/* ---------- Clasament ---------- */
+async function league(){paint("#ffc93c");navOn("clasament");const w=weekKey(),mine=(S.xpw||{})[w]||0;
+ const lastW=Object.entries(S.xpw||{}).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,6);
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Clasament</h1><p class="lead">Liga săptămânii: cine strânge cele mai multe XP de luni până duminică.</p></header>
+<div class="glass practice tilt" style="--sc:#ffc93c">${ring(100,"#ffc93c",mine,"XP")}<div><b>Săptămâna asta</b><span>Câștigi XP la fiecare răspuns corect, lecție, articol, antrenament de vorbit, scenariu și provocare.</span></div></div>
+<div class="card"><h3>Liga săptămânii</h3><div id="lg"><p class="note">Se încarcă…</p></div></div>
+<div class="card"><h3>Săptămânile tale</h3>${lastW.length?`<table>${lastW.map(([k,v])=>`<tr><td>Săptămâna din ${dshort(k)}</td><td><b>${v} XP</b></td></tr>`).join("")}</table>`:`<p class="sub">Încă nu ai XP. Fă o lecție ca să intri în ligă.</p>`}</div>
+<div class="card"><h3>Insignele tale</h3>${badgeGrid()}</div>`;
+ const lg=$("lg");if(!CAP.db||MODE!=="cloud"){lg.innerHTML=`<p class="sub">Clasamentul cu alții funcționează când intri cu contul tău. Acum vezi doar punctele tale.</p>`;return}
+ try{if(UID)await CAP.db.doc("league/"+UID).set({week:w,xp:mine,lv:S.level,at:Date.now()}).catch(()=>{});
+  const snap=await timeout(CAP.db.collection("league").where("week","==",w).limit(200).get(),10000),rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>typeof r.xp==="number").sort((a,b)=>b.xp-a.xp);
+  let ps={};try{ps=await CAP.user.profiles(rows.map(r=>r.id))||{}}catch(e){}
+  lg.innerHTML=(rows.length?`<ol class="league">${rows.map((r,i)=>`<li class="${r.id===UID?"me":""}"><span class="pos">${i+1}</span><span class="av sm">${esc(((ps[r.id]&&ps[r.id].name)||"?").trim()[0]||"?")}</span><span class="nm">${esc((ps[r.id]&&ps[r.id].name)||"Cineva")}${r.id===UID?" (tu)":""}<small>nivel ${esc(r.lv||"")}</small></span><b>${r.xp} XP</b></li>`).join("")}</ol>`:"")+
+   (rows.length<2?`<p class="sub">Deocamdată ești singur în ligă. Ca să intre și prietenii tăi, împarte aplicația cu ei din butonul Share de pe pagina ei din Claude.</p>`:"")}
+ catch(e){lg.innerHTML=`<p class="sub">Clasamentul nu se poate încărca acum.</p>`}}
+const badgeGrid=()=>`<div class="badges">${BADGES.map(b=>{const g=(S.badges||{})[b[0]];return `<div class="badge${g?" got":""}"><i>${g?"★":"?"}</i><b>${b[1]}</b><span>${b[2]}</span></div>`}).join("")}</div>`;
+
+/* ---------- Profil ---------- */
+async function profile(){paint("#13b26b");navOn("profil");const ss=S.sessions,t=ss.reduce((a,s)=>{const x=tot(s.score);return [a[0]+x[0],a[1]+x[1]]},[0,0]);
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Profil</h1></header>
+<div class="glass prof tilt"><span class="av xl">${esc(((NAME||"T").trim()[0]||"T").toUpperCase())}</span><div><b>${MODE==="cloud"?esc(NAME||"Contul tău"):"Fără cont"}</b><span>${S.xp||0} XP · ${MODE==="cloud"?"autentificat cu contul Claude, progres salvat în cont":"progres salvat doar pe acest dispozitiv"}</span></div></div>
+<div class="kpis"><div><b>${ss.length}</b><span>sesiuni</span></div><div><b>${ss.length?pct(t)+"%":"–"}</b><span>răspunsuri corecte</span></div><div><b>${Object.keys(S.learned).length}</b><span>cuvinte</span></div><div><b>${Object.keys(S.badges||{}).length}/${BADGES.length}</b><span>insigne</span></div></div>
+<div class="glass setcard"><h3>Insignele tale</h3>${badgeGrid()}</div>
+<div class="glass setcard"><h3>Interesele tale</h3><p class="sub">${(S.interests||[]).length?S.interests.map(esc).join(" · "):"Nu ai ales încă."}</p><div class="row"><button class="glassbtn" id="ints">Schimbă interesele</button></div></div>
+<div class="glass setcard"><h3>Nivelul tău</h3><p class="sub">Schimbă-l dacă lecțiile ți se par prea ușoare sau prea grele.</p><div class="chips">${ORDER.map(l=>`<button class="chip${l===S.level?" sel":""}" data-l="${l}">${l} · ${LV2[l][0]}</button>`).join("")}<button class="chip" id="retest">Refă testul de nivel</button></div></div>
+<div class="glass setcard"><h3>Timp pe zi</h3><div class="chips">${[5,10,15,20].map(m=>`<button class="chip${m===S.mins?" sel":""}" data-m="${m}">${m} minute</button>`).join("")}</div></div>
+<div class="glass setcard" id="inst" hidden><h3>Aplicație pe calculator</h3><p class="sub">Instaleaz-o ca aplicație separată, cu iconiță și fereastra ei, din aplicația Claude pentru desktop.</p><div class="row"><button class="go" id="instb">Instalează</button></div></div>
+<div class="glass setcard"><h3>Cont</h3><p class="sub">${MODE==="cloud"?"Când ieși, progresul rămâne salvat în cont.":"Fără cont, progresul e doar în acest browser."}</p><div class="row"><button class="glassbtn danger" id="out">Ieși din cont</button></div></div>`;
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.level=b.dataset.l;save();profile()});
+ app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mins=+b.dataset.m;save();profile()});
+ $("ints").onclick=()=>interestsScreen(false);$("retest").onclick=()=>testScreen(0,{A1:0,A2:0,B1:0,B2:0});$("out").onclick=logout;scrollTo(0,0);
+ try{const d=CAP.desktop,st=d&&d.install?await d.install.state():null;if(st==="available"||st==="installed"){const box=$("inst");if(!box)return;box.hidden=false;const b=$("instb");
+  if(st==="installed"&&d.install.open){b.textContent="Deschide aplicația";b.onclick=()=>d.install.open()}else if(st==="installed")box.hidden=true;else b.onclick=()=>d.install.request().catch(()=>{})}}catch(e){}}
+
+async function enter(cloud){const a=$("auth");
+ if(cloud){a.innerHTML=`<p class="sub">Îți încarc progresul din cont…</p>`;REF=CAP.db.doc("data/users/"+UID+"/state");
+  try{const sn=await timeout(REF.get(),10000);if(sn.exists){S=Object.assign(BLANK(),sn.data())}MODE="cloud";if(!sn.exists&&S.level)flush()}
+  catch(e){MODE="local";REF=null;setTimeout(()=>sync("Nu am putut încărca progresul din cont, așa că folosesc ce e salvat pe acest dispozitiv."),50)}}
+ else MODE="local";
+ try{sessionStorage.setItem("vl-in",MODE)}catch(e){}
+ pill();route()}
+function logout(){try{sessionStorage.removeItem("vl-in")}catch(e){}if(DT.on&&CAP.dict)CAP.dict.stop().catch(()=>{});login()}
+function route(){if(!S.level)levelScreen();else if(!S.mins)minScreen();else if(!S.intAsked)interestsScreen(true);else{const k=location.hash.slice(1);(PAGES[k]||PAGES.acasa)()}}
+
+/* ---------- pornire: nivel și minute ---------- */
+const LV2={A1:["Începător","Știu doar câteva cuvinte"],A2:["Elementar","Înțeleg propoziții simple"],B1:["Intermediar","Pot vorbi puțin, dar mă blochez"],B2:["Avansat","Vorbesc bine, dar vreau să sun natural"]};
+const TEST2=TEST.concat([["By next June, I ___ here for ten years.","will have worked",["will have worked","will work","have worked"],"B2"],["If I had known, I ___ you.","would have told",["would have told","would tell","told"],"B2"]]);
+function levelScreen(){paint("#e8363b");navOn("");app.innerHTML=`<div class="card"><span class="tag">Pasul 1 din 2</span><h2 class="htitle">Cât de bine știi engleza acum?</h2><p class="sub">Alege ce ți se potrivește. Poți schimba oricând.</p>
+<div class="opts">${Object.entries(LV2).map(([k,v])=>`<button class="opt" data-l="${k}"><b><span class="lv ${k}">${k}</span>${v[0]}</b><small>${v[1]}</small></button>`).join("")}
+<button class="opt" data-l="test"><b>Nu știu sigur</b><small>Fă un test rapid de 8 întrebări și îți recomand eu nivelul</small></button></div></div>`;
+app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.dataset.l==="test")return testScreen(0,{A1:0,A2:0,B1:0,B2:0});S.level=b.dataset.l;save();minScreen()})}
+function testScreen(i,sc){if(i>=TEST2.length){const lv=sc.A1===2&&sc.A2===2&&sc.B1===2&&sc.B2>0?"B2":sc.A1===2&&sc.A2===2&&sc.B1>0?"B1":sc.A1===2&&sc.A2>0?"A2":"A1";S.level=lv;save();
+ app.innerHTML=`<div class="card"><span class="tag">Rezultat</span><div class="big">${LV2[lv][0]} · ${lv}</div><p class="sub">Ai răspuns corect la ${sc.A1+sc.A2+sc.B1+sc.B2} din ${TEST2.length}. Pornim de aici: dacă e prea ușor sau prea greu, schimbi nivelul din pagina principală.</p><div class="row"><button class="go" id="ok">Mai departe</button></div></div>`;$("ok").onclick=minScreen;return}
+ const [q,a,o,lv]=TEST2[i];app.innerHTML=`<div class="card"><span class="tag">Test de nivel · ${i+1} din ${TEST2.length}</span><div class="mid">${q}</div><div class="opts">${sh(o).map(x=>`<button data-o="${x}">${x}</button>`).join("")}</div></div>`;
+ app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(b.dataset.o===a)sc[lv]++;testScreen(i+1,sc)})}
+function minScreen(){paint("#e8363b");app.innerHTML=`<div class="card"><span class="tag">Pasul 2 din 2</span><h2 class="htitle">Cât timp vrei să înveți pe zi?</h2><p class="sub">Lecția se adaptează: cu mai multe minute primești mai multe cuvinte, exerciții și replici în conversație.</p>
+<div class="opts two">${[[5,"Pe fugă","4 cuvinte, 2 replici"],[10,"Constant","6 cuvinte, 3 replici"],[15,"Serios","8 cuvinte, 4 replici"],[20,"Intens","+ recapitulare din lecțiile trecute"]].map(([m,t,d])=>`<button class="opt${S.mins==m?" sel":""}" data-m="${m}"><b>${m} minute · ${t}</b><small>${d}</small></button>`).join("")}</div></div>`;
+app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mins=+b.dataset.m;save();S.intAsked?home():interestsScreen(true)})}
+
+/* ---------- niveluri și progres pe nivel ---------- */
+const avail=id=>!!byId(id)||!!CAP.sample;
+function levelStat(lv){const ts=TOPICS.filter(t=>t[1]===lv),done=ts.filter(t=>S.done[t[0]]).length,req=Math.min(REQ,ts.filter(t=>avail(t[0])).length||REQ),
+ t=S.sessions.filter(s=>ts.some(x=>x[0]===s.id)).reduce((a,s)=>{const x=tot(s.score);return [a[0]+x[0],a[1]+x[1]]},[0,0]);return {total:ts.length,done,req,p:pct(t)}}
+function tryLevelUp(){const i=ORDER.indexOf(S.level),st=levelStat(S.level);if(i<ORDER.length-1&&st.done>=st.req&&st.p>=PASS){S.level=ORDER[i+1];return ORDER[i]}return null}
+const lastPct=id=>{const s=S.sessions.filter(x=>x.id===id).pop();return s?pct(tot(s.score)):0};
+function next(){const ts=TOPICS.filter(t=>t[1]===S.level);return (ts.find(t=>!S.done[t[0]]&&avail(t[0]))||ts.filter(t=>S.done[t[0]]).sort((a,b)=>lastPct(a[0])-lastPct(b[0]))[0]||ts[0])[0]}
+const open=()=>S.mist.filter(m=>!m.fixed);
+
+/* ---------- pagina principală ---------- */
+/* ---------- lecții scrise de Claude ---------- */
+function cleanLesson(r,id){try{const tp=topic(id);
+ const words=(r.words||[]).filter(w=>Array.isArray(w)&&w[0]&&w[1]).map(w=>[clean(w[0]),clean(w[1])]).filter((w,i,a)=>a.findIndex(x=>x[0].toLowerCase()===w[0].toLowerCase())===i).slice(0,8);
+ const sent=(r.sent||[]).filter(s=>Array.isArray(s)&&s[0]&&s[1]).map(s=>[clean(s[0]),String(s[1]).replace(/[^A-Za-z0-9' -]/g," ").replace(/\s+/g," ").trim()]).filter(s=>s[1].split(" ").length>=3).slice(0,4);
+ const g=r.gram||{},q=(g.q||[]).filter(x=>Array.isArray(x)&&String(x[0]).includes("___")&&x[1]).map(x=>{const a=clean(x[1]);let o=[...new Set((x[2]||[]).map(clean).filter(Boolean))];if(!o.includes(a))o.unshift(a);return [clean(x[0]).replace(/_{3,}/,"___"),a,o.slice(0,4),clean(x[3])]}).filter(x=>x[2].length>=2).slice(0,4);
+ const listen=(r.listen||[]).filter(x=>Array.isArray(x)&&x[0]&&x[1]&&Array.isArray(x[2])).map(x=>[clean(x[0]),clean(x[1]),x[2].map(clean).filter(w=>w&&w!==clean(x[1])).slice(0,3),clean(x[3])]).filter(x=>x[2].length).slice(0,4);
+ const conv=(r.conv||[]).filter(x=>Array.isArray(x)&&x[0]).map(x=>{let kw=(Array.isArray(x[2])?x[2]:[]).map(k=>norm(clean(k))).filter(Boolean);const m=clean(x[3]);if(!kw.length)kw=norm(m).split(" ").filter(w=>w.length>3).slice(0,4);return [clean(x[0]),clean(x[1]),kw,m]}).slice(0,4);
+ if(words.length<6||sent.length<3||q.length<3||listen.length<3||conv.length<3)return null;
+ const rule=clean(g.rule).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+ return {id,lv:tp[1],title:tp[2],gen:true,words,sent,gram:{name:clean(g.name)||tp[3],rule,q},listen,conv}}catch(e){return null}}
+function lessonPrompt(tp){const lv=tp[1];return `You write one English lesson for Romanian-speaking teenagers and young adults at CEFR level ${lv}.
+Topic (Romanian): "${tp[2]}". Grammar focus: "${tp[3]}".
+Return ONLY one JSON object, no other text, exactly in this shape:
+{"words":[["english word or short phrase","traducere în română"]],
+"sent":[["Propoziție în română.","English translation"]],
+"gram":{"name":"name of the grammar point, in Romanian","rule":"2-3 short sentences in Romanian explaining the rule, with English examples; put key forms in **double asterisks**","q":[["English sentence with ___ for the gap","answer",["answer","wrong option","wrong option","wrong option"],"one-sentence explanation in Romanian of why the answer is right"]]},
+"listen":[["A question in English?","A natural correct answer.",["a plausible but wrong answer","another wrong answer"],"one-sentence explanation in Romanian of why the answer fits the question"]],
+"conv":[["What the chatbot Max says: a short friendly reaction plus ONE question about the topic","hint in Romanian on how to answer, with an English starter phrase","[\\"3 to 6 lowercase English keywords a good answer will likely contain\\"]","a model answer in English"]]}
+Counts: exactly 8 words, 4 sent, 4 gram.q, 4 listen, 4 conv. In conv, the third item is a JSON array of strings.
+Rules: everything must fit level ${lv} (${lv==="A1"?"very simple, present tense, everyday words":lv==="A2"?"simple sentences, common words":lv==="B1"?"clear everyday and work language, some opinions":"rich vocabulary, nuanced and professional language"}). The 8 words are new, useful vocabulary for the topic. Every gram.q sentence practises the grammar focus. English in "sent" has no punctuation at all (no commas, no full stop), 4 to ${lv==="A1"||lv==="A2"?9:13} words, and the Romanian sentence means exactly the same. Wrong options are plausible but clearly wrong for a teacher. Romanian uses correct diacritics (ă, â, î, ș, ț). No quotation marks inside strings.`}
+async function ensure(id,onProg){let c=byId(id);if(c)return c;const tp=topic(id);
+ if(CAP.db){try{const sn=await timeout(CAP.db.doc("lessons/"+id).get(),8000);if(sn.exists){c=cleanLesson(sn.data().lesson,id);if(c){GEN[id]=c;saveGen();return c}}}catch(e){}}
+ if(!CAP.sample)throw {code:"no_claude"};
+ for(let k=0;k<2;k++){const r=await CAP.sample(lessonPrompt(tp),{modelTier:"default",onText:({text})=>onProg&&onProg(text.length)});
+  let raw=null;try{raw=parseJSON(r.text)}catch(e){continue}
+  c=cleanLesson(raw,id);if(c){S.claudeOK=true;GEN[id]=c;saveGen();if(CAP.db)CAP.db.doc("lessons/"+id).set({lesson:raw,at:Date.now()}).catch(()=>{});return c}}
+ throw {code:"bad_json"}}
+function loading(title,sub){app.innerHTML=`<div class="card load"><span class="tag">Se pregătește</span><div class="mid">${title}</div><p class="sub">${sub}</p><div class="bar"><i id="lp" style="width:4%"></i></div><p class="note" id="lt">Claude scrie conținutul…</p></div>`}
+function failed(e,retry){const m=e&&e.code==="rate_limited"?"Ai cerut multe lucruri de la Claude în scurt timp. Așteaptă un minut și încearcă din nou.":e&&e.code==="not_granted"?"Ca să primești lecții și articole noi, aplicația are nevoie de permisiunea ta de a folosi Claude.":e&&e.code==="no_claude"?"Claude nu e disponibil în această fereastră, așa că lecția asta nu poate fi pregătită acum.":"Nu am reușit să pregătesc conținutul de data asta.";
+ app.innerHTML=`<div class="card"><span class="tag">Ceva n-a mers</span><p class="mid" style="margin:0">${m}</p><div class="row">${e&&e.code==="no_claude"?"":`<button class="go" id="re">Încearcă din nou</button>`}<button id="bk">Înapoi la plan</button></div></div>`;
+ if($("re"))$("re").onclick=retry;$("bk").onclick=home}
+async function startLesson(id,hard){const c0=byId(id);if(c0)return lesson(c0,hard);const tp=topic(id);paint(SC.Cuvinte);
+ loading(`Lecția „${tp[2]}”`,`Nivel ${tp[1]} · gramatică: ${tp[3]}. Prima dată durează câteva secunde, apoi lecția rămâne salvată.`);
+ try{const c=await ensure(id,n=>{const p=$("lp");if(p)p.style.width=Math.min(96,4+n/32)+"%"});lesson(c,hard)}catch(e){failed(e,()=>startLesson(id,hard))}}
+
+/* ---------- lecția ---------- */
+let K;
+function lesson(l,hard){const n=MIN[S.mins],D0=DIFF[l.lv],D=hard?{...D0,opts:5,extra:D0.extra+2,write:99,hint:"btn",text:"after",minW:D0.minW+2,rate:D0.rate+.1}:D0,ws=sh(l.words).slice(0,n[0]),st=[],id=l.id;navOn("");
+ ws.forEach(w=>st.push({t:"word",w,sec:"Cuvinte",lid:id}));
+ ws.slice(0,Math.max(n[1],Math.min(ws.length,n[1]+D.write))).forEach(w=>st.push({t:"write",w,sec:"Cuvinte",lid:id}));
+ l.sent.slice(0,n[2]).forEach(s=>st.push({t:"tiles",s,sec:"Propoziții",lid:id}));
+ st.push({t:"rule",sec:"Gramatică",lid:id});l.gram.q.slice(0,n[3]).forEach(q=>st.push({t:"gram",q,sec:"Gramatică",lid:id}));
+ l.listen.slice(0,n[4]).forEach(q=>st.push({t:"listen",q,sec:"Audio",lid:id}));
+ st.push({t:"conv",turns:l.conv.slice(0,n[5]),sec:"Conversație",lid:id});
+ if(S.mins===20){const own=new Set(l.words.map(w=>w[0]));sh(Object.entries(S.learned).filter(([e])=>!own.has(e))).slice(0,4).forEach(w=>st.push({t:"write",w,sec:"Cuvinte",lid:id,rec:1}))}
+ K={l,st,i:0,ws,score:{},start:Date.now(),linkUsed:new Set(),errs:[],D,hard:!!hard,voice:false};step()}
+function review(){const items=open().filter(m=>m.t!=="conv"&&byId(m.lid)).slice(-10).reverse();
+ if(!items.length){progress();return}navOn("");
+ K={l:{title:"Repetă greșelile",id:"review"},st:items.map(m=>({t:m.t,[m.t==="word"||m.t==="write"?"w":m.t==="tiles"?"s":"q"]:m.item,sec:m.sec,lid:m.lid})),i:0,ws:[],score:{},start:Date.now(),linkUsed:new Set(),errs:[]};step()}
+const keyOf=s=>s.t+"|"+JSON.stringify(s.w||s.s||s.q);
+function addMist(e){S.mist.push(Object.assign({k:"x|"+Date.now()+Math.random(),t:"conv",d:today(),n:1},e))}
+function mark(ok,info){const s=K.st[K.i];K.score[s.sec]=K.score[s.sec]||[0,0];K.score[s.sec][1]++;if(ok){K.score[s.sec][0]++;addXP(s.t==="srs"?5:10)}
+ if(s.t==="srs")return;
+ if(s.t==="conv"){if(info&&info.why){K.errs.push(info);addMist({sec:s.sec,lid:s.lid,...info})}return}
+ const k=keyOf(s),m=S.mist.find(x=>x.k===k);
+ if(ok){if(m&&!m.fixed){m.fixed=today();K.fixed=(K.fixed||0)+1}return}
+ K.errs.push(info);
+ if(m){m.n++;m.fixed=false;Object.assign(m,info,{d:today()})}else S.mist.push({k,t:s.t,item:s.w||s.s||s.q,sec:s.sec,lid:s.lid,d:today(),n:1,...info})}
+function shell(body){paint(SC[K.st[K.i].sec]);const p=K.i/K.st.length*100;app.innerHTML=`<div class="lhead"><button class="ghost" id="quit" aria-label="Ieși din lecție">✕</button><div class="bar"><i style="width:${p}%"></i></div></div><div class="sec">${K.st[K.i].sec}${K.st[K.i].rec?" · recapitulare":""} · ${esc(K.l.title)}</div><div class="card">${body}</div>`;
+ $("quit").onclick=home}
+function feedback(ok,html,why){const f=document.createElement("div");f.className="fb "+(ok?"ok":"no");
+ f.innerHTML=(ok?"<b>Corect!</b> ":"<b>Nu chiar.</b> ")+html+(why?`<p class="why"><b>De ce?</b> ${why}</p>`:"")+`<div class="row"><button class="go" id="cont">Continuă</button></div>`;
+ app.querySelector(".card").appendChild(f);const c=$("cont");c.focus();c.onclick=()=>{K.i++;step()}}
+function choose(correct,onDone,root){const r=root||app;r.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const ok=b.dataset.o===correct;r.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(x.dataset.o===correct)x.classList.add("right")});if(!ok)b.classList.add("wrong");onDone(ok,b.dataset.o)})}
+
+function step(){if(K.i>=K.st.length)return summary();const s=K.st[K.i];if(s.t==="srs")return srsStep(s);const l=byId(s.lid),D=K.D||DIFF[l.lv];
+ if(s.t==="word"){const [en,ro]=s.w,opts=sh([ro,...sh(l.words.filter(w=>w[1]!==ro)).slice(0,D.opts).map(w=>w[1])]);
+  shell(`<span class="tag">Ce înseamnă în română?</span><div class="flip3d" id="fl"><div class="fin"><div class="ff big">${en}</div><div class="fbk big">${ro}</div></div></div><button class="say" id="sp">▶ Ascultă</button><div class="opts two">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join("")}</div>`);
+  $("sp").onclick=()=>say(en);say(en);
+  choose(ro,(ok,y)=>{$("fl").classList.add("on");const other=l.words.find(w=>w[1]===y);const why=ok?"":`Ai ales „${y}”, care în engleză se spune „${other?other[0]:"?"}”. „${en}” înseamnă „${ro}”. Ca să-l ții minte, spune-l într-o propoziție despre tine.`;
+   mark(ok,{q:`Ce înseamnă „${en}”?`,your:y,right:ro,why});feedback(ok,`<mark>${en}</mark> = ${ro}`,why)})}
+ else if(s.t==="write"){const [en,ro]=s.w;
+  shell(`<span class="tag">Scrie în engleză</span><div class="big">${ro}</div><input type="text" id="in" autocomplete="off" autocapitalize="off" placeholder="Scrie traducerea…"><div class="row"><button class="go" id="chk">Verifică</button></div>`);
+  const inp=$("in");inp.focus();
+  const go=()=>{if(!inp.value.trim())return;const y=norm(inp.value).replace(/^to /,""),r=norm(en).replace(/^to /,""),d=lev(y,r),typo=d===1&&r.length>4,ok=y===r||typo;
+   inp.disabled=true;$("chk").disabled=true;say(en);
+   const other=Object.entries(S.learned).concat(l.words).find(([e])=>norm(e)===y&&e!==en);
+   const why=ok?(typo?`Ți-am acceptat răspunsul, dar ai o greșeală de scriere: ai scris „${esc(inp.value)}”, corect e „${en}”.`:""):
+    other?`„${esc(inp.value)}” este un cuvânt real, dar înseamnă „${esc(other[1])}”. Pentru „${ro}” se spune „${en}”.`:
+    d<=2?`Ai fost foarte aproape, e doar o greșeală de scriere. Compară literă cu literă: tu ai scris „${esc(inp.value)}”, corect e „${en}”.`:
+    `Pentru „${ro}” se spune „${en}”. Scrie-l o dată și spune-l de trei ori cu voce tare: așa îl reții mai ușor.`;
+   mark(ok,{q:`Scrie în engleză: „${ro}”`,your:inp.value,right:en,why});feedback(ok,`${ro} = <mark>${en}</mark>`,why)};
+  $("chk").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()}}
+ else if(s.t==="tiles"){const [ro,en]=s.s,words=en.split(" "),extra=sh(l.sent.filter(x=>x[1]!==en).flatMap(x=>x[1].split(" ")).filter(w=>!words.includes(w))).filter((w,i,a)=>a.indexOf(w)===i).slice(0,D.extra);
+  let pool=sh([...words,...extra].map((w,i)=>({w,i}))),ans=[];
+  shell(`<span class="tag">Tradu în engleză</span><div class="mid">${ro}</div><div class="tiles ans" id="ans"></div><div class="tiles" id="pool"></div><div class="row"><button class="go" id="chk">Verifică</button></div>`);
+  const draw=()=>{$("ans").innerHTML=ans.map(t=>`<button data-a="${t.i}">${t.w}</button>`).join("");$("pool").innerHTML=pool.map(t=>`<button data-p="${t.i}">${t.w}</button>`).join("");
+   app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const t=pool.find(x=>x.i==b.dataset.p);pool=pool.filter(x=>x!==t);ans.push(t);draw()});
+   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const t=ans.find(x=>x.i==b.dataset.a);ans=ans.filter(x=>x!==t);pool.push(t);draw()})};draw();
+  $("chk").onclick=()=>{if(!ans.length)return;const y=ans.map(t=>t.w),ok=norm(y.join(" "))===norm(en);app.querySelectorAll(".tiles button,#chk").forEach(b=>b.disabled=true);say(en);
+   let why="";if(!ok){const yl=y.map(w=>w.toLowerCase()),rl=words.map(w=>w.toLowerCase()),miss=rl.filter(w=>!yl.includes(w)),add=yl.filter(w=>!rl.includes(w)),r=[],subj=["i","she","he","we","they","you","it"];
+    if(miss.some(w=>subj.includes(w)))r.push(`Lipsește subiectul („${miss.find(w=>subj.includes(w))}”). În română poți spune doar „Mănânc”, dar în engleză trebuie să spui mereu cine face acțiunea.`);
+    else if(miss.length)r.push(`Lipsesc cuvintele: ${miss.map(w=>`„${w}”`).join(", ")}.`);
+    if(add.length)r.push(`Ai pus cuvinte în plus: ${add.map(w=>`„${w}”`).join(", ")}. Ele nu apar în propoziția din română.`);
+    if(!miss.length&&!add.length)r.push("Ai ales cuvintele bune, dar ordinea e greșită. În engleză ordinea e fixă: întâi cine (I, she), apoi ce face (verbul), apoi restul.");
+    why=r.join(" ")}
+   mark(ok,{q:`Tradu: „${ro}”`,your:y.join(" "),right:en,why});feedback(ok,`<mark>${en}.</mark>`,why)}}
+ else if(s.t==="rule"){shell(`<span class="tag">Regula de azi</span><h2 style="font-size:clamp(24px,4.4vw,32px);margin-bottom:12px">${l.gram.name}</h2><p class="mid" style="font-size:19px">${l.gram.rule}</p><div class="row"><button class="go" id="cont">Am înțeles, să exersez</button></div>`);$("cont").onclick=()=>{K.i++;step()}}
+ else if(s.t==="gram"){const [q,a,o]=s.q;shell(`<span class="tag">Completează · ${l.gram.name}</span><div class="mid">${q.replace("___","<b>____</b>")}</div><div class="opts">${sh(o).map(x=>`<button data-o="${x}">${x}</button>`).join("")}</div>`);
+  choose(a,(ok,y)=>{const why=ok?"":(s.q[3]||WHY[q]||"");mark(ok,{q:q.replace("___","____"),your:q.replace("___",y),right:q.replace("___",a),why,topic:l.gram.name});feedback(ok,`<i>${q.replace("___","<mark>"+a+"</mark>")}</i>`,ok?"":why+` Tu ai ales „${y}”.`)})}
+ else if(s.t==="listen"){const [q,a,w]=s.q;shell(`<span class="tag">Ascultă întrebarea și alege răspunsul potrivit</span><div class="row" style="margin-top:4px"><button class="say" id="sp">▶ Ascultă întrebarea</button>${D.text==="btn"?`<button class="ghost" id="show">Arată textul</button>`:`<span class="note">La nivelul ${l.lv} textul apare doar după ce răspunzi.</span>`}</div><div class="mid" id="qt" hidden style="margin-top:12px">${q}</div><div class="opts">${sh([a,...w]).map(x=>`<button data-o="${x}">${x}</button>`).join("")}</div><p class="note">Dacă nu se aude nimic, verifică volumul${D.text==="btn"?" sau apasă „Arată textul”":""}.</p>`);
+  $("sp").onclick=()=>say(q);const sw=$("show");if(sw)sw.onclick=()=>$("qt").hidden=false;say(q);
+  choose(a,(ok,y)=>{$("qt").hidden=false;const why=ok?"":(s.q[3]||WHY[q]||"")+` Răspunsul ales de tine („${y}”) nu răspunde la ce s-a întrebat.`;mark(ok,{q:`Audio: „${q}”`,your:y,right:a,why});feedback(ok,`Întrebarea a fost: <i>${q}</i>`,why)})}
+ else if(s.t==="conv")conv(s.turns,l)}
+
+/* Claude corectează răspunsurile libere */
+async function evalAnswer(lv,question,answer,extra){const D=DIFF[lv];
+ const r=await CAP.sample(`You are a kind but precise English teacher for a Romanian-speaking learner at CEFR level ${lv}.
+Question the learner answered: "${question}"
+${extra||""}
+Learner's answer: "${answer.replace(/"/g,"'")}"
+At this level a good answer has at least ${D.minW} words${D.link?" and uses at least one linking word (because, so, but, however, although…)":""}, answers the question and is grammatically correct.
+Return ONLY JSON: {"score": integer 0-10, "good": "one short sentence in Romanian about what is good", "fixes": [{"wrong": "exact fragment from the answer", "right": "corrected fragment", "why": "clear explanation in Romanian of the rule, for a teenager"}], "better": "an improved version of the whole answer in English, at level ${lv}"}
+At most 4 fixes, only real mistakes (grammar, word choice, spelling, missing words). If the answer is not in English or does not answer the question, give a low score and explain that in "good".`,{modelTier:"quick",cache:false});
+ const j=parseJSON(r.text);S.claudeOK=true;return {score:Math.max(0,Math.min(10,+j.score||0)),good:clean(j.good),better:clean(j.better),fixes:(Array.isArray(j.fixes)?j.fixes:[]).slice(0,4).map(f=>({wrong:clean(f.wrong),right:clean(f.right),why:clean(f.why)})).filter(f=>f.wrong&&f.right)}}
+const fixHtml=fx=>`<ul class="wl">${fx.map(f=>`<li><s>${esc(f.wrong)}</s> → <mark>${esc(f.right)}</mark><br><span class="note">${esc(f.why)}</span></li>`).join("")}</ul>`;
+
+function conv(turns,l){let j=0,wait=false;const D=K.D||DIFF[l.lv];shell(`<span class="tag">Conversație cu Max · subiect: ${esc(l.title)}</span><div class="chat" id="chat"></div><div class="row" id="inrow"><input type="text" id="cin" autocomplete="off" placeholder="Scrie sau spune răspunsul în engleză…" style="flex:1 1 220px">${micBtn("cin")}<button class="go" id="send">Trimite</button></div>${CAP.sample?`<p class="note">Max e corectat de Claude: îți explică fiecare greșeală.</p>`:""}`);
+ const chat=$("chat"),inp=$("cin");wireMic();
+ const add=(cls,html)=>{const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;chat.appendChild(d);d.scrollIntoView({block:"nearest",behavior:"smooth"});return d};
+ const ask=()=>{const [b,h]=turns[j];add("",`<b>Max:</b> ${b} <button class="ghost tiny" data-say="${j}" aria-label="Ascultă">▶</button>${D.hint==="show"?`<span class="hint">${h}</span>`:`<button class="ghost tiny" data-h="${j}">Indiciu</button>`}`);
+  chat.querySelector(`[data-say="${j}"]`).onclick=()=>say(b);const hb=chat.querySelector(`[data-h="${j}"]`);if(hb)hb.onclick=()=>{hb.outerHTML=`<span class="hint">${h}</span>`};say(b);inp.focus()};
+ const send=async()=>{const v=inp.value.trim();if(!v||wait||j>=turns.length)return;if(DT.on&&CAP.dict)CAP.dict.stop().catch(()=>{});inp.value="";DT.base="";wait=true;
+  const [bot,hint,kw,model]=turns[j],low=" "+norm(v)+" ";add("me",esc(v));LINK.forEach(w=>{if(low.includes(" "+w+" "))K.linkUsed.add(w)});
+  const words=v.split(/\s+/).length,on=kw.some(k=>low.includes(k)),linked=!D.link||LINK2.some(w=>low.includes(" "+w+" "));let ok,why=[],html;
+  if(CAP.sample){const th=add("tip","Max se gândește…");try{const e=await evalAnswer(l.lv,bot,v,`Topic: ${l.title}. Hint given to the learner: ${hint}`);
+    ok=e.score>=7&&words>=D.minW&&linked;if(words<D.minW)why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte.`);if(!linked)why.push("Leagă ideile cu un cuvânt ca because, so, but sau however.");
+    why.push(...e.fixes.map(f=>`„${f.wrong}” → „${f.right}”: ${f.why}`));
+    html=`<b>${ok?"Bine!":"De lucrat"} · ${e.score}/10.</b> ${esc(e.good)}${e.fixes.length?fixHtml(e.fixes):""}${why.length>e.fixes.length?`<ul class="wl">${why.slice(0,why.length-e.fixes.length).map(x=>`<li>${x}</li>`).join("")}</ul>`:""}<div>Variantă mai bună: <mark>${esc(e.better||model)}</mark></div>`;th.remove()}
+   catch(err){th.remove();ok=null}}
+  if(ok==null||ok===undefined){const gram=grammarCheck(v);why=[];if(!on)why.push(`Răspunsul nu se potrivește cu întrebarea lui Max („${bot}”). ${hint}`);
+   if(on&&words<D.minW)why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.`);
+   if(on&&words>=D.minW&&!linked)why.push("La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.");
+   why.push(...gram);ok=on&&words>=D.minW&&linked&&!gram.length;
+   html=ok?`<b>Bine!</b> Un alt mod de a spune: <mark>${model}</mark>`:`<b>De corectat:</b><ul class="wl">${why.map(x=>`<li>${x}</li>`).join("")}</ul>Exemplu: <mark>${model}</mark>`}
+  mark(ok,ok?null:{q:`Max: „${bot}”`,your:v,right:model,why:why.join(" ")||"Răspunsul poate fi mai complet."});add("tip",html);
+  j++;wait=false;if(j<turns.length)setTimeout(ask,500);else{$("inrow").innerHTML=`<button class="go" id="cont">Termină lecția</button>`;$("cont").onclick=()=>{K.i++;step()}}};
+ $("send").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};ask()}
+
+const errCard=m=>`<div class="err"><span class="tag">${m.sec||"Greșeală"}${m.topic?" · "+esc(m.topic):""}${m.n>1?` · greșit de ${m.n} ori`:""}${m.fixed?" · corectat":""}</span>
+<p class="eq">${esc(m.q)}</p><p><s>${esc(m.your)}</s> → <mark>${esc(m.right)}</mark></p>${m.why?`<p class="why"><b>De ce?</b> ${esc(m.why).replace(/&amp;(lt|gt|quot|#39);/g,"&$1;")}</p>`:""}</div>`;
+
+function summary(){paint("#13b26b");navOn("");const l=K.l,mins=Math.max(1,(Date.now()-K.start)/60000),rv=l.id==="review"||l.id==="srs";
+ let star=0,old=0;if(!rv){S.done[l.id]=true;K.ws.forEach(([e,r])=>{S.learned[e]=r;srsAdd(e)});const pp0=pct(tot(K.score));S.stars=S.stars||{};old=S.stars[l.id]||0;const earned=K.hard?(pp0>=90&&(K.voice||!CAP.dict)?3:pp0>=70?2:1):1;star=Math.max(old,earned);S.stars[l.id]=star;addXP(50+(star-old)*30)}else addXP(15)
+ S.days[today()]=(S.days[today()]||0)+mins;S.sessions.push({d:today(),id:l.id,title:l.title,mins:Math.round(mins),score:K.score});const up=rv?null:tryLevelUp();save();setTimeout(checkBadges,600);
+ const LS=levelStat(S.level),ni=ORDER[ORDER.indexOf(S.level)+1],nx=next(),tt=tot(K.score),prev=S.sessions.slice(-2,-1)[0],pp=prev?pct(tot(prev.score)):null;
+ app.innerHTML=`${up?`<div class="card lvup"><span class="tag">Nivel nou</span><div class="big">Ai urcat la ${S.level}!</div><p class="sub">Ai terminat ${LS.req} lecții de ${up} cu peste ${PASS}% răspunsuri corecte. De acum exercițiile devin mai grele:</p><ul class="wl">${DIFF[S.level].list.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+${!up&&!rv&&ni&&LS.done>=LS.req&&LS.p<PASS?`<div class="card"><span class="tag">Aproape de ${ni}</span><p class="mid" style="margin:0">Ai făcut destule lecții de ${S.level}, dar ai ${LS.p}% corect în total.</p><p class="sub">Ca să urci la ${ni} îți trebuie cel puțin ${PASS}%. Repetă greșelile și refă lecțiile la care ai avut scorul cel mai mic.</p></div>`:""}
+<div class="card"><span class="tag">${rv?"Repetare terminată":"Lecție terminată"} · ${Math.round(mins)} min</span><div class="big">${pct(tt)}% corect</div>${rv?"":`<div class="sumstars">${stars(star)}<span>${star>old?`Ai câștigat ${star===1?"prima stea":star===2?"a doua stea":"toate cele 3 stele"}!`:star<3?(K.hard?`Pentru următoarea stea ai nevoie de ${star>=2?"90% și răspunsuri cu vocea la conversație":"cel puțin 70%"} în modul greu.`:"Refă lecția în modul greu ca să câștigi mai multe stele."):"Ai toate stelele la lecția asta."}</span></div>`}
+<p class="sub">${pp===null?"Aceasta e prima ta lecție: de aici încolo vezi cum crești.":pct(tt)>pp?`Mai bine decât data trecută (${pp}%). Bravo!`:pct(tt)===pp?`La fel ca data trecută (${pp}%).`:`Data trecută ai avut ${pp}%. ${rv?"Greșelile vechi sunt cele mai grele, de asta le repetăm.":"E normal să varieze: lecțiile noi sunt mai grele."}`}${K.fixed?(K.fixed===1?" Ai corectat o greșeală mai veche.":` Ai corectat ${K.fixed} greșeli mai vechi.`):""}</p>
+<table>${Object.entries(K.score).map(([s,v])=>`<tr><td>${s}</td><td><b>${v[0]}</b> / ${v[1]}</td></tr>`).join("")}</table>
+${rv?"":`<p style="margin:16px 0 0"><b>Cuvinte de legătură folosite în conversație:</b> ${K.linkUsed.size?[...K.linkUsed].map(w=>`<mark>${w}</mark>`).join(" "):"niciunul încă. Data viitoare încearcă „because” sau „however”."}</p>`}</div>
+${K.errs.length?`<div class="card"><h2 style="font-size:22px">Unde ai greșit azi și de ce</h2>${K.errs.map(e=>errCard({...e,sec:"",n:1})).join("")}<p class="note">Le găsești și mai târziu în „Evoluția mea”, ca să le repeți.</p></div>`:""}
+${K.ws.length?`<div class="card"><h2 style="font-size:22px">Cuvintele tale noi</h2><table>${K.ws.map(([e,r])=>`<tr><td><b>${e}</b></td><td>${r}</td><td><button class="ghost tiny" data-s="${e}" aria-label="Ascultă">▶</button></td></tr>`).join("")}</table></div>`:""}
+<div class="row"><button class="go" id="nx">Următoarea: ${topic(nx)[2]}</button><button id="evo">Evoluția mea</button><button class="ghost" id="hm">Înapoi la plan</button></div>`;
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(b.dataset.s));
+ $("nx").onclick=()=>startLesson(nx);$("hm").onclick=home;$("evo").onclick=()=>progress();scrollTo(0,0);if(up||pct(tt)>=70)setTimeout(confetti,200)}
+
+/* ---------- articole IT ---------- */
+function articles(){paint(SC.Citire);navOn("articole");const hist=S.articles.slice().reverse();
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Articole IT</h1><p class="lead">Citește despre tehnologie pe nivelul tău, apoi răspunde la întrebări.</p></header><div class="card"><span class="tag">Articol nou · nivel ${S.level}</span><h2 class="htitle">Despre ce vrei să citești azi?</h2>
+<p class="sub">Alege un subiect și Claude îți scrie un articol nou, pe nivelul tău. Primești cuvintele grele traduse, 5 întrebări de înțelegere cu explicații și o întrebare la care răspunzi cu cuvintele tale.</p>
+${CAP.sample?`<div class="chips">${ART_T.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join("")}<button class="chip hot" data-t="">Surprinde-mă</button></div>`:`<p class="sub">Claude nu e disponibil în această fereastră, așa că poți citi doar articolul de exersare.</p><div class="row"><button class="go" id="fb">Citește „Why Strong Passwords Matter”</button></div>`}
+<p class="note">Articolele sunt scrise pentru învățare: explică teme reale din IT, dar nu sunt știri.</p></div>
+<div class="card"><h3>Articolele tale</h3>${hist.length?`<table>${hist.slice(0,30).map(a=>`<tr><td><b>${esc(a.title)}</b><br><span class="note">${esc(a.topic)} · ${a.lv} · ${dshort(a.d)}</span></td><td><b>${a.p}%</b></td></tr>`).join("")}</table>`:`<p class="sub">Încă n-ai citit niciun articol. Primul te așteaptă mai sus.</p>`}</div>`;
+ app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>newArticle(b.dataset.t||ART_T[Math.random()*ART_T.length|0]));
+ if($("fb"))$("fb").onclick=()=>readArticle(FALLBACK_ART);scrollTo(0,0)}
+function cleanArticle(r,lv,tp){const p=(r.paragraphs||[]).map(clean).filter(Boolean),gl=(r.glossary||[]).filter(g=>Array.isArray(g)&&g[0]&&g[1]).map(g=>[clean(g[0]),clean(g[1])]).slice(0,8),
+ qs=(r.questions||[]).filter(q=>Array.isArray(q)&&q[0]&&q[1]&&Array.isArray(q[2])).map(q=>[clean(q[0]),clean(q[1]),q[2].map(clean).filter(x=>x&&x!==clean(q[1])).slice(0,3),clean(q[3])]).filter(q=>q[2].length>=2).slice(0,5);
+ if(p.length<2||qs.length<3)return null;return {id:"art-"+Date.now(),lv,topic:tp,title:clean(r.title)||tp,intro:clean(r.intro_ro),p,gl,qs,open:clean(r.open)||"What do you think about this topic? Why?"}}
+async function newArticle(tp){const lv=S.level;paint(SC.Citire);navOn("articole");loading(`Un articol nou despre „${tp}”`,`Nivel ${lv}. Claude scrie articolul și întrebările, durează câteva secunde.`);
+ const prompt=`Write an original, educational English reading text for a Romanian-speaking learner at CEFR level ${lv}. Theme: "${tp}" (information technology).
+Explain real, general IT ideas clearly and correctly. Do NOT invent news, dates, statistics, quotes, company announcements or named people. Length: ${ART_LEN[lv]}.
+Return ONLY one JSON object, no other text:
+{"title":"short English title","intro_ro":"one sentence in Romanian saying what the text is about","paragraphs":["paragraph 1","paragraph 2"],
+"glossary":[["english word or phrase used in the text","traducere în română"]],
+"questions":[["comprehension question in English","correct answer",["wrong but plausible","wrong but plausible","wrong but plausible"],"explanation in Romanian that says which paragraph contains the answer and why"]],
+"open":"one open question in English asking for the reader's own opinion or experience about the theme"}
+Exactly 6 glossary items (words that appear in the text and are hard for level ${lv}), exactly 5 questions. Questions must be answerable only from the text. Romanian uses correct diacritics. No quotation marks inside strings.`;
+ try{let a=null;for(let k=0;k<2&&!a;k++){const r=await CAP.sample(prompt,{modelTier:"default",cache:false,onText:({text})=>{const p=$("lp");if(p)p.style.width=Math.min(96,4+text.length/30)+"%"}});try{a=cleanArticle(parseJSON(r.text),lv,tp);S.claudeOK=true}catch(e){}}
+  if(!a)throw {code:"bad_json"};readArticle(a)}catch(e){failed(e,()=>newArticle(tp))}}
+function readArticle(a){paint(SC.Citire);navOn("");const A={score:[0,0],errs:[],start:Date.now(),answered:0};
+ const hl=t=>{let h=esc(t);a.gl.forEach(([w])=>{const re=new RegExp("\\b("+esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i");h=h.replace(re,"<mark>$1</mark>")});return h};
+ app.innerHTML=`<div class="lhead"><button class="ghost" id="quit">← Articole</button><span class="note" style="margin-left:auto">${a.lv} · ${esc(a.topic)}</span></div>
+<article class="card art"><span class="tag">Citește</span><h2 class="htitle">${esc(a.title)}</h2>${a.intro?`<p class="sub">${esc(a.intro)}</p>`:""}
+<div class="row" style="margin-top:10px"><button class="say" id="rd">▶ Ascultă articolul</button><button class="ghost" id="st">Oprește</button></div>
+${a.p.map(p=>`<p class="ap">${hl(p)}</p>`).join("")}</article>
+<div class="card"><h3>Cuvinte din text</h3><table>${a.gl.map(([e,r])=>`<tr><td><b>${esc(e)}</b></td><td>${esc(r)}</td><td><button class="ghost tiny" data-s="${esc(e)}" aria-label="Ascultă">▶</button></td></tr>`).join("")}</table></div>
+<div class="card"><h3>Ai înțeles? 5 întrebări</h3>${a.qs.map((q,i)=>`<div class="aq" id="aq${i}"><p class="eq">${i+1}. ${esc(q[0])}</p><div class="opts">${sh([q[1],...q[2]]).map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div class="aqf"></div></div>`).join("")}</div>
+<div class="card"><h3>Spune-ți părerea</h3><p class="mid" style="font-size:20px">${esc(a.open)}</p><p class="sub">Răspunde în engleză, în ${DIFF[a.lv].minW}+ cuvinte. ${CAP.sample?"Claude îți corectează răspunsul și îți explică greșelile.":""}</p>
+<textarea id="oa" rows="4" placeholder="I think…"></textarea><div class="row">${micBtn("oa")}<button class="go" id="oc">${CAP.sample?"Trimite la corectat":"Gata"}</button></div><div id="of"></div></div>
+<div class="row"><button class="go" id="fin">Termină articolul</button></div>`;
+ wireMic();$("rd").onclick=()=>say(a.title+". "+a.p.join(" "));$("st").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
+ $("quit").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}articles()};
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(b.dataset.s));
+ a.qs.forEach((q,i)=>{const box=$("aq"+i);choose(q[1],(ok,y)=>{A.score[1]++;if(ok)A.score[0]++;A.answered++;
+  const why=q[3]||"";if(!ok){const e={q:`Articol „${a.title}”: ${q[0]}`,your:y,right:q[1],why};A.errs.push(e);addMist({sec:"Citire",...e})}
+  box.querySelector(".aqf").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Corect!":"Nu chiar."}</b> ${ok?"":"Răspunsul bun: <mark>"+esc(q[1])+"</mark>."}${why?`<p class="why"><b>${ok?"Unde scrie":"De ce?"}</b> ${esc(why)}</p>`:""}</div>`},box)});
+ $("oc").onclick=async()=>{const v=$("oa").value.trim(),of=$("of");if(!v){of.innerHTML=`<p class="note">Scrie mai întâi răspunsul.</p>`;return}
+  if(DT.on&&CAP.dict)CAP.dict.stop().catch(()=>{});if(!CAP.sample){of.innerHTML=`<p class="note">Salvat. Fără Claude nu îți pot corecta răspunsul în această fereastră.</p>`;return}
+  $("oc").disabled=true;of.innerHTML=`<p class="note">Claude îți citește răspunsul…</p>`;
+  try{const e=await evalAnswer(a.lv,a.open,v,`It is an opinion question after a text about ${a.topic}.`);A.open=e.score;A.score[1]++;if(e.score>=6)A.score[0]++;
+   e.fixes.forEach(f=>{const x={q:`Răspuns liber: ${a.open}`,your:f.wrong,right:f.right,why:f.why};A.errs.push(x);addMist({sec:"Citire",...x})});
+   of.innerHTML=`<div class="fb ${e.score>=6?"ok":"no"}"><b>${e.score}/10.</b> ${esc(e.good)}${e.fixes.length?fixHtml(e.fixes):"<p>Nicio greșeală. Excelent!</p>"}<div>Variantă mai bună: <mark>${esc(e.better)}</mark></div></div>`}
+  catch(err){$("oc").disabled=false;of.innerHTML=`<p class="note">${err&&err.code==="rate_limited"?"Prea multe cereri într-un timp scurt. Încearcă din nou peste un minut.":"Nu am putut corecta răspunsul acum. Încearcă din nou."}</p>`}};
+ $("fin").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}const mins=Math.max(1,(Date.now()-A.start)/60000);
+  a.gl.forEach(([e,r])=>{S.learned[e]=r;srsAdd(e)});addXP(40);setTimeout(checkBadges,600);S.days[today()]=(S.days[today()]||0)+mins;
+  S.sessions.push({d:today(),id:"article",title:a.title,mins:Math.round(mins),score:{Citire:A.score}});
+  S.articles.push({d:today(),title:a.title,topic:a.topic,lv:a.lv,p:pct(A.score)});save();
+  paint("#13b26b");app.innerHTML=`<div class="card"><span class="tag">Articol terminat · ${Math.round(mins)} min</span><div class="big">${pct(A.score)}% corect</div><p class="sub">Ai răspuns la ${A.answered} din ${a.qs.length} întrebări${A.open!=null?` și ai primit ${A.open}/10 la răspunsul liber`:""}. Cele ${a.gl.length} cuvinte din text au intrat în vocabularul tău.</p></div>
+${A.errs.length?`<div class="card"><h2 style="font-size:22px">Unde ai greșit și de ce</h2>${A.errs.map(e=>errCard({...e,sec:"Citire",n:1})).join("")}</div>`:""}
+<div class="row"><button class="go" id="more">Încă un articol</button><button id="evo">Evoluția mea</button><button class="ghost" id="hm">Înapoi la plan</button></div>`;
+  if(pct(A.score)>=70)setTimeout(confetti,200);$("more").onclick=articles;$("evo").onclick=()=>progress();$("hm").onclick=home;scrollTo(0,0)};scrollTo(0,0)}
+
+/* ---------- evoluția mea ---------- */
+function progress(filter){paint("#2f6bff");navOn("evolutie");const ss=S.sessions,om=open(),fixedN=S.mist.filter(m=>m.fixed).length;
+ const sum=list=>list.reduce((a,s)=>{Object.values(s.score||{}).forEach(([x,y])=>{a[0]+=x;a[1]+=y});return a},[0,0]);
+ const secOf=(list,k)=>list.reduce((a,s)=>{const v=(s.score||{})[k];if(v){a[0]+=v[0];a[1]+=v[1]}return a},[0,0]);
+ const last=ss.slice(-12),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return dkey(d)});
+ const rows=SECS.map(k=>{const have=ss.filter(s=>s.score&&s.score[k]),r=secOf(have.slice(-3),k),o=secOf(have.slice(0,-3),k),all=secOf(have,k);return {k,p:pct(all),has:all[1]>0,tr:o[1]&&r[1]?pct(r)-pct(o):null}});
+ const weak=rows.filter(r=>r.has).sort((a,b)=>a.p-b.p)[0];
+ const topics={};om.filter(m=>m.topic).forEach(m=>topics[m.topic]=(topics[m.topic]||0)+m.n);const tTop=Object.entries(topics).sort((a,b)=>b[1]-a[1])[0];
+ const wTop=om.filter(m=>m.t==="word"||m.t==="write").sort((a,b)=>b.n-a.n).slice(0,4).map(m=>m.item[0]);
+ const tips=[weak&&weak.p<85?`Partea cea mai slabă acum: <b>${weak.k}</b> (${weak.p}% corect). ${weak.k==="Citire"?"Citește câte un articol pe zi.":S.mins<15?"Treci pe 15 minute pe zi ca să primești mai multe exerciții din ea.":"Fă „Repetă greșelile” la începutul fiecărei zile."}`:"",
+  tTop?`La gramatică greșești cel mai des la <b>${esc(tTop[0])}</b>. Recitește regula din lecție, apoi apasă „Repetă greșelile”.`:"",
+  wTop.length?`Cuvinte care încă îți scapă: ${wTop.map(w=>`<mark>${esc(w)}</mark>`).join(" ")}.`:""].filter(Boolean);
+ const fl=filter||"Toate",shown=(fl==="Toate"?om:om.filter(m=>m.sec===fl)).slice().reverse();
+ app.innerHTML=`<header class="phead"><h1 class="mega sm">Evoluția mea</h1><p class="lead">Cât de corect răspunzi, unde crești și unde mai ai de lucrat.</p></header>
+${ss.length?"":`<div class="card"><p class="mid" style="margin:0">Încă nu ai terminat nicio lecție.</p><p class="sub">După prima lecție vezi aici cât de corect răspunzi, cum crești de la o zi la alta și fiecare greșeală, explicată.</p><div class="row"><button class="go" id="first">Începe prima lecție</button></div></div>`}
+<div class="kpis"><div><b>${ss.length}</b><span>lecții și articole</span></div><div><b>${ss.length?pct(sum(ss))+"%":"–"}</b><span>răspunsuri corecte</span></div><div><b>${Object.keys(S.learned).length}</b><span>cuvinte învățate</span></div><div><b>${streak()}</b><span>zile la rând</span></div></div>
+${ss.length?`<div class="card"><h3>Cât de corect răspunzi, lecție cu lecție</h3><p class="note" style="margin:4px 0 0">Ultimele ${last.length} lecții și articole. Linia punctată arată ținta de ${PASS}%.</p>
+<div class="cols">${last.map(s=>{const p=pct(sum([s]));return `<div class="col" title="${esc(s.title)}"><em>${p}%</em><i style="height:${Math.max(3,p)}%" class="${p>=PASS?"hi":""}"></i><span>${dshort(s.d)}</span></div>`}).join("")}<div class="goal" style="bottom:calc(22px + (100% - 22px)*${PASS/100})"></div></div></div>
+<div class="card"><h3>Pe ce parte stai bine și pe ce parte stai slab</h3><div class="meters">${rows.map(r=>`<div class="mrow" style="--c:${SC[r.k]}"><span>${r.k}</span><div class="bar"><i style="width:${r.has?r.p:0}%"></i></div><span class="mv">${r.has?r.p+"%":"–"}${r.tr===null?"":r.tr>0?` <small class="up">↑${r.tr}</small>`:r.tr<0?` <small class="dn">↓${-r.tr}</small>`:""}</span></div>`).join("")}</div>
+<p class="note">Săgețile compară ultimele 3 lecții cu cele dinainte.</p></div>
+<div class="card"><h3>Minute pe zi, ultima săptămână</h3><div class="cols short">${days.map(k=>{const m=Math.round(S.days[k]||0);return `<div class="col"><em>${m||""}</em><i style="height:${Math.min(100,m/Math.max(S.mins,1)*100)}%" class="${m>=S.mins?"hi":""}"></i><span>${dshort(k)}</span></div>`}).join("")}</div><p class="note">Coloanele pline au atins obiectivul tău de ${S.mins} minute.</p></div>`:""}
+${tips.length?`<div class="card"><h3>Ce să exersezi acum</h3><ul class="wl">${tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`:""}
+${S.mist.length?`<div class="card"><h3>Greșelile mele, explicate</h3><p class="note" style="margin:4px 0 0">${om.length} de corectat · ${fixedN} deja corectate. O greșeală dispare din listă când răspunzi corect la ea în „Repetă greșelile”.</p>
+<div class="row">${["Toate",...SECS].map(k=>`<button class="chip${k===fl?" sel":""}" data-f="${k}">${k}</button>`).join("")}</div>
+${om.some(m=>m.t!=="conv"&&byId(m.lid))?`<div class="row"><button class="go" id="rev">Repetă greșelile</button></div>`:""}
+${shown.length?shown.slice(0,40).map(errCard).join(""):`<p class="sub">Nicio greșeală de corectat aici.</p>`}</div>`:""}`;
+ const f=$("first");if(f)f.onclick=()=>startLesson(next());
+ const r=$("rev");if(r)r.onclick=review;
+ app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>progress(b.dataset.f));scrollTo(0,0)}
+
+/* ---------- start ---------- */
+let was=null;try{was=sessionStorage.getItem("vl-in")}catch(e){}
+if(was==="local"){MODE="local";pill();route()}
+else if(was==="cloud"){(async()=>{app.innerHTML=`<div class="card"><p class="sub">Îți încarc contul…</p></div>`;await Promise.race([capP,new Promise(r=>setTimeout(r,10000))]);if(UID&&CAP.db){app.innerHTML=`<div class="card hero"><div id="auth"></div></div>`;enter(true)}else login()})()}
+else login();
+}
+</script>
+</body>
+</html>

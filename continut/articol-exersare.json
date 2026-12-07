@@ -1,0 +1,92 @@
+{
+  "id": "static-pass",
+  "lv": "A2",
+  "topic": "Securitate online",
+  "title": "Why Strong Passwords Matter",
+  "intro": "Un articol de exersare despre parole sigure.",
+  "p": [
+    "Every day we use passwords. We use them for email, games, banks and social media. A password is like a key. It keeps other people out of your account.",
+    "Many people use easy passwords, like 123456 or their name. These passwords are very weak. A computer program can guess them in a few seconds.",
+    "A strong password is long. It has letters, numbers and symbols. A good idea is to use three or four random words together, for example “green-river-piano-42”.",
+    "You should also use a different password for every account. If one website loses your password, your other accounts are still safe. A password manager can remember all your passwords for you."
+  ],
+  "gl": [
+    [
+      "password",
+      "parolă"
+    ],
+    [
+      "account",
+      "cont"
+    ],
+    [
+      "weak",
+      "slab"
+    ],
+    [
+      "guess",
+      "a ghici"
+    ],
+    [
+      "strong",
+      "puternic"
+    ],
+    [
+      "safe",
+      "în siguranță"
+    ]
+  ],
+  "qs": [
+    [
+      "What is a password like?",
+      "A key",
+      [
+        "A game",
+        "A bank",
+        "A computer"
+      ],
+      "Paragraful 1 spune că parola e ca o cheie („like a key”)."
+    ],
+    [
+      "Why is 123456 a bad password?",
+      "A program can guess it quickly",
+      [
+        "It is too long",
+        "It has symbols",
+        "It is a name"
+      ],
+      "Paragraful 2: un program o poate ghici în câteva secunde."
+    ],
+    [
+      "What makes a password strong?",
+      "It is long and has letters, numbers and symbols",
+      [
+        "It is your name",
+        "It is short and easy",
+        "It is the same everywhere"
+      ],
+      "Paragraful 3 descrie parola puternică: lungă, cu litere, cifre și simboluri."
+    ],
+    [
+      "Why use a different password for every account?",
+      "So other accounts stay safe if one leaks",
+      [
+        "Because websites ask for it",
+        "To make logging in faster",
+        "Because short passwords are better"
+      ],
+      "Paragraful 4: dacă un site pierde parola, celelalte conturi rămân în siguranță."
+    ],
+    [
+      "What can a password manager do?",
+      "Remember all your passwords",
+      [
+        "Guess your passwords",
+        "Delete your accounts",
+        "Make passwords shorter"
+      ],
+      "Ultima propoziție: un password manager îți ține minte toate parolele."
+    ]
+  ],
+  "open": "What do you do to keep your accounts safe?"
+}

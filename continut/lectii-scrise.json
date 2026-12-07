@@ -1,0 +1,1073 @@
+[
+  {
+    "id": "a1-1",
+    "lv": "A1",
+    "title": "Salut, eu sunt…",
+    "words": [
+      [
+        "hello",
+        "salut"
+      ],
+      [
+        "name",
+        "nume"
+      ],
+      [
+        "friend",
+        "prieten"
+      ],
+      [
+        "family",
+        "familie"
+      ],
+      [
+        "morning",
+        "dimineață"
+      ],
+      [
+        "thank you",
+        "mulțumesc"
+      ],
+      [
+        "please",
+        "te rog"
+      ],
+      [
+        "goodbye",
+        "la revedere"
+      ]
+    ],
+    "sent": [
+      [
+        "Numele meu este Ana.",
+        "My name is Ana"
+      ],
+      [
+        "Eu sunt din România.",
+        "I am from Romania"
+      ],
+      [
+        "Ea este prietena mea.",
+        "She is my friend"
+      ],
+      [
+        "Cum te numești?",
+        "What is your name"
+      ]
+    ],
+    "gram": {
+      "name": "Verbul „to be” (a fi)",
+      "rule": "<b>I am</b> = eu sunt · <b>you are</b> = tu ești · <b>he / she / it is</b> = el / ea este · <b>we / they are</b> = noi suntem / ei sunt.<br>Prescurtat în vorbire: <mark>I'm, you're, she's, they're</mark>.",
+      "q": [
+        [
+          "I ___ a student.",
+          "am",
+          [
+            "am",
+            "is",
+            "are"
+          ]
+        ],
+        [
+          "She ___ my sister.",
+          "is",
+          [
+            "is",
+            "am",
+            "are"
+          ]
+        ],
+        [
+          "They ___ friends.",
+          "are",
+          [
+            "are",
+            "is",
+            "am"
+          ]
+        ],
+        [
+          "You ___ late.",
+          "are",
+          [
+            "are",
+            "am",
+            "is"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "What is your name?",
+        "My name is Dan.",
+        [
+          "I am fine.",
+          "It is Monday."
+        ]
+      ],
+      [
+        "How are you?",
+        "I am fine, thanks.",
+        [
+          "I am from Cluj.",
+          "My name is Dan."
+        ]
+      ],
+      [
+        "Where are you from?",
+        "I am from Romania.",
+        [
+          "I am twenty.",
+          "Yes, please."
+        ]
+      ],
+      [
+        "How old are you?",
+        "I am twenty years old.",
+        [
+          "I am from Iași.",
+          "Goodbye!"
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "Hi! I'm Max. What's your name?",
+        "Spune-ți numele: My name is…",
+        [
+          "name",
+          "i am",
+          "i'm"
+        ],
+        "My name is Andrei."
+      ],
+      [
+        "Nice to meet you! Where are you from?",
+        "Spune de unde ești: I am from…",
+        [
+          "from"
+        ],
+        "I am from Brașov, in Romania."
+      ],
+      [
+        "Cool! How old are you?",
+        "Spune vârsta: I am … years old.",
+        [
+          "old",
+          "years",
+          "i am",
+          "i'm"
+        ],
+        "I am nineteen years old."
+      ],
+      [
+        "Who is your best friend?",
+        "Spune cine e: My best friend is…",
+        [
+          "friend",
+          "is"
+        ],
+        "My best friend is Maria."
+      ]
+    ]
+  },
+  {
+    "id": "a1-2",
+    "lv": "A1",
+    "title": "Mâncare și băutură",
+    "words": [
+      [
+        "apple",
+        "măr"
+      ],
+      [
+        "bread",
+        "pâine"
+      ],
+      [
+        "water",
+        "apă"
+      ],
+      [
+        "hungry",
+        "flămând"
+      ],
+      [
+        "breakfast",
+        "mic dejun"
+      ],
+      [
+        "cheese",
+        "brânză"
+      ],
+      [
+        "eat",
+        "a mânca"
+      ],
+      [
+        "drink",
+        "a bea"
+      ]
+    ],
+    "sent": [
+      [
+        "Eu mănânc un măr.",
+        "I eat an apple"
+      ],
+      [
+        "Ea bea apă.",
+        "She drinks water"
+      ],
+      [
+        "Mi-e foame.",
+        "I am hungry"
+      ],
+      [
+        "Îmi place brânza.",
+        "I like cheese"
+      ]
+    ],
+    "gram": {
+      "name": "Prezentul simplu: -s la he / she / it",
+      "rule": "<b>I / you / we / they eat</b>, dar <b>he / she / it eat<mark>s</mark></b>.<br>Exemple: <i>I drink tea. She drink<mark>s</mark> coffee.</i>",
+      "q": [
+        [
+          "She ___ water every day.",
+          "drinks",
+          [
+            "drinks",
+            "drink",
+            "drinking"
+          ]
+        ],
+        [
+          "I ___ bread for breakfast.",
+          "eat",
+          [
+            "eat",
+            "eats",
+            "eating"
+          ]
+        ],
+        [
+          "He ___ apples.",
+          "likes",
+          [
+            "likes",
+            "like",
+            "liking"
+          ]
+        ],
+        [
+          "We ___ coffee in the morning.",
+          "drink",
+          [
+            "drink",
+            "drinks",
+            "drinking"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "What do you eat for breakfast?",
+        "I eat bread and cheese.",
+        [
+          "I am from Iași.",
+          "It is blue."
+        ]
+      ],
+      [
+        "Are you hungry?",
+        "Yes, I am very hungry.",
+        [
+          "Yes, it is my friend.",
+          "No, it is Tuesday."
+        ]
+      ],
+      [
+        "Do you like apples?",
+        "Yes, I like apples.",
+        [
+          "Yes, I am apples.",
+          "I am twenty."
+        ]
+      ],
+      [
+        "What do you drink in the morning?",
+        "I drink tea.",
+        [
+          "I drink in the morning.",
+          "I eat a chair."
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "What's your favourite food?",
+        "Spune ce-ți place: I like… / My favourite food is…",
+        [
+          "like",
+          "favourite",
+          "favorite",
+          "love"
+        ],
+        "My favourite food is pizza."
+      ],
+      [
+        "What do you eat for breakfast?",
+        "I eat … for breakfast.",
+        [
+          "eat",
+          "breakfast"
+        ],
+        "I eat eggs and bread for breakfast."
+      ],
+      [
+        "Do you cook at home?",
+        "Yes, I cook… / No, I don't…",
+        [
+          "yes",
+          "no",
+          "cook"
+        ],
+        "Yes, I cook pasta sometimes."
+      ],
+      [
+        "What do you drink in the morning?",
+        "I drink…",
+        [
+          "drink",
+          "coffee",
+          "tea",
+          "water",
+          "milk"
+        ],
+        "I drink coffee with milk."
+      ]
+    ]
+  },
+  {
+    "id": "a2-1",
+    "lv": "A2",
+    "title": "Weekendul trecut",
+    "words": [
+      [
+        "yesterday",
+        "ieri"
+      ],
+      [
+        "trip",
+        "excursie"
+      ],
+      [
+        "tired",
+        "obosit"
+      ],
+      [
+        "mountain",
+        "munte"
+      ],
+      [
+        "weather",
+        "vreme"
+      ],
+      [
+        "beach",
+        "plajă"
+      ],
+      [
+        "ticket",
+        "bilet"
+      ],
+      [
+        "last week",
+        "săptămâna trecută"
+      ]
+    ],
+    "sent": [
+      [
+        "Ieri am mers la munte.",
+        "Yesterday I went to the mountains"
+      ],
+      [
+        "Am fost foarte obosit.",
+        "I was very tired"
+      ],
+      [
+        "Vremea a fost frumoasă.",
+        "The weather was nice"
+      ],
+      [
+        "Am cumpărat un bilet.",
+        "I bought a ticket"
+      ]
+    ],
+    "gram": {
+      "name": "Trecutul simplu (past simple)",
+      "rule": "Verbe regulate: adaugi <mark>-ed</mark> (visit → visit<b>ed</b>, watch → watch<b>ed</b>).<br>Neregulate, de învățat pe de rost: <b>go → went</b>, <b>be → was / were</b>, <b>buy → bought</b>, <b>see → saw</b>.",
+      "q": [
+        [
+          "Yesterday I ___ to the beach.",
+          "went",
+          [
+            "went",
+            "go",
+            "goes"
+          ]
+        ],
+        [
+          "We ___ a film last night.",
+          "watched",
+          [
+            "watched",
+            "watch",
+            "watches"
+          ]
+        ],
+        [
+          "She ___ very tired.",
+          "was",
+          [
+            "was",
+            "were",
+            "is"
+          ]
+        ],
+        [
+          "They ___ happy after the trip.",
+          "were",
+          [
+            "were",
+            "was",
+            "are"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "What did you do last weekend?",
+        "I visited my grandparents.",
+        [
+          "I visit every day.",
+          "I will go tomorrow."
+        ]
+      ],
+      [
+        "Where did you go?",
+        "I went to the beach.",
+        [
+          "I go to the beach.",
+          "I am going."
+        ]
+      ],
+      [
+        "How was the weather?",
+        "It was sunny and warm.",
+        [
+          "It is my ticket.",
+          "I was a mountain."
+        ]
+      ],
+      [
+        "Were you tired after the trip?",
+        "Yes, I was very tired.",
+        [
+          "Yes, I am a trip.",
+          "No, it was a bus."
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "Hey! What did you do last weekend?",
+        "Spune ce ai făcut: I went… / I visited…",
+        [
+          "went",
+          "visited",
+          "was",
+          "watched",
+          "played",
+          "stayed",
+          "saw",
+          "did",
+          "had",
+          "ed "
+        ],
+        "I visited my friends and we watched a film."
+      ],
+      [
+        "Sounds fun! Where did you go?",
+        "I went to…",
+        [
+          "went",
+          "was",
+          "to"
+        ],
+        "I went to the mountains with my family."
+      ],
+      [
+        "How was the weather?",
+        "It was…",
+        [
+          "was",
+          "sunny",
+          "cold",
+          "warm",
+          "rainy",
+          "nice"
+        ],
+        "It was cold but sunny."
+      ],
+      [
+        "What was the best part?",
+        "The best part was…",
+        [
+          "best",
+          "was"
+        ],
+        "The best part was the food."
+      ]
+    ]
+  },
+  {
+    "id": "a2-2",
+    "lv": "A2",
+    "title": "Școală și muncă",
+    "words": [
+      [
+        "job",
+        "loc de muncă"
+      ],
+      [
+        "boss",
+        "șef"
+      ],
+      [
+        "colleague",
+        "coleg"
+      ],
+      [
+        "homework",
+        "teme"
+      ],
+      [
+        "exam",
+        "examen"
+      ],
+      [
+        "salary",
+        "salariu"
+      ],
+      [
+        "schedule",
+        "program"
+      ],
+      [
+        "interview",
+        "interviu"
+      ]
+    ],
+    "sent": [
+      [
+        "Am un examen mâine.",
+        "I have an exam tomorrow"
+      ],
+      [
+        "Colegul meu este amabil.",
+        "My colleague is kind"
+      ],
+      [
+        "Lucrez de luni până vineri.",
+        "I work from Monday to Friday"
+      ],
+      [
+        "Am un interviu azi.",
+        "I have an interview today"
+      ]
+    ],
+    "gram": {
+      "name": "Prezentul continuu (acum, în acest moment)",
+      "rule": "<b>am / is / are + verb-ing</b> pentru ce se întâmplă <i>acum</i>.<br><i>I <mark>am learning</mark> English right now. She <mark>is working</mark> today.</i>",
+      "q": [
+        [
+          "Right now she ___ for an exam.",
+          "is studying",
+          [
+            "is studying",
+            "studies",
+            "study"
+          ]
+        ],
+        [
+          "We ___ dinner at the moment.",
+          "are having",
+          [
+            "are having",
+            "have",
+            "has"
+          ]
+        ],
+        [
+          "Look! It ___.",
+          "is raining",
+          [
+            "is raining",
+            "rains",
+            "rain"
+          ]
+        ],
+        [
+          "I ___ a book now.",
+          "am reading",
+          [
+            "am reading",
+            "read",
+            "reads"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "What do you do?",
+        "I am a student.",
+        [
+          "I did it yesterday.",
+          "Yes, please."
+        ]
+      ],
+      [
+        "Do you like your job?",
+        "Yes, I really like it.",
+        [
+          "Yes, it is Monday.",
+          "I am a job."
+        ]
+      ],
+      [
+        "What are you doing right now?",
+        "I am learning English.",
+        [
+          "I learned English.",
+          "I am Monday."
+        ]
+      ],
+      [
+        "When is your exam?",
+        "It is on Friday.",
+        [
+          "It is my boss.",
+          "I am an exam."
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "So, do you study or work?",
+        "I study… / I work as…",
+        [
+          "study",
+          "work",
+          "student",
+          "job"
+        ],
+        "I am a student, and I work part-time in a café."
+      ],
+      [
+        "What do you like about it?",
+        "I like … because…",
+        [
+          "like",
+          "because"
+        ],
+        "I like it because I meet new people."
+      ],
+      [
+        "What are you doing this week?",
+        "This week I am…ing",
+        [
+          "ing",
+          "am",
+          "exam",
+          "working",
+          "studying"
+        ],
+        "This week I am preparing for an exam."
+      ],
+      [
+        "What is your dream job?",
+        "My dream job is…",
+        [
+          "dream",
+          "job",
+          "want",
+          "would"
+        ],
+        "My dream job is to be a programmer."
+      ]
+    ]
+  },
+  {
+    "id": "b1-1",
+    "lv": "B1",
+    "title": "Planuri de viitor",
+    "words": [
+      [
+        "goal",
+        "obiectiv"
+      ],
+      [
+        "achieve",
+        "a realiza"
+      ],
+      [
+        "career",
+        "carieră"
+      ],
+      [
+        "improve",
+        "a îmbunătăți"
+      ],
+      [
+        "confident",
+        "încrezător"
+      ],
+      [
+        "abroad",
+        "în străinătate"
+      ],
+      [
+        "skill",
+        "abilitate"
+      ],
+      [
+        "decide",
+        "a decide"
+      ]
+    ],
+    "sent": [
+      [
+        "Vreau să-mi îmbunătățesc engleza.",
+        "I want to improve my English"
+      ],
+      [
+        "Voi lucra în străinătate.",
+        "I will work abroad"
+      ],
+      [
+        "Mă simt mai încrezător.",
+        "I feel more confident"
+      ],
+      [
+        "Obiectivul meu este clar.",
+        "My goal is clear"
+      ]
+    ],
+    "gram": {
+      "name": "Viitorul: will sau going to",
+      "rule": "<b>going to</b> = plan deja hotărât sau semn clar acum (<i>We bought tickets — we're <mark>going to</mark> fly.</i>)<br><b>will</b> = decizie pe loc, părere, promisiune (<i>I think I <mark>will</mark> pass.</i>)",
+      "q": [
+        [
+          "Look at those clouds! It ___ rain.",
+          "is going to",
+          [
+            "is going to",
+            "will",
+            "goes to"
+          ]
+        ],
+        [
+          "I think I ___ pass the exam.",
+          "will",
+          [
+            "will",
+            "am going",
+            "go"
+          ]
+        ],
+        [
+          "We bought tickets. We ___ visit London.",
+          "are going to",
+          [
+            "are going to",
+            "will",
+            "go to"
+          ]
+        ],
+        [
+          "The phone is ringing. I ___ answer it!",
+          "will",
+          [
+            "will",
+            "am going to",
+            "answer"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "What are your plans for next year?",
+        "I am going to start university.",
+        [
+          "I started university.",
+          "I am a plan."
+        ]
+      ],
+      [
+        "Where would you like to live?",
+        "I would like to live abroad.",
+        [
+          "I lived in a house.",
+          "Yes, I would."
+        ]
+      ],
+      [
+        "What skill do you want to improve?",
+        "I want to improve my speaking.",
+        [
+          "I improved yesterday.",
+          "It is a skill."
+        ]
+      ],
+      [
+        "Why is English important for you?",
+        "Because it will help my career.",
+        [
+          "Because it was Monday.",
+          "English is a language."
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "What are your plans for the next year?",
+        "I am going to… / I will…",
+        [
+          "going to",
+          "will",
+          "plan",
+          "want"
+        ],
+        "I am going to finish school and find a job."
+      ],
+      [
+        "Why is that important to you?",
+        "Because…",
+        [
+          "because",
+          "important",
+          "want",
+          "help"
+        ],
+        "Because I want to be independent."
+      ],
+      [
+        "What skill do you need for that?",
+        "I need to improve…",
+        [
+          "need",
+          "improve",
+          "skill",
+          "learn"
+        ],
+        "I need to improve my English and my confidence."
+      ],
+      [
+        "How will you do it?",
+        "First I will…, then…",
+        [
+          "will",
+          "first",
+          "then",
+          "going"
+        ],
+        "First I will practise every day, then I will take a course."
+      ]
+    ]
+  },
+  {
+    "id": "b1-2",
+    "lv": "B1",
+    "title": "Păreri și argumente",
+    "words": [
+      [
+        "opinion",
+        "părere"
+      ],
+      [
+        "however",
+        "totuși"
+      ],
+      [
+        "therefore",
+        "prin urmare"
+      ],
+      [
+        "agree",
+        "a fi de acord"
+      ],
+      [
+        "disadvantage",
+        "dezavantaj"
+      ],
+      [
+        "although",
+        "deși"
+      ],
+      [
+        "because of",
+        "din cauza"
+      ],
+      [
+        "in my view",
+        "din punctul meu de vedere"
+      ]
+    ],
+    "sent": [
+      [
+        "Nu sunt de acord cu tine.",
+        "I do not agree with you"
+      ],
+      [
+        "Totuși, are un dezavantaj.",
+        "However it has a disadvantage"
+      ],
+      [
+        "Deși e greu, merită.",
+        "Although it is hard it is worth it"
+      ],
+      [
+        "Din punctul meu de vedere, e util.",
+        "In my view it is useful"
+      ]
+    ],
+    "gram": {
+      "name": "Cuvinte de legătură",
+      "rule": "Ele leagă ideile ca să nu te blochezi între ele:<br><b>because</b> = pentru că (motiv) · <b>however</b> = totuși (contrast) · <b>although</b> = deși · <b>therefore / so</b> = prin urmare (urmare).<br><i>I think phones are useful. <mark>However</mark>, they distract us.</i>",
+      "q": [
+        [
+          "I stayed home ___ I was sick.",
+          "because",
+          [
+            "because",
+            "however",
+            "although"
+          ]
+        ],
+        [
+          "___ it was cold, we went out.",
+          "Although",
+          [
+            "Although",
+            "Because",
+            "Therefore"
+          ]
+        ],
+        [
+          "It is expensive. ___, it is good quality.",
+          "However",
+          [
+            "However",
+            "Because",
+            "So that"
+          ]
+        ],
+        [
+          "He studied a lot; ___, he passed.",
+          "therefore",
+          [
+            "therefore",
+            "although",
+            "however"
+          ]
+        ]
+      ]
+    },
+    "listen": [
+      [
+        "Should phones be banned in schools?",
+        "In my view, no, because they can be useful.",
+        [
+          "I went to school.",
+          "Yes, it is Monday."
+        ]
+      ],
+      [
+        "Do you agree that social media is bad?",
+        "I partly agree; however, it has advantages.",
+        [
+          "I am social media.",
+          "Yes, I agreed yesterday."
+        ]
+      ],
+      [
+        "Is it better to study alone or in a group?",
+        "In a group, because we help each other.",
+        [
+          "I study a group.",
+          "It was better."
+        ]
+      ],
+      [
+        "What is the main disadvantage of big cities?",
+        "The main disadvantage is the traffic.",
+        [
+          "The city is big.",
+          "I disadvantage it."
+        ]
+      ]
+    ],
+    "conv": [
+      [
+        "Let's debate! Should phones be banned in schools?",
+        "Spune părerea: In my view… / I think…",
+        [
+          "think",
+          "view",
+          "opinion",
+          "believe",
+          "should"
+        ],
+        "In my view, phones should not be banned."
+      ],
+      [
+        "Interesting. Why do you think so?",
+        "Dă un motiv: because…",
+        [
+          "because",
+          "since",
+          "as"
+        ],
+        "Because students can use them to learn."
+      ],
+      [
+        "But they distract students, don't they?",
+        "Recunoaște, apoi contrazice: That's true; however…",
+        [
+          "however",
+          "but",
+          "although",
+          "true",
+          "agree"
+        ],
+        "That's true; however, teachers can set clear rules."
+      ],
+      [
+        "So what is your conclusion?",
+        "Încheie: So / Therefore / In conclusion…",
+        [
+          "so",
+          "therefore",
+          "conclusion",
+          "overall"
+        ],
+        "So, I think phones are useful if we use them wisely."
+      ]
+    ]
+  }
+]
