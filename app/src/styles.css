@@ -311,10 +311,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .wfilter select{flex:0 1 220px;font:inherit;font-size:16px;border:1px solid var(--edge);border-radius:16px;padding:12px 14px;background:var(--tint);color:var(--ink);min-height:48px}
 .wlist{padding:8px 14px}
 .wgroup{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:16px 6px 4px}
-.wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 6px;min-height:48px}
-.wrow:not(:disabled):hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--sc) 8%,transparent)}
-.we{font-weight:800}.we span{color:var(--sc);font-size:12px;margin-right:4px}
-.wr{color:var(--soft)}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;min-height:52px}
+.wrow button{text-align:left;background:none;border:0;box-shadow:none;padding:8px 6px;min-height:44px;border-radius:12px;font-size:17px}
+.wrow button:not(:disabled):hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--sc) 8%,transparent)}
+.wrow .we{font-weight:800}.we span{color:var(--sc);font-size:12px;margin-right:4px}
+.wrow .wr{color:var(--soft)}
+.wrow .wt{justify-self:start;font-size:14px;font-weight:800;color:var(--sc);border:1px dashed color-mix(in srgb,var(--sc) 45%,transparent);padding:6px 12px;min-height:36px}
 .ws{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .ws.s0{background:var(--tint);color:var(--soft)}.ws.s1{background:rgba(255,138,31,.18);color:#c25e00}.ws.s2{background:rgba(47,107,255,.15);color:#2f6bff}.ws.s3{background:rgba(19,178,107,.16);color:#0e8a53}
-@media(max-width:560px){.wrow{grid-template-columns:1fr auto}.wr{grid-column:1;grid-row:2}.ws{grid-row:1/3;grid-column:2}}
+@media(max-width:560px){.wrow{grid-template-columns:1fr auto}.wrow .wr,.wrow .wt{grid-column:1;grid-row:2}.ws{grid-row:1/3;grid-column:2}}

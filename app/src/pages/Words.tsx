@@ -25,6 +25,7 @@ export function Words() {
   const { S } = useApp()
   const [q, setQ] = useState('')
   const [src, setSrc] = useState('')
+  const [shown, setShown] = useState<Record<string, boolean>>({})
   const [sort, setSort] = useState<'az' | 'lectie' | 'slab'>('lectie')
   const from = useMemo(sourcesOf, [])
   const bad = new Set(openMistakes().filter((m) => m.t === 'word' || m.t === 'write').map((m) => (m.item as string[])[0]))
@@ -34,7 +35,7 @@ export function Words() {
   groups.sort((a, b) => (a === ART ? 1 : b === ART ? -1 : order.indexOf(a) - order.indexOf(b)))
   const nq = norm(q)
   const list = all
-    .filter((w) => (!src || w.src === src) && (!nq || norm(w.e).includes(nq) || norm(w.r).includes(nq)))
+    .filter((w) => (!src || w.src === src) && (!nq || norm(w.e).includes(nq)))
     .sort((a, b) =>
       sort === 'az'
         ? a.e.localeCompare(b.e)
@@ -50,12 +51,12 @@ export function Words() {
         </button>
         <h1 className="mega sm">Cuvintele mele</h1>
         <p className="lead">
-          {all.length ? `${all.length} cuvinte învățate. Apasă pe un cuvânt ca să-l auzi.` : 'Aici apar toate cuvintele pe care le înveți în lecții și articole.'}
+          {all.length ? `${all.length} cuvinte învățate. Apasă pe un cuvânt ca să-l auzi, iar traducerea apare doar dacă o ceri.` : 'Aici apar toate cuvintele pe care le înveți în lecții și articole.'}
         </p>
       </header>
       {all.length > 0 && (
         <div className="wfilter">
-          <input type="text" placeholder="Caută în engleză sau română…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Caută un cuvânt" />
+          <input type="text" placeholder="Caută un cuvânt în engleză…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Caută un cuvânt" />
           <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Filtrează după lecție">
             <option value="">Toate lecțiile</option>
             {groups.map((g) => (
@@ -89,13 +90,21 @@ export function Words() {
             return (
               <div key={w.e}>
                 {head && <h3 className="wgroup">{w.src}</h3>}
-                <button className="wrow" onClick={() => say(w.e, 0.9)}>
-                  <span className="we">
+                <div className="wrow">
+                  <button className="we" onClick={() => say(w.e, 0.9)} aria-label={`Ascultă „${w.e}”`}>
                     <span aria-hidden="true">▶</span> {w.e}
-                  </span>
-                  <span className="wr">{w.r}</span>
+                  </button>
+                  {shown[w.e] ? (
+                    <button className="wr" onClick={() => setShown({ ...shown, [w.e]: false })} title="Ascunde traducerea">
+                      {w.r}
+                    </button>
+                  ) : (
+                    <button className="wt" onClick={() => setShown({ ...shown, [w.e]: true })}>
+                      Traducere
+                    </button>
+                  )}
                   <span className={'ws ' + (bad.has(w.e) ? 's1' : s.c)}>{bad.has(w.e) ? 'îți scapă des' : s.t}</span>
-                </button>
+                </div>
               </div>
             )
           })}
