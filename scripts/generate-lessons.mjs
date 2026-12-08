@@ -14,7 +14,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import Anthropic from '@anthropic-ai/sdk'
 import { ROOT, db, readJSON } from './lib.mjs'
 
-const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-opus-5-5'
+// Sonnet: lecții bune la un preț mic. Se poate schimba cu ANTHROPIC_MODEL în scripts/.env.
+const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5'
 const args = process.argv.slice(2)
 const flag = (f) => args.includes(f)
 const lvArg = args[args.indexOf('--nivel') + 1]

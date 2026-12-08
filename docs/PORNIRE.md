@@ -32,7 +32,7 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
    npx supabase functions deploy ai
    npx supabase functions deploy delete-account
    ```
-   Cheia nu ajunge niciodată în aplicație: doar funcțiile de pe server o folosesc. Modelul folosit e `claude-opus-5-5`; îl poți schimba cu `npx supabase secrets set ANTHROPIC_MODEL=...`.
+   Cheia nu ajunge niciodată în aplicație: doar funcțiile de pe server o folosesc. Modelul folosit în aplicație e **Claude Haiku 5.5** (`claude-haiku-5-5`), rapid și ieftin, pentru corectări, Max, scenarii și articole. Îl poți schimba cu `npx supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5-5`. Lecțiile noi (pasul 4) se scriu cu **Claude Sonnet 5.5**.
 
 ## 3. Conținutul (pasul 5)
 ```bash

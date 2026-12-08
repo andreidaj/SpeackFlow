@@ -22,11 +22,15 @@ port = 54324
 
 [auth]
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173", "http://127.0.0.1:5173"]
+additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**", "https://localhost:5173/**"]
+# Parola: cel puțin 8 caractere, cu litere și cifre (la fel ca în aplicație).
+minimum_password_length = 8
+password_requirements = "letters_digits"
 
 [auth.email]
 enable_signup = true
-enable_confirmations = false
+# Contul pornește doar după ce apeși linkul de confirmare din email (local îl vezi la http://localhost:54324).
+enable_confirmations = true
 
 # Google merge doar cu un client OAuth real; îl pornești în panoul Supabase la lansare.
 [auth.external.google]

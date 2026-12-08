@@ -1,7 +1,7 @@
 # Emailuri reale și verificate
 
 ## Ce face deja aplicația
-- **Emailul e verificat la fiecare intrare.** Nu există parole. Primești un link pe email, iar contul se deschide doar după ce apeși pe el. Cine scrie o adresă inventată sau a altcuiva nu poate intra.
+- **Emailul e verificat la crearea contului.** Contul (email + parolă) pornește doar după ce apeși linkul de confirmare primit pe email. Cine scrie o adresă inventată sau a altcuiva nu poate folosi contul.
 - **Emailurile temporare sunt blocate** (yopmail, mailinator, 10minutemail etc.). Aplicația arată un mesaj imediat, iar baza de date refuză oricum contul (`supabase/migrations/…_block_disposable_email.sql`).
   Lista e în `supabase/domenii-email-temporare.json`, pentru aplicație, și în tabelul `blocked_email_domains`, pentru baza de date. Un domeniu nou îl adaugi din Supabase → Table Editor → `blocked_email_domains`.
 
