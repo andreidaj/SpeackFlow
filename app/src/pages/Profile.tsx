@@ -6,6 +6,7 @@ import { update, useApp } from '../state/store'
 import { BadgeGrid, usePaint } from '../ui/common'
 import { pct, tot } from '../lib/util'
 import { deleteAccount, logout } from '../account'
+import { isUnlocked } from '../state/logic'
 import { getPalette, PALETTES, setPalette } from '../lib/theme'
 
 export function Profile() {
@@ -72,10 +73,17 @@ export function Profile() {
       </div>
       <div className="glass setcard">
         <h3>Nivelul tău</h3>
-        <p className="sub">Schimbă-l dacă lecțiile ți se par prea ușoare sau prea grele.</p>
+        <p className="sub">Poți coborî oricând. Un nivel mai sus se deblochează când termini nivelul de dinainte (toate lecțiile sau mai mult de jumătate cu 100%), sau din testul de nivel.</p>
         <div className="chips">
           {ORDER.map((l) => (
-            <button key={l} className={`chip${l === S.level ? ' sel' : ''}`} onClick={() => update((s) => (s.level = l))}>
+            <button
+              key={l}
+              className={`chip${l === S.level ? ' sel' : ''}`}
+              disabled={!isUnlocked(l)}
+              title={isUnlocked(l) ? '' : 'Se deblochează când termini nivelul de dinainte'}
+              onClick={() => update((s) => (s.level = l))}
+            >
+              {isUnlocked(l) ? '' : '🔒 '}
               {l} · {content().levels[l][0]}
             </button>
           ))}

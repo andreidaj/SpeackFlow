@@ -116,7 +116,7 @@ export function Home() {
           <Ring p={ni ? levelProgress(lv) : 100} c={LVC[lv]} big={lv} small={ni ? '→ ' + ni : 'max'} />
           <div>
             <b>Nivelul tău</b>
-            <span>{ni ? `${Math.min(st.done, st.req)}/${st.req} lecții · ${st.done ? st.p + '%' : '–'}` : 'Cel mai înalt nivel'}</span>
+            <span>{ni ? `${st.done}/${st.avail} lecții · ${st.perfect} cu 100%` : 'Cel mai înalt nivel'}</span>
           </div>
         </div>
       </div>

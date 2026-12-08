@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { content, diffOf, lessonById, topic } from '../content'
 import { ORDER, type Level } from '../content/types'
 import { useApp } from '../state/store'
-import { avail, lastPct, levelProgress, levelStat } from '../state/logic'
+import { avail, isUnlocked, lastPct, levelProgress, levelRule, levelStat } from '../state/logic'
 import { Ring, Stars, usePaint } from '../ui/common'
-import { LVC, PASS } from '../lib/util'
+import { LVC } from '../lib/util'
 import { micSupported } from '../lib/speech'
 
 let lastTab: Level | null = null
@@ -22,7 +22,7 @@ export function Lessons() {
   }
   const st = levelStat(lv),
     ni = ORDER[ORDER.indexOf(lv) + 1],
-    lock = ORDER.indexOf(tab) > ORDER.indexOf(lv),
+    lock = !isUnlocked(tab),
     ts = content().topics.filter((x) => x.lv === tab),
     starsN = ts.reduce((a, x) => a + (S.stars[x.id] || 0), 0),
     missing = ts.some((x) => !avail(x.id))
@@ -39,7 +39,7 @@ export function Lessons() {
           <button key={l} className={l === tab ? 'on' : ''} style={{ '--c': LVC[l] } as React.CSSProperties} onClick={() => setTab(l)}>
             <b>{l}</b>
             <span>{L[l][0]}</span>
-            {ORDER.indexOf(l) > ORDER.indexOf(lv) && <em>blocat</em>}
+            {!isUnlocked(l) && <em>🔒 blocat</em>}
           </button>
         ))}
       </div>
@@ -47,7 +47,7 @@ export function Lessons() {
         <div className="glass lvinfo">
           <Ring p={ni ? levelProgress(lv) : 100} c={LVC[lv]} big={lv} small={ni ? '→ ' + ni : 'max'} />
           <div>
-            <b>{ni ? `Ca să treci la ${ni}: ${st.req} lecții cu cel puțin ${PASS}% corect` : 'Ești la cel mai înalt nivel'}</b>
+            <b>{ni ? (isUnlocked(ni) ? `${ni} e deja deblocat` : `Ca să deblochezi ${ni}: ${levelRule(lv)}`) : 'Ești la cel mai înalt nivel'}</b>
             <span>
               {st.done} lecții făcute · {st.done ? st.p + '% corect' : 'încă niciun scor'} · {starsN}/{ts.length * 3} stele
             </span>
@@ -67,7 +67,9 @@ export function Lessons() {
             <b>
               Nivelul {tab} se deblochează când termini nivelul {ORDER[ORDER.indexOf(tab) - 1]}.
             </b>
-            <span>Până atunci poți vedea ce te așteaptă.</span>
+            <span>
+              Adică: termini toate lecțiile nivelului {ORDER[ORDER.indexOf(tab) - 1]} sau faci mai mult de jumătate dintre ele cu 100%. Până atunci poți vedea ce te așteaptă.
+            </span>
           </div>
         </div>
       ) : null}
@@ -107,6 +109,7 @@ export function LessonIntro() {
   if (!tp) return <NotFound />
   const sn = S.stars[id] || 0
   const ready = !!lessonById(id)
+  const locked = !isUnlocked(tp.lv)
   return (
     <>
       <div className="lhead">
@@ -135,7 +138,9 @@ export function LessonIntro() {
           </div>
         </div>
         <p className="sub">Modul greu: mai multe variante, toate cuvintele scrise de tine, audio mai rapid și fără text, fără indicii și răspunsuri mai lungi.</p>
-        {ready ? (
+        {locked ? (
+          <p className="note">🔒 Lecția e la nivelul {tp.lv}, care se deblochează când termini nivelul de dinainte.</p>
+        ) : ready ? (
           <div className="row">
             <button className="go big3d" onClick={() => nav(`/lectie/${id}`)}>
               {S.done[id] ? 'Refă lecția' : 'Începe lecția'}
