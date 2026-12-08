@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { diffOf, lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { getS } from '../state/store'
-import { levelStat, nextLesson } from '../state/logic'
+import { isUnlocked, levelProgress, levelRule, nextLesson, unlockedLevel } from '../state/logic'
 import { ErrCard, Stars } from '../ui/common'
 import { paint, confetti } from '../lib/fx'
-import { PASS, SC, pct, tot } from '../lib/util'
+import { SC, pct, tot } from '../lib/util'
 import { say } from '../lib/speech'
 import { buildLesson, buildReview, buildSrs, finish, mark, type Result, type Run } from './run'
 import { STEPS } from './Steps'
@@ -17,6 +17,7 @@ export function LessonRoute() {
   const [sp] = useSearchParams()
   const l = lessonById(id)
   if (!l) return <NotFound />
+  if (!isUnlocked(l.lv)) return <Navigate to={'/lectii/' + id} replace />
   return <Player key={id + sp.get('greu')} build={() => buildLesson(l, sp.get('greu') === '1')} />
 }
 export function SrsRoute() {
@@ -73,8 +74,7 @@ function Summary({ run, res }: { run: Run; res: Result }) {
   const nav = useNavigate()
   const S = getS()
   const { up, rv, star, old, mins, prevPct: pp } = res
-  const LS = levelStat(S.level!),
-    ni = ORDER[ORDER.indexOf(S.level!) + 1],
+  const ni = ORDER[ORDER.indexOf(S.level!) + 1],
     nx = nextLesson(),
     p = pct(tot(run.score))
   useEffect(() => {
@@ -88,7 +88,7 @@ function Summary({ run, res }: { run: Run; res: Result }) {
           <span className="tag">Nivel nou</span>
           <div className="big">Ai urcat la {S.level}!</div>
           <p className="sub">
-            Ai terminat {LS.req} lecții de {up} cu peste {PASS}% răspunsuri corecte. De acum exercițiile devin mai grele:
+            Ai terminat nivelul {up}, așa că s-a deblocat {S.level}. De acum exercițiile devin mai grele:
           </p>
           <ul className="wl">
             {diffOf(S.level).list.map((x) => (
@@ -97,13 +97,14 @@ function Summary({ run, res }: { run: Run; res: Result }) {
           </ul>
         </div>
       )}
-      {!up && !rv && ni && LS.done >= LS.req && LS.p < PASS && (
+      {!up && !rv && ni && S.level === unlockedLevel() && (
         <div className="card">
-          <span className="tag">Aproape de {ni}</span>
-          <p className="mid" style={{ margin: 0 }}>
-            Ai făcut destule lecții de {S.level}, dar ai {LS.p}% corect în total.
+          <span className="tag">
+            Spre {ni} · {levelProgress(S.level!)}%
+          </span>
+          <p className="sub" style={{ margin: 0 }}>
+            Ca să deblochezi {ni}: {levelRule(S.level!)}.
           </p>
-          <p className="sub">Ca să urci la {ni} îți trebuie cel puțin {PASS}%. Repetă greșelile și refă lecțiile la care ai avut scorul cel mai mic.</p>
         </div>
       )}
       <div className="card">

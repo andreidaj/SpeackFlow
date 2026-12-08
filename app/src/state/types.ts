@@ -32,6 +32,8 @@ export interface State {
   level: Level | null
   mins: number | null
   done: Record<string, boolean>
+  /** Cel mai înalt nivel deblocat (ales la început sau câștigat). Nivelurile de deasupra sunt blocate. */
+  unlocked: Level | null
   learned: Record<string, string>
   days: Record<string, number>
   sessions: SessionRec[]
@@ -46,6 +48,8 @@ export interface State {
   interests: string[]
   intAsked: boolean
   speak: number
+  /** conversații față în față terminate */
+  talk: number
   scen: number
   scenDone: Record<string, number>
   pron: number
@@ -54,6 +58,7 @@ export interface State {
 
 export const BLANK = (): State => ({
   level: null,
+  unlocked: null,
   mins: null,
   done: {},
   learned: {},
@@ -70,6 +75,7 @@ export const BLANK = (): State => ({
   interests: [],
   intAsked: false,
   speak: 0,
+  talk: 0,
   scen: 0,
   scenDone: {},
   pron: 0,

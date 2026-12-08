@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
 import { addMist, addXP, checkBadges } from '../state/logic'
-import { FixList, Icon, MicButton, MicNote, Options, Ring, usePaint, Feedback, type Fix } from '../ui/common'
+import { FixList, Icon, MicButton, MicNote, Options, Quota, Ring, useQuota, usePaint, Feedback, type Fix } from '../ui/common'
 import { LINK2, norm, pick, shuffle, today } from '../lib/util'
-import { MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
+import { hush, MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
 import { confetti } from '../lib/fx'
-import { ai, aiErrorMsg, type ChatMsg } from '../ai'
+import { ai, aiErrorMsg, refreshQuota, type ChatMsg } from '../ai'
 import { NotFound } from './Lessons'
 
 const Back = ({ to = '/vorbeste', label = '← Vorbește' }: { to?: string; label?: string }) => {
@@ -31,6 +31,7 @@ export function SpeakHub() {
       <header className="phead">
         <h1 className="mega sm">Vorbește</h1>
         <p className="lead">Aici lucrezi direct la blocaj: vorbești, primești corectări și înveți frazele care te scot din încurcătură.</p>
+        <Quota both />
       </header>
       {(!micSupported || !window.isSecureContext) && (
         <div className="glass empty" style={{ marginBottom: 16 }}>
@@ -39,6 +40,12 @@ export function SpeakHub() {
         </div>
       )}
       <div className="tiles2">
+        <button className="tile tilt big" style={C('var(--p2)')} onClick={() => nav('/vorbeste/conversatie')}>
+          <Icon k="vorbeste" s={34} />
+          <b>Conversație față în față</b>
+          <span>Vorbești cu Max ca la o cafea: el îți răspunde cu voce, tu îi răspunzi la microfon, pe rând. Corectările le primești la final.</span>
+          <em>{S.talk || 0} conversații făcute · 2 pe zi</em>
+        </button>
         <button className="tile tilt big" style={C('var(--p3)')} onClick={() => nav('/vorbeste/60')}>
           <Icon k="vorbeste" s={34} />
           <b>Vorbește 60 de secunde</b>
@@ -255,6 +262,335 @@ function Speak60Inner({ other }: { other: () => void }) {
             </div>
           )}
         </div>
+      </div>
+    </>
+  )
+}
+
+/* ---------- Conversație față în față ---------- */
+const TALK_TURNS = 6
+type TalkLine = { who: 'max' | 'me'; text: string }
+export function Talk() {
+  usePaint('var(--p2)')
+  const [n, setN] = useState(0)
+  return <TalkInner key={n} other={() => setN(n + 1)} />
+}
+function TalkInner({ other }: { other: () => void }) {
+  const S = getS()
+  const lv = S.level!
+  const tp = useMemo(() => {
+    const T = content().speakTopics
+    return pick([...T.generic, ...S.interests.flatMap((i) => T[i] || [])])
+  }, [S.interests])
+  const d = useDictation()
+  const on = ai().available()
+  const q = useQuota()
+  const [phase, setPhase] = useState<'intro' | 'think' | 'speak' | 'listen' | 'wait' | 'score' | 'end'>('intro')
+  const [lines, setLines] = useState<TalkLine[]>([])
+  const [live, setLive] = useState('')
+  const [typed, setTyped] = useState('')
+  const [showText, setShowText] = useState(lv === 'A1' || lv === 'A2')
+  const [err, setErr] = useState('')
+  const [report, setReport] = useState<ReactNode>(null)
+  const hist = useRef<ChatMsg[]>([])
+  const fixes = useRef<Fix[]>([])
+  const alive = useRef(true)
+  const closing = useRef(false)
+  const liveRef = useRef('')
+  liveRef.current = live
+  const silence = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const t0 = useRef(0)
+  const endRef = useRef<HTMLDivElement>(null)
+  const turns = hist.current.filter((m) => m.role === 'user').length
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      clearTimeout(silence.current)
+      hush()
+    }
+  }, [])
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [lines, live, phase])
+
+  /** Max vorbește, apoi microfonul se deschide singur. */
+  const maxSays = (text: string) => {
+    setLines((l) => [...l, { who: 'max', text }])
+    setPhase('speak')
+    say(text, lv === 'A1' ? 0.85 : 0.95, () => alive.current && listen())
+  }
+  const listen = () => {
+    if (!d.supported) return setPhase('wait')
+    setLive('')
+    setPhase('listen')
+    let heard = ''
+    d.start(
+      (t) => {
+        heard = t
+        setLive(t)
+        // după ~2 secunde de liniște considerăm că ai terminat de vorbit
+        clearTimeout(silence.current)
+        silence.current = setTimeout(() => d.stop(), 2200)
+      },
+      (fin) => {
+        clearTimeout(silence.current)
+        if (!alive.current || closing.current) return
+        const t = (fin || heard).trim()
+        if (t) reply(t)
+        else setPhase('wait')
+      },
+    )
+  }
+  const askMax = async () => {
+    setPhase('think')
+    setErr('')
+    try {
+      const j = await ai().talkTurn(lv, tp, hist.current)
+      if (!alive.current) return
+      if (!hist.current.length) refreshQuota()
+      hist.current.push({ role: 'assistant', content: j.reply })
+      fixes.current.push(...j.fixes)
+      maxSays(j.reply)
+    } catch (e) {
+      if (alive.current) {
+        setErr(aiErrorMsg(e))
+        setPhase('wait')
+      }
+    }
+  }
+  const reply = (t: string) => {
+    liveRef.current = ''
+    setLive('')
+    setTyped('')
+    setLines((l) => [...l, { who: 'me', text: t }])
+    hist.current.push({ role: 'user', content: t })
+    if (hist.current.filter((m) => m.role === 'user').length >= TALK_TURNS) finish()
+    else askMax()
+  }
+  const start = () => {
+    t0.current = Date.now()
+    askMax()
+  }
+  async function finish() {
+    if (closing.current) return
+    closing.current = true
+    // ce apucaseși să spui când ai apăsat „Termină” intră și el la corectare
+    if (phase === 'listen' && liveRef.current.trim()) {
+      const t = liveRef.current.trim()
+      setLines((l) => [...l, { who: 'me', text: t }])
+      hist.current.push({ role: 'user', content: t })
+    }
+    d.stop()
+    hush()
+    clearTimeout(silence.current)
+    const last = hist.current[hist.current.length - 1]
+    if (!last || last.role !== 'user') {
+      // ai apăsat „Termină” când era rândul tău: ultima replică a lui Max nu are răspuns, o scoatem
+      hist.current = hist.current.slice(0, -1)
+    }
+    if (!hist.current.some((m) => m.role === 'user')) return other()
+    setPhase('score')
+    const mins = Math.max(1, Math.round((Date.now() - t0.current) / 60000))
+    addXP(50)
+    update((s) => {
+      s.talk = (s.talk || 0) + 1
+      s.days[today()] = (s.days[today()] || 0) + mins
+    })
+    checkBadges()
+    try {
+      const j = await ai().talkScore(lv, tp, hist.current)
+      if (!alive.current) return
+      j.fixes.forEach((f) => addMist({ sec: 'Conversație', q: 'Conversație: ' + tp, your: f.wrong, right: f.right, why: f.why }))
+      update(() => {})
+      if (j.score >= 8) confetti()
+      setReport(
+        <div className={`fb ${j.score >= 6 ? 'ok' : 'no'}`}>
+          <b>{j.score}/10.</b> {j.summary}
+          {j.fixes.length > 0 && <FixList fx={j.fixes} />}
+          {j.links.length > 0 && (
+            <p>
+              <b>Legături care te-ar fi ajutat:</b>{' '}
+              {j.links.map((l) => (
+                <mark key={l}>{l} </mark>
+              ))}
+            </p>
+          )}
+          {j.phrases.length > 0 && (
+            <>
+              <p>
+                <b>Fraze pentru data viitoare:</b>
+              </p>
+              <ul className="wl">
+                {j.phrases.map((p) => (
+                  <li key={p[0]}>
+                    <b>{p[0]}</b> · {p[1]}{' '}
+                    <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(p[0])}>
+                      ▶
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {j.better && (
+            <div>
+              Un răspuns mai bun: <mark>{j.better}</mark>
+            </div>
+          )}
+        </div>,
+      )
+    } catch (e) {
+      if (!alive.current) return
+      const fx = fixes.current.slice(0, 4)
+      setReport(
+        <div className="fb no">
+          Nu am putut face nota finală. {aiErrorMsg(e)}
+          {fx.length > 0 && <FixList fx={fx} />}
+        </div>,
+      )
+    }
+    setPhase('end')
+  }
+
+  if (!on)
+    return (
+      <>
+        <Back />
+        <div className="glass empty">
+          <b>Conversația are nevoie de Claude.</b>
+          <span>Intră în cont ca să vorbești cu Max. Până atunci poți încerca „Vorbește 60 de secunde” sau „Pronunție”.</span>
+        </div>
+      </>
+    )
+
+  const status =
+    phase === 'think' ? 'Max se gândește…' : phase === 'speak' ? 'Max vorbește…' : phase === 'listen' ? 'Te ascult… vorbește liniștit, trimit singur când faci o pauză.' : phase === 'wait' ? 'E rândul tău.' : ''
+  return (
+    <>
+      <Back />
+      <div className="card talk">
+        <span className="tag">
+          Conversație față în față · nivel {lv}
+          {phase !== 'intro' && phase !== 'end' && phase !== 'score' ? ` · replica ${Math.min(turns + 1, TALK_TURNS)} din ${TALK_TURNS}` : ''}
+        </span>
+        <p className="mid" style={{ margin: '4px 0' }}>
+          {tp}
+        </p>
+        {phase === 'intro' ? (
+          <>
+            <p className="sub">
+              Max îți pune o întrebare cu voce, tu îi răspunzi la microfon, apoi el îți răspunde și tot așa, {TALK_TURNS} replici. Nu te corectează în timpul conversației, ca să vorbești liber; corectările le primești la final.
+              {!d.supported && ' Microfonul nu merge aici, așa că vei scrie răspunsurile.'}
+            </p>
+            <Quota talk />
+            <div className="row">
+              <button className="go big3d" disabled={!!q && (!q.talksLeft || !q.left)} onClick={start}>
+                ● Începe conversația
+              </button>
+              <button className="glassbtn" onClick={other}>
+                Alt subiect
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={`face ${phase}`}>
+              <div className="avatar" aria-hidden>
+                <span>M</span>
+                <i />
+                <i />
+              </div>
+              <div>
+                <b>Max</b>
+                <span className="sub">{status}</span>
+              </div>
+              <label className="showtxt">
+                <input type="checkbox" checked={showText} onChange={(e) => setShowText(e.target.checked)} /> Arată textul
+              </label>
+            </div>
+            <div className="chat">
+              {lines.map((l, i) => (
+                <div key={i} className={'msg ' + (l.who === 'me' ? 'me' : '')}>
+                  {l.who === 'max' ? (
+                    <>
+                      {showText || i < lines.length - 1 ? l.text : <span className="note">(ascultă)</span>}{' '}
+                      <button className="ghost tiny" aria-label="Ascultă din nou" onClick={() => say(l.text, 0.8)}>
+                        ▶
+                      </button>
+                    </>
+                  ) : (
+                    l.text
+                  )}
+                </div>
+              ))}
+              {phase === 'listen' && <div className="msg me live">{live || '…'}</div>}
+              <div ref={endRef} />
+            </div>
+            {d.error && !d.on && <p className="micnote err" role="alert">{d.error}</p>}
+            {err && <p className="note">{err}</p>}
+            {(phase === 'listen' || phase === 'wait' || phase === 'speak') && (
+              <div className="row">
+                {phase === 'listen' && (
+                  <button className="go big3d" onClick={() => d.stop()}>
+                    ■ Am terminat
+                  </button>
+                )}
+                {phase === 'speak' && (
+                  <button
+                    className="glassbtn"
+                    onClick={() => {
+                      hush()
+                      listen()
+                    }}
+                  >
+                    Sari, vreau să răspund
+                  </button>
+                )}
+                {phase === 'wait' && d.supported && !err && (
+                  <button className="go big3d" onClick={listen}>
+                    ● Vorbește
+                  </button>
+                )}
+                {phase === 'wait' && err && (
+                  <button className="go" onClick={askMax}>
+                    Încearcă din nou
+                  </button>
+                )}
+                {turns >= 2 && (
+                  <button className="glassbtn" onClick={finish}>
+                    Termină și vezi nota
+                  </button>
+                )}
+              </div>
+            )}
+            {phase === 'wait' && !err && (
+              <div className="row">
+                <input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="sau scrie răspunsul în engleză…"
+                  style={{ flex: '1 1 220px' }}
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && typed.trim() && reply(typed.trim())}
+                />
+                <button className="go" disabled={!typed.trim()} onClick={() => reply(typed.trim())}>
+                  Trimite
+                </button>
+              </div>
+            )}
+            {phase === 'score' && <p className="note">Max îți pregătește nota și corectările…</p>}
+            {report}
+            {phase === 'end' && (
+              <div className="row">
+                <button className="go" onClick={other}>
+                  Altă conversație
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </>
   )
@@ -523,6 +859,7 @@ export function ScenList() {
         <p className="lead">
           Claude joacă un rol, tu pe al tău. {on ? 'Primești corectări pe loc și o notă la final.' : 'Scenariile au nevoie de Claude, care nu e disponibil acum.'}
         </p>
+        <Quota />
       </header>
       <div className="lgrid">
         {list.map((s) => (

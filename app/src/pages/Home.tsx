@@ -116,7 +116,7 @@ export function Home() {
           <Ring p={ni ? levelProgress(lv) : 100} c={LVC[lv]} big={lv} small={ni ? '→ ' + ni : 'max'} />
           <div>
             <b>Nivelul tău</b>
-            <span>{ni ? `${Math.min(st.done, st.req)}/${st.req} lecții · ${st.done ? st.p + '%' : '–'}` : 'Cel mai înalt nivel'}</span>
+            <span>{ni ? `${st.done}/${st.avail} lecții · ${st.perfect} cu 100%` : 'Cel mai înalt nivel'}</span>
           </div>
         </div>
       </div>
@@ -136,8 +136,8 @@ export function Home() {
         </button>
         <button className="tile tilt" style={{ '--c': 'var(--p2)' } as React.CSSProperties} onClick={() => nav('/articole')}>
           <Icon k="articole" s={30} />
-          <b>Articole IT</b>
-          <span>Un text nou și întrebări</span>
+          <b>Articole</b>
+          <span>Un text nou despre ce îți place</span>
         </button>
       </div>
     </>

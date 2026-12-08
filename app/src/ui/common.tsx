@@ -5,6 +5,7 @@ import { say, useDictation } from '../lib/speech'
 import { content, gramMoreFor } from '../content'
 import { getS } from '../state/store'
 import type { Mistake } from '../state/types'
+import { quotaSubscribe, refreshQuota, type Quota as Q } from '../ai'
 
 const ICON: Record<string, ReactNode> = {
   acasa: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -332,5 +333,43 @@ export function GramMoreBox({ lessonId }: { lessonId: string }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** „Mai ai X din 10 folosiri Claude azi.” O conversație, un scenariu, un articol sau o analiză = 1 folosire. */
+export function useQuota() {
+  const [q, setQ] = useState<Q | null>(null)
+  useEffect(() => {
+    const off = quotaSubscribe(setQ)
+    refreshQuota()
+    return off
+  }, [])
+  return q
+}
+export function Quota({ talk, both }: { talk?: boolean; both?: boolean }) {
+  const q = useQuota()
+  if (!q) return null
+  if (talk && q.left)
+    return (
+      <p className={`quota${q.talksLeft ? '' : ' none'}`}>
+        {q.talksLeft ? (
+          <>
+            Mai ai <b>{q.talksLeft}</b> din {q.talkLimit} conversații față în față azi (și {q.left} din {q.limit} folosiri Claude în total).
+          </>
+        ) : (
+          <>Ai făcut azi cele {q.talkLimit} conversații față în față. Revino mâine; mai ai {q.left} folosiri Claude pentru scenarii, articole și analize.</>
+        )}
+      </p>
+    )
+  return (
+    <p className={`quota${q.left ? '' : ' none'}`}>
+      {q.left ? (
+        <>
+          Mai ai <b>{q.left}</b> din {q.limit} folosiri Claude azi. O conversație, un scenariu, un articol sau o analiză = 1 folosire.{both && <> Conversații față în față rămase: <b>{Math.min(q.talksLeft, q.left)}</b> din {q.talkLimit}.</>}
+        </>
+      ) : (
+        <>Ai folosit cele {q.limit} folosiri Claude de azi. Revino mâine; lecțiile și exercițiile merg în continuare.</>
+      )}
+    </p>
   )
 }

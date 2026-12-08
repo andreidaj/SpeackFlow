@@ -25,6 +25,19 @@ export function mock(action: string, b: any) {
       const n = Array.isArray(b?.history) ? b.history.length : 0
       return { reply: n ? `(test) Thank you! Can you tell me more? (turn ${Math.ceil(n / 2) + 1})` : '(test) Hello! Welcome. How can I help you today?', fixes: n ? [fix] : [], tip: n ? '(test) Folosește propoziții scurte.' : '' }
     }
+    case 'talk': {
+      const n = Array.isArray(b?.history) ? b.history.length : 0
+      return { reply: n ? `(test) Oh, that's interesting! Why do you think so? (turn ${Math.ceil(n / 2) + 1})` : `(test) Hi! Let's talk. ${String(b?.topic ?? '')}`, fixes: n ? [fix] : [], tip: '' }
+    }
+    case 'talk-score':
+      return {
+        score: 7,
+        summary: '(test) Ai ținut conversația. Încearcă răspunsuri mai lungi.',
+        fixes: [fix],
+        links: ['because', 'however'],
+        phrases: [['In my opinion', 'În opinia mea'], ['The thing is', 'Chestia e că'], ['For example', 'De exemplu']],
+        better: 'I think living in a city is better because there are more jobs.',
+      }
     case 'scenario-score':
       return { score: 8, summary: '(test) Ai dus conversația până la capăt.', done: [true, true, false, true], improve: ['(test) Pune mai multe întrebări.'] }
     case 'article':

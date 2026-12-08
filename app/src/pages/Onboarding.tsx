@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { content } from '../content'
-import type { Level } from '../content/types'
+import { ORDER, type Level } from '../content/types'
 import { update, useApp } from '../state/store'
 import { usePaint } from '../ui/common'
 import { shuffle } from '../lib/util'
@@ -21,7 +21,10 @@ export function LevelPick() {
             key={k}
             className="opt"
             onClick={() => {
-              update((s) => (s.level = k))
+              update((s) => {
+                s.level = k
+                s.unlocked = k
+              })
               nav('/start/minute')
             }}
           >
@@ -76,7 +79,11 @@ export function LevelTest({ after = '/start/minute' }: { after?: string }) {
     if (i + 1 < T.length) return setI(i + 1)
     const r: Level =
       s.A1 === 2 && s.A2 === 2 && s.B1 === 2 && s.B2 > 0 ? 'B2' : s.A1 === 2 && s.A2 === 2 && s.B1 > 0 ? 'B1' : s.A1 === 2 && s.A2 > 0 ? 'A2' : 'A1'
-    update((st) => (st.level = r))
+    update((st) => {
+      st.level = r
+      // testul poate debloca un nivel mai sus, dar nu blochează ce ai câștigat deja
+      if (!st.unlocked || ORDER.indexOf(r) > ORDER.indexOf(st.unlocked)) st.unlocked = r
+    })
     setLv(r)
   }
   return (
@@ -147,7 +154,7 @@ export function Interests({ first }: { first?: boolean }) {
     <div className="card">
       <span className="tag">{first ? 'Pasul 3 din 3' : 'Interesele tale'}</span>
       <h2 className="htitle">Ce îți place?</h2>
-      <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele „Surprinde-mă” vor fi despre lucrurile astea.</p>
+      <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele vor fi despre lucrurile astea.</p>
       <div className="chips">
         {content().interests.map((t) => (
           <button key={t} className={`chip${sel.has(t) ? ' sel' : ''}`} onClick={() => toggle(t)}>

@@ -1,6 +1,6 @@
 import { content, lessonById } from '../content'
 import { ORDER, type Level } from '../content/types'
-import { addDays, dkey, pct, PASS, REQ, today, tot, weekKey } from '../lib/util'
+import { addDays, dkey, pct, today, tot, weekKey } from '../lib/util'
 import { confetti } from '../lib/fx'
 import { toast } from '../ui/toast'
 import { getS, save } from './store'
@@ -90,11 +90,33 @@ export function srsDue(): [string, { b: number; due: string }][] {
 /* ---------- niveluri ---------- */
 export const avail = (id: string) => !!lessonById(id)
 
+/** Cel mai bun scor (în %) obținut vreodată la o lecție. */
+export const bestPct = (id: string) =>
+  getS()
+    .sessions.filter((x) => x.id === id)
+    .reduce((m, x) => Math.max(m, pct(tot(x.score))), 0)
+
+/** Cel mai înalt nivel deblocat. */
+export const unlockedLevel = (): Level => {
+  const S = getS()
+  const u = S.unlocked && ORDER.includes(S.unlocked) ? S.unlocked : null
+  const l = (S.level as Level) || 'A1'
+  return u && ORDER.indexOf(u) >= ORDER.indexOf(l) ? u : l
+}
+export const isUnlocked = (lv: Level) => ORDER.indexOf(lv) <= ORDER.indexOf(unlockedLevel())
+
+/**
+ * Situația unui nivel. Nivelul următor se deblochează când:
+ *  - ai terminat toate lecțiile disponibile ale nivelului, SAU
+ *  - ai mai mult de jumătate dintre ele cu punctaj maxim (100%).
+ */
 export function levelStat(lv: Level) {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === lv),
-    done = ts.filter((t) => S.done[t.id]).length,
-    req = Math.min(REQ, ts.filter((t) => avail(t.id)).length || REQ),
+    av = ts.filter((t) => avail(t.id)),
+    done = av.filter((t) => S.done[t.id]).length,
+    perfect = av.filter((t) => bestPct(t.id) >= 100).length,
+    half = Math.floor(av.length / 2) + 1,
     t = S.sessions
       .filter((s) => ts.some((x) => x.id === s.id))
       .reduce<[number, number]>(
@@ -104,24 +126,34 @@ export function levelStat(lv: Level) {
         },
         [0, 0],
       )
-  return { total: ts.length, done, req, p: pct(t) }
+  const complete = av.length > 0 && (done >= av.length || perfect >= half)
+  return { total: ts.length, avail: av.length, done, perfect, half, complete, p: pct(t) }
 }
 
-/** Progresul spre nivelul următor, în procente. */
+/** Progresul spre deblocarea nivelului următor, în procente (cea mai apropiată dintre cele două căi). */
 export function levelProgress(lv: Level) {
   const st = levelStat(lv)
-  return Math.round(((Math.min(st.done, st.req) / st.req) * 0.5 + (Math.min(st.p, PASS) / PASS) * 0.5) * 100)
+  if (!st.avail) return 0
+  return Math.round(Math.min(1, Math.max(st.done / st.avail, st.perfect / st.half)) * 100)
 }
 
+/** Textul scurt cu ce trebuie făcut ca să treci de nivel. */
+export function levelRule(lv: Level) {
+  const st = levelStat(lv)
+  return `termină toate cele ${st.avail} lecții (${st.done}/${st.avail}) sau fă ${st.half} dintre ele cu 100% (${st.perfect}/${st.half})`
+}
+
+/** După o lecție: dacă nivelul curent e gata și e cel mai înalt deblocat, urci la următorul. */
 export function tryLevelUp(): Level | null {
   const S = getS(),
-    i = ORDER.indexOf(S.level as Level),
-    st = levelStat(S.level as Level)
-  if (i < ORDER.length - 1 && st.done >= st.req && st.p >= PASS) {
-    S.level = ORDER[i + 1]
-    return ORDER[i]
-  }
-  return null
+    cur = S.level as Level,
+    i = ORDER.indexOf(cur)
+  if (i < 0 || i >= ORDER.length - 1) return null
+  if (cur !== unlockedLevel()) return null
+  if (!levelStat(cur).complete) return null
+  S.level = ORDER[i + 1]
+  S.unlocked = ORDER[i + 1]
+  return cur
 }
 
 export const lastPct = (id: string) => {

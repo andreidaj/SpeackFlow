@@ -6,10 +6,19 @@ let sayTimer: ReturnType<typeof setTimeout> | undefined
  *  Pornim vorbirea cu o mică pauză: în Chrome, `cancel()` urmat imediat de `speak()` pierde uneori
  *  textul (mai ales când pagina abia s-a schimbat sau React rulează efectul de două ori în modul dev).
  *  Dacă vin mai multe cereri una după alta, se citește doar ultima. */
-export function say(t: string, rate = 1) {
+export function say(t: string, rate = 1, onEnd?: () => void) {
+  let ended = false
+  const done = () => {
+    if (ended) return
+    ended = true
+    clearTimeout(guard)
+    onEnd?.()
+  }
+  // Chrome uneori nu trimite „onend”: după durata estimată a textului continuăm oricum.
+  const guard = onEnd ? setTimeout(done, 2500 + t.split(/\s+/).length * (420 / rate)) : undefined
   try {
     const ss = window.speechSynthesis
-    if (!ss) return
+    if (!ss) return done()
     if (ss.speaking || ss.pending) ss.cancel()
     clearTimeout(sayTimer)
     sayTimer = setTimeout(() => {
@@ -19,11 +28,14 @@ export function say(t: string, rate = 1) {
       const vs = ss.getVoices()
       const v = vs.find((x) => /^en[-_]us/i.test(x.lang)) ?? vs.find((x) => /^en/i.test(x.lang))
       if (v) u.voice = v
+      u.onend = done
+      u.onerror = done
       ss.resume()
       ss.speak(u)
     }, 120)
   } catch {
     /* fără voce în acest browser */
+    done()
   }
 }
 export function hush() {

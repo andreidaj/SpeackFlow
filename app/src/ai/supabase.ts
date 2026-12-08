@@ -31,7 +31,10 @@ export function installSupabaseAI() {
     analyzeSpeech: (lv, topic, text, secs) => call('speech', { lv, topic, text, secs }),
     scenarioTurn: (id, lv, history) => call('scenario', { id, lv, history }),
     scenarioScore: (id, lv, history) => call('scenario-score', { id, lv, history }),
+    talkTurn: (lv, topic, history) => call('talk', { lv, topic, history }),
+    talkScore: (lv, topic, history) => call('talk-score', { lv, topic, history }),
     newArticle: (lv, topic) => call('article', { lv, topic }),
+    quota: () => call('quota', {}),
   }
   setAI(client)
 }
