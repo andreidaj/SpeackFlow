@@ -378,3 +378,18 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .micnote.on::before{content:"● ";animation:blink 1s steps(2) infinite}
 .micnote.err{color:var(--ink);background:color-mix(in srgb,var(--p7) 16%,transparent);border:1px solid color-mix(in srgb,var(--p7) 40%,transparent)}
 @keyframes blink{50%{opacity:0}}
+/* intrarea în cont: email + parolă */
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--tint);margin-bottom:10px}
+.authtabs button{min-height:42px;box-shadow:none;border:0;background:none;text-align:center;color:var(--soft)}
+.authtabs button.on{background:var(--glass2);color:var(--ink);box-shadow:0 4px 14px -8px rgba(0,0,0,.6)}
+.authform{display:grid;gap:12px;margin-top:10px}
+.authform label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--soft)}
+.authform input[type=email],.authform input[type=password],.authform input[type=text]{width:100%;font-size:17px;border:1px solid var(--edge);border-radius:16px;padding:13px 16px;background:var(--tint);color:var(--ink)}
+.authform input:focus{border-color:var(--sc);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 25%,transparent)}
+.passrow{display:flex;gap:6px;align-items:center}.passrow input{flex:1}
+.authlinks{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.authinfo{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--p6) 14%,transparent);border:1px solid color-mix(in srgb,var(--p6) 40%,transparent);margin:10px 0 0}
+.autherr{color:var(--ink);padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--p7) 15%,transparent)}
+.orline{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--soft);font-size:13px}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.wide{width:100%}

@@ -41,7 +41,8 @@ npm run dev:docker
 (`npm install` doar prima dată.) Deschide **http://localhost:5173**.
 
 ## Ce poți încerca
-- **Intrarea în cont:** scrie orice email (de exemplu `eu@test.ro`) și apasă „Trimite-mi linkul”. Emailul nu pleacă nicăieri: îl găsești la **http://localhost:54324**. Deschide-l și apasă linkul.
+- **Cont nou:** la „Cont nou” scrie un nume, orice email (de exemplu `eu@test.ro`) și o parolă de cel puțin 8 caractere, cu litere și cifre. Emailul de confirmare nu pleacă nicăieri: îl găsești la **http://localhost:54324**. Apasă linkul din el și contul pornește. Tot acolo vin și emailurile de la „Am uitat parola”.
+  După ce faci `git pull` cu aceste schimbări, oprește și pornește din nou Supabase (`npx supabase stop`, apoi `npx supabase start`), ca să ia noile setări pentru parole.
 - **Progresul în cont:** fă o lecție, apoi ieși și intră din nou. Progresul e tot acolo.
 - **Clasamentul:** intră cu 2–3 emailuri diferite (din ferestre private) și fă câteva lecții. Apar toți în ligă.
 - **Claude (de test):** conversația cu Max, Vorbește 60 de secunde, Scenarii, Articole IT. Limita de test e de 40 de cereri pe zi pe cont.
@@ -56,7 +57,7 @@ Recunoașterea vocii merge în **Chrome, Edge și Safari** (nu în Firefox, Brav
 npm run dev:telefon
 ```
 Apare o adresă de forma **https://192.168.1.58:5173**. Deschide-o pe telefon, în Chrome sau Safari. Telefonul te avertizează că certificatul nu e de încredere (e un certificat de test, făcut pe calculatorul tău): apasă „Avansat” și „Continuă”. Pe https microfonul merge.
-Dacă Windows întreabă de firewall, permite accesul în **rețele private**. Pe telefon intră cu „Continuă fără cont”: linkul de intrare din email duce la calculator, nu la telefon.
+Dacă Windows întreabă de firewall, permite accesul în **rețele private**. Pe telefon fă-ți contul pe calculator, apoi intră cu email și parolă (linkul de confirmare din email duce la calculator).
 
 ## Cu Claude adevărat (opțional)
 Când ai o cheie de la [console.anthropic.com](https://console.anthropic.com), deschide `supabase\functions\.env` și schimbă:

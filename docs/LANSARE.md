@@ -42,6 +42,14 @@ Supabase → proiectul tău → **Authentication → URL Configuration**:
 
 Fără asta, linkul din email te-ar trimite la localhost.
 
+**Conturile cu parolă** (Authentication → Sign In / Providers → **Email**):
+- **Enable Email provider**: pornit
+- **Confirm email**: pornit (contul pornește doar după linkul de confirmare)
+- **Minimum password length**: `8`
+- **Password requirements**: „Letters and digits”
+
+Emailurile de confirmare și de „Am uitat parola” ajung la toată lumea doar după pasul 4 (Resend).
+
 ## 4. Emailuri reale cu Resend
 1. Fă cont pe [resend.com](https://resend.com).
 2. **Domains → Add Domain** → `speakflow.win`, regiunea **Ireland (eu-west-1)**, la fel ca Supabase.

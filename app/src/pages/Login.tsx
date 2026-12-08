@@ -1,33 +1,75 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Cube, usePaint } from '../ui/common'
 import { firstRoute } from '../routes'
-import { accountsOn, enterLocal, signInEmail, signInGoogle } from '../account'
+import { accountsOn, authMsg, enterLocal, forgotPassword, resendConfirm, signIn, signInGoogle, signUp } from '../account'
 import { useApp } from '../state/store'
+
+type Mode = 'in' | 'new' | 'forgot'
 
 export function Login() {
   usePaint('var(--p1)')
   const nav = useNavigate()
   const { account } = useApp()
+  const [mode, setMode] = useState<Mode>('in')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'err' | 'temp'>('idle')
+  const [pass, setPass] = useState('')
+  const [show, setShow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [info, setInfo] = useState<ReactNode>(null)
+  const [unconfirmed, setUnconfirmed] = useState(false)
   const on = accountsOn()
 
-  // Dacă intrarea în cont s-a terminat (link din email deschis în alt tab), mergem mai departe.
+  // Dacă intrarea în cont s-a terminat (link din email deschis în alt tab, Google), mergem mai departe.
   useEffect(() => {
     if (account.mode === 'cloud') nav(firstRoute(), { replace: true })
   }, [account.mode, nav])
 
-  const sendLink = async () => {
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setState('err')
-    setState('sending')
+  const go = (m: Mode) => {
+    setMode(m)
+    setErr('')
+    setInfo(null)
+    setUnconfirmed(false)
+  }
+
+  const run = async (f: () => Promise<void>) => {
+    setBusy(true)
+    setErr('')
+    setInfo(null)
     try {
-      await signInEmail(email.trim())
-      setState('sent')
+      await f()
     } catch (e) {
-      setState((e as Error).message === 'disposable_email' ? 'temp' : 'err')
+      const m = authMsg(e)
+      setErr(m)
+      setUnconfirmed(m.startsWith('Contul nu e confirmat'))
+    } finally {
+      setBusy(false)
     }
   }
+
+  const submit = () =>
+    run(async () => {
+      if (mode === 'in') {
+        await signIn(email, pass)
+      } else if (mode === 'new') {
+        const r = await signUp(name, email, pass)
+        if (r === 'confirm')
+          setInfo(
+            <>
+              Gata! Ți-am trimis un email de confirmare pe <b>{email.trim()}</b>. Apasă pe linkul din el și contul pornește. Nu-l găsești? Verifică și folderul Spam.
+            </>,
+          )
+      } else {
+        await forgotPassword(email)
+        setInfo(
+          <>
+            Dacă există un cont cu <b>{email.trim()}</b>, ți-am trimis un link pentru o parolă nouă.
+          </>,
+        )
+      }
+    })
 
   return (
     <>
@@ -41,34 +83,98 @@ export function Login() {
           <div id="auth" className="auth glass2">
             {on ? (
               <>
-                <h3>Intră în cont</h3>
-                <p className="sub">Progresul se salvează în cont și îl regăsești pe orice dispozitiv. Nu ai nevoie de parolă.</p>
-                <button className="go wide" onClick={() => signInGoogle().catch(() => setState('err'))}>
+                <div className="authtabs" role="tablist">
+                  <button role="tab" aria-selected={mode !== 'new'} className={mode !== 'new' ? 'on' : ''} onClick={() => go('in')}>
+                    Intră în cont
+                  </button>
+                  <button role="tab" aria-selected={mode === 'new'} className={mode === 'new' ? 'on' : ''} onClick={() => go('new')}>
+                    Cont nou
+                  </button>
+                </div>
+                <p className="sub">
+                  {mode === 'new'
+                    ? 'Progresul se salvează în cont și îl regăsești pe orice dispozitiv.'
+                    : mode === 'forgot'
+                      ? 'Scrie emailul contului și îți trimitem un link pentru o parolă nouă.'
+                      : 'Bine ai revenit! Intră cu emailul și parola.'}
+                </p>
+                {info ? (
+                  <p className="authinfo">{info}</p>
+                ) : (
+                  <form
+                    className="authform"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      submit()
+                    }}
+                  >
+                    {mode === 'new' && (
+                      <label>
+                        Numele tău
+                        <input type="text" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. Andrei" />
+                      </label>
+                    )}
+                    <label>
+                      Email
+                      <input type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="numele@exemplu.ro" />
+                    </label>
+                    {mode !== 'forgot' && (
+                      <label>
+                        Parolă
+                        <span className="passrow">
+                          <input
+                            type={show ? 'text' : 'password'}
+                            autoComplete={mode === 'new' ? 'new-password' : 'current-password'}
+                            required
+                            minLength={mode === 'new' ? 8 : undefined}
+                            value={pass}
+                            onChange={(e) => setPass(e.target.value)}
+                            placeholder={mode === 'new' ? 'cel puțin 8 caractere' : ''}
+                          />
+                          <button type="button" className="ghost tiny" onClick={() => setShow(!show)} aria-label={show ? 'Ascunde parola' : 'Arată parola'}>
+                            {show ? 'Ascunde' : 'Arată'}
+                          </button>
+                        </span>
+                      </label>
+                    )}
+                    <button className="go wide" type="submit" disabled={busy}>
+                      {busy ? 'Așteaptă…' : mode === 'new' ? 'Creează contul' : mode === 'forgot' ? 'Trimite linkul' : 'Intră'}
+                    </button>
+                  </form>
+                )}
+                {err && (
+                  <p className="note autherr" role="alert">
+                    {err}
+                  </p>
+                )}
+                {unconfirmed && (
+                  <button className="ghost tiny" disabled={busy} onClick={() => run(async () => { await resendConfirm(email); setInfo(<>Ți-am trimis din nou emailul de confirmare pe <b>{email.trim()}</b>.</>) })}>
+                    Trimite din nou emailul de confirmare
+                  </button>
+                )}
+                <div className="authlinks">
+                  {mode === 'in' && (
+                    <button className="ghost tiny" onClick={() => go('forgot')}>
+                      Am uitat parola
+                    </button>
+                  )}
+                  {mode === 'forgot' && (
+                    <button className="ghost tiny" onClick={() => go('in')}>
+                      ← Înapoi la intrare
+                    </button>
+                  )}
+                  {info && mode === 'new' && (
+                    <button className="ghost tiny" onClick={() => go('in')}>
+                      Am confirmat, vreau să intru
+                    </button>
+                  )}
+                </div>
+                <div className="orline">
+                  <span>sau</span>
+                </div>
+                <button className="glassbtn wide" onClick={() => run(signInGoogle)}>
                   Continuă cu Google
                 </button>
-                {state === 'sent' ? (
-                  <p className="sub">
-                    Ți-am trimis un link pe <b>{email}</b>. Deschide-l de pe acest dispozitiv ca să intri.
-                  </p>
-                ) : (
-                  <div className="row">
-                    <input
-                      type="text"
-                      inputMode="email"
-                      autoComplete="email"
-                      placeholder="sau emailul tău"
-                      style={{ flex: '1 1 200px' }}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && sendLink()}
-                    />
-                    <button className="glassbtn" disabled={state === 'sending'} onClick={sendLink}>
-                      {state === 'sending' ? 'Se trimite…' : 'Trimite-mi linkul'}
-                    </button>
-                  </div>
-                )}
-                {state === 'err' && <p className="note">Nu a mers. Verifică adresa de email și încearcă din nou.</p>}
-                {state === 'temp' && <p className="note">Adresele de email temporare nu sunt acceptate. Folosește adresa ta obișnuită, ca să-ți poți recupera progresul oricând.</p>}
               </>
             ) : (
               <>

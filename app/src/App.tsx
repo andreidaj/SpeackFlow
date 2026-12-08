@@ -10,6 +10,7 @@ import { LessonIntro, Lessons, NotFound } from './pages/Lessons'
 import { LessonRoute, ReviewRoute, SrsRoute } from './lesson/Player'
 import { Practice } from './pages/Practice'
 import { Words } from './pages/Words'
+import { NewPassword } from './pages/NewPassword'
 import { Pron, RescueList, RescueQuiz, ScenList, ScenPlay, Speak60, SpeakHub } from './pages/Speak'
 import { Articles, NewArticle, ReadArticle } from './pages/Articles'
 import { Progress } from './pages/Progress'
@@ -32,6 +33,7 @@ export default function App() {
       <Shell>
         <Routes>
           <Route path="/intra" element={<Login />} />
+          <Route path="/parola-noua" element={<NewPassword />} />
           <Route path="/start/nivel" element={<Need setup><LevelPick /></Need>} />
           <Route path="/start/test" element={<Need setup><LevelTest /></Need>} />
           <Route path="/start/minute" element={<Need setup><MinutesPick /></Need>} />

@@ -5,7 +5,10 @@ import { admin, cors, json, userOf } from '../_shared/http.ts'
 import { mock } from './mock.ts'
 import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreInstruction, speechPrompt } from './prompts.ts'
 
-const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-opus-5-5'
+// Haiku: rapid și ieftin, potrivit pentru corectări, Max, scenarii și articole. Se poate schimba cu ANTHROPIC_MODEL.
+const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-haiku-5-5'
+// Haiku nu are „fallback” pe server; celelalte modele îl folosesc.
+const FALLBACK = !MODEL.includes('haiku')
 const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '40')
 const LEVELS = ['A1', 'A2', 'B1', 'B2']
 const ART_T = ['Inteligență artificială', 'Securitate online', 'Programare', 'Telefoane și gadgeturi', 'Jocuri video', 'Internet și rețele sociale', 'Cloud și date', 'Roboți', 'Cariere în IT']
@@ -56,9 +59,8 @@ async function ask(schema: Record<string, unknown>, messages: Msg[], opts: { sys
     ...(opts.system ? { system: opts.system } : {}),
     messages,
     output_config: { effort: opts.effort, format: { type: 'json_schema', schema } },
-    // Dacă modelul refuză din motive de siguranță, Anthropic reîncearcă singur pe alt model.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    // Dacă modelul refuză din motive de siguranță, Anthropic reîncearcă singur pe alt model (nu și la Haiku).
+    ...(FALLBACK ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
   })
   // deno-lint-ignore no-explicit-any
   const r = res as any
