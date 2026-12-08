@@ -154,7 +154,7 @@ export function Interests({ first }: { first?: boolean }) {
     <div className="card">
       <span className="tag">{first ? 'Pasul 3 din 3' : 'Interesele tale'}</span>
       <h2 className="htitle">Ce îți place?</h2>
-      <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele „Surprinde-mă” vor fi despre lucrurile astea.</p>
+      <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele vor fi despre lucrurile astea.</p>
       <div className="chips">
         {content().interests.map((t) => (
           <button key={t} className={`chip${sel.has(t) ? ' sel' : ''}`} onClick={() => toggle(t)}>

@@ -38,6 +38,9 @@ export interface AIClient {
   analyzeSpeech(lv: Level, topic: string, text: string, secs: number): Promise<SpeechReport>
   scenarioTurn(scenarioId: string, lv: Level, history: ChatMsg[]): Promise<ScenarioReply>
   scenarioScore(scenarioId: string, lv: Level, history: ChatMsg[]): Promise<ScenarioScore>
+  /** Conversație liberă, față în față, pe un subiect. */
+  talkTurn(lv: Level, topic: string, history: ChatMsg[]): Promise<ScenarioReply>
+  talkScore(lv: Level, topic: string, history: ChatMsg[]): Promise<SpeechReport>
   newArticle(lv: Level, topic: string): Promise<Article>
 }
 
@@ -48,6 +51,8 @@ let client: AIClient = {
   analyzeSpeech: off,
   scenarioTurn: off,
   scenarioScore: off,
+  talkTurn: off,
+  talkScore: off,
   newArticle: off,
 }
 export const ai = () => client

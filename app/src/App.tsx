@@ -11,7 +11,7 @@ import { LessonRoute, ReviewRoute, SrsRoute } from './lesson/Player'
 import { Practice } from './pages/Practice'
 import { Words } from './pages/Words'
 import { NewPassword } from './pages/NewPassword'
-import { Pron, RescueList, RescueQuiz, ScenList, ScenPlay, Speak60, SpeakHub } from './pages/Speak'
+import { Pron, RescueList, RescueQuiz, ScenList, ScenPlay, Speak60, SpeakHub, Talk } from './pages/Speak'
 import { Articles, NewArticle, ReadArticle } from './pages/Articles'
 import { Progress } from './pages/Progress'
 import { League } from './pages/League'
@@ -48,6 +48,7 @@ export default function App() {
           <Route path="/exerseaza/greseli" element={<Need><ReviewRoute /></Need>} />
           <Route path="/vorbeste" element={<Need><SpeakHub /></Need>} />
           <Route path="/vorbeste/60" element={<Need><Speak60 /></Need>} />
+          <Route path="/vorbeste/conversatie" element={<Need><Talk /></Need>} />
           <Route path="/vorbeste/fraze" element={<Need><RescueList /></Need>} />
           <Route path="/vorbeste/fraze/exersare" element={<Need><RescueQuiz /></Need>} />
           <Route path="/vorbeste/pronuntie" element={<Need><Pron /></Need>} />

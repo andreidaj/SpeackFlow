@@ -257,6 +257,15 @@ input[type=text]:focus,textarea:focus{border-color:var(--sc);outline:none;box-sh
 .msg.me{justify-self:end;background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 80%,#fff),var(--sc));color:var(--on);border-radius:20px 20px 6px 20px;box-shadow:0 10px 24px -12px var(--sc)}
 .msg .hint{display:block;font-size:14px;color:var(--soft);margin-top:4px}
 .msg.tip{max-width:100%;background:var(--tint);border:1px dashed var(--line);font-size:15px;border-radius:16px}
+.face{display:flex;align-items:center;gap:16px;margin:14px 0 6px;flex-wrap:wrap}.face>div:nth-child(2){display:grid;gap:2px;flex:1 1 180px}.face .sub{margin:0}
+.avatar{position:relative;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--p2),var(--p1));color:var(--on);font-weight:800;font-size:30px;line-height:1;box-shadow:0 14px 30px -12px var(--p2)}
+.avatar span{position:relative;z-index:1}.avatar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--p2);opacity:0}
+.face.speak .avatar i{animation:talkring 1.4s ease-out infinite}.face.speak .avatar i+i{animation-delay:.7s}
+.face.listen .avatar{background:linear-gradient(135deg,var(--p3),var(--p4));box-shadow:0 14px 30px -12px var(--p3)}.face.listen .avatar i{border-color:var(--p3);animation:talkring 1.8s ease-out infinite}
+.face.think .avatar{animation:talkthink 1.2s ease-in-out infinite}
+@keyframes talkring{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}@keyframes talkthink{50%{transform:scale(.94)}}
+.showtxt{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft);cursor:pointer}.msg.live{opacity:.75;font-style:italic}
+@media (prefers-reduced-motion:reduce){.face .avatar,.face .avatar i{animation:none!important}}
 table{width:100%;border-collapse:collapse;margin-top:10px}
 td{padding:10px 6px;border-bottom:1px solid var(--line)}
 td:last-child{text-align:right}
@@ -393,3 +402,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .orline{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--soft);font-size:13px}
 .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
 .wide{width:100%}
+.artgroup{margin:12px 0 4px}.artgroup>b{display:block;font-size:14px;color:var(--soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}

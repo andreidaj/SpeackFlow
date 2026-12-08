@@ -48,6 +48,8 @@ export interface State {
   interests: string[]
   intAsked: boolean
   speak: number
+  /** conversații față în față terminate */
+  talk: number
   scen: number
   scenDone: Record<string, number>
   pron: number
@@ -73,6 +75,7 @@ export const BLANK = (): State => ({
   interests: [],
   intAsked: false,
   speak: 0,
+  talk: 0,
   scen: 0,
   scenDone: {},
   pron: 0,

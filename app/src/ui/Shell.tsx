@@ -11,7 +11,7 @@ export const MENU: [string, string, string][] = [
   ['lectii', 'Lecții', '/lectii'],
   ['vorbeste', 'Vorbește', '/vorbeste'],
   ['exerseaza', 'Exersează', '/exerseaza'],
-  ['articole', 'Articole IT', '/articole'],
+  ['articole', 'Articole', '/articole'],
   ['evolutie', 'Evoluție', '/evolutie'],
   ['clasament', 'Clasament', '/clasament'],
   ['profil', 'Profil', '/profil'],

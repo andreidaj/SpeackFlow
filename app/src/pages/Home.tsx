@@ -136,8 +136,8 @@ export function Home() {
         </button>
         <button className="tile tilt" style={{ '--c': 'var(--p2)' } as React.CSSProperties} onClick={() => nav('/articole')}>
           <Icon k="articole" s={30} />
-          <b>Articole IT</b>
-          <span>Un text nou și întrebări</span>
+          <b>Articole</b>
+          <span>Un text nou despre ce îți place</span>
         </button>
       </div>
     </>

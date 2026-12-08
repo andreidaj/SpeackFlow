@@ -3,7 +3,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { admin, cors, json, userOf } from '../_shared/http.ts'
 import { mock } from './mock.ts'
-import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreInstruction, speechPrompt } from './prompts.ts'
+import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreInstruction, speechPrompt, talkScoreInstruction, talkSystem } from './prompts.ts'
 
 // Haiku: rapid și ieftin, potrivit pentru corectări, Max, scenarii și articole. Se poate schimba cu ANTHROPIC_MODEL.
 const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-haiku-5-5'
@@ -11,7 +11,21 @@ const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-haiku-5-5'
 const FALLBACK = !MODEL.includes('haiku')
 const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '40')
 const LEVELS = ['A1', 'A2', 'B1', 'B2']
-const ART_T = ['Inteligență artificială', 'Securitate online', 'Programare', 'Telefoane și gadgeturi', 'Jocuri video', 'Internet și rețele sociale', 'Cloud și date', 'Roboți', 'Cariere în IT']
+// Subiectele de articole pe interese. Aceeași listă e și în app/src/pages/Articles.tsx: schimbă-le împreună.
+const ART_BY: Record<string, string[]> = {
+  'IT și programare': ['Inteligență artificială', 'Securitate online', 'Programare', 'Telefoane și gadgeturi', 'Internet și rețele sociale', 'Cloud și date', 'Roboți', 'Cariere în IT'],
+  'Jocuri video': ['Jocuri video', 'Cum se face un joc', 'eSport și turnee'],
+  Sport: ['Fotbal', 'Alergare și sănătate', 'Jocurile Olimpice'],
+  Muzică: ['Instrumente muzicale', 'Cum se face o melodie', 'Festivaluri de muzică'],
+  'Filme și seriale': ['Cum se face un film', 'Seriale și streaming', 'Efecte speciale'],
+  Călătorii: ['Călătorii cu buget mic', 'Orașe din Europa', 'Obiceiuri din alte țări'],
+  Mâncare: ['Mâncăruri din alte țări', 'Gătit sănătos', 'Cafea și ceai'],
+  Modă: ['Istoria modei', 'Modă sustenabilă', 'Stil personal'],
+  Știință: ['Spațiul și planetele', 'Corpul uman', 'Clima și natura'],
+  'Afaceri și bani': ['Cum economisești bani', 'Cum pornești o afacere', 'Interviul de angajare'],
+}
+const ART_T = Object.values(ART_BY).flat()
+const areaOf = (t: string) => Object.keys(ART_BY).find((k) => ART_BY[k].includes(t)) ?? 'IT și programare'
 const MOCK = Deno.env.get('AI_MOCK') === '1'
 const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? 'mock' })
 
@@ -136,10 +150,35 @@ async function handle(action: string, b: any) {
         improve: (j.improve ?? []).slice(0, 3).map((x: unknown) => clean(x, 300)).filter(Boolean),
       }
     }
+    case 'talk': {
+      const lv = level(b.lv),
+        h = history(b.history),
+        topic = txt(b.topic, 300)
+      if (h.length && h[h.length - 1].role !== 'user') throw new Fail('bad_input')
+      const j = await ask(SCHEMAS.turn, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic), effort: 'low' })
+      return { reply: clean(j.reply, 800), fixes: h.length ? cleanFixes(j.fixes, 3) : [], tip: '' }
+    }
+    case 'talk-score': {
+      const lv = level(b.lv),
+        h = history(b.history),
+        topic = txt(b.topic, 300)
+      if (!h.length || h[h.length - 1].role !== 'user') throw new Fail('bad_input')
+      h[h.length - 1] = { role: 'user', content: h[h.length - 1].content + talkScoreInstruction }
+      const j = await ask(SCHEMAS.speech, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic), effort: 'medium' })
+      return {
+        score: score10(j.score),
+        summary: clean(j.summary),
+        fixes: cleanFixes(j.fixes, 4),
+        links: (j.links ?? []).slice(0, 3).map((x: unknown) => clean(x, 80)).filter(Boolean),
+        // deno-lint-ignore no-explicit-any
+        phrases: (j.phrases ?? []).filter((p: any) => Array.isArray(p) && p[0] && p[1]).slice(0, 3).map((p: unknown[]) => [clean(p[0], 200), clean(p[1], 200)]),
+        better: clean(j.better),
+      }
+    }
     case 'article': {
       const lv = level(b.lv)
       const topic = ART_T.includes(b.topic) ? b.topic : ART_T[0]
-      const j = await ask(SCHEMAS.article, [{ role: 'user', content: articlePrompt(lv, topic) }], { effort: 'medium', maxTokens: 12000 })
+      const j = await ask(SCHEMAS.article, [{ role: 'user', content: articlePrompt(lv, topic, areaOf(topic)) }], { effort: 'medium', maxTokens: 12000 })
       const p = (j.paragraphs ?? []).map((x: unknown) => clean(x, 3000)).filter(Boolean)
       // deno-lint-ignore no-explicit-any
       const gl = (j.glossary ?? []).filter((g: any) => Array.isArray(g) && g[0] && g[1]).slice(0, 8).map((g: unknown[]) => [clean(g[0], 80), clean(g[1], 120)])
