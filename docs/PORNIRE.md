@@ -28,7 +28,8 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
 2. Pune cheia pe server și publică funcțiile:
    ```bash
    npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-   npx supabase secrets set AI_DAILY_LIMIT=40              # câte cereri către Claude are fiecare utilizator pe zi
+   npx supabase secrets set AI_DAILY_LIMIT=10              # câte folosiri Claude are fiecare utilizator pe zi (conversație, scenariu, articol, analiză = 1)
+   npx supabase secrets set AI_TALK_LIMIT=2                # din ele, câte conversații față în față pe zi (opțional, implicit 2)
    npx supabase functions deploy ai
    npx supabase functions deploy delete-account
    ```

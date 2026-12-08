@@ -45,7 +45,7 @@ npm run dev:docker
   După ce faci `git pull` cu aceste schimbări, oprește și pornește din nou Supabase (`npx supabase stop`, apoi `npx supabase start`), ca să ia noile setări pentru parole.
 - **Progresul în cont:** fă o lecție, apoi ieși și intră din nou. Progresul e tot acolo.
 - **Clasamentul:** intră cu 2–3 emailuri diferite (din ferestre private) și fă câteva lecții. Apar toți în ligă.
-- **Claude (de test):** conversația cu Max, Vorbește 60 de secunde, Scenarii, Articole IT. Limita de test e de 40 de cereri pe zi pe cont.
+- **Claude (de test):** conversația cu Max, Vorbește 60 de secunde, Scenarii, Articole. Limita e de 10 folosiri pe zi pe cont: o conversație, un scenariu, un articol sau o analiză de 60 s = 1 folosire; replicile din conversație și corectările din lecții nu consumă folosiri.
 - **Baza de date:** o vezi la **http://localhost:54323** (Table Editor). Acolo vezi exact ce se salvează.
 
 ## Microfonul

@@ -4,7 +4,7 @@ import { content, diffOf } from '../content'
 import type { Article } from '../content/types'
 import { getS, update, useApp } from '../state/store'
 import { addMist, addXP, checkBadges, srsAdd } from '../state/logic'
-import { ErrCard, FixList, Loading, MicButton, Options, usePaint } from '../ui/common'
+import { ErrCard, FixList, Loading, MicButton, Options, Quota, usePaint } from '../ui/common'
 import { dshort, pct, pick, SC, today } from '../lib/util'
 import { hush, say } from '../lib/speech'
 import { confetti } from '../lib/fx'
@@ -82,6 +82,7 @@ export function Articles() {
             </div>
           </>
         )}
+        {on && <Quota />}
         <p className="note">Articolele sunt scrise pentru învățare: explică lucruri reale, dar nu sunt știri.</p>
       </div>
       <div className="card">

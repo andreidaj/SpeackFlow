@@ -9,7 +9,12 @@ import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreIn
 const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-haiku-5-5'
 // Haiku nu are „fallback” pe server; celelalte modele îl folosesc.
 const FALLBACK = !MODEL.includes('haiku')
-const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '40')
+// Folosiri pe zi: o conversație, un scenariu, un articol sau o analiză de 60 s = 1 folosire.
+const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '10')
+// Replici în conversații, note finale și corectări din lecții: nu consumă folosiri, dar au o plasă de siguranță.
+// Conversații față în față pe zi (intră și în cele LIMIT folosiri).
+const TALK_LIMIT = Number(Deno.env.get('AI_TALK_LIMIT') ?? '2')
+const TURN_LIMIT = Number(Deno.env.get('AI_TURN_LIMIT') ?? '150')
 const LEVELS = ['A1', 'A2', 'B1', 'B2']
 // Subiectele de articole pe interese. Aceeași listă e și în app/src/pages/Articles.tsx: schimbă-le împreună.
 const ART_BY: Record<string, string[]> = {
@@ -197,6 +202,9 @@ async function handle(action: string, b: any) {
   throw new Fail('bad_input')
 }
 
+/** Ziua de azi la București (aceeași cu cea folosită de ai_take în baza de date). */
+const bucharestDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date())
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ code: 'bad_input' }, 405)
@@ -208,16 +216,30 @@ Deno.serve(async (req) => {
   } catch {
     return json({ code: 'bad_input' }, 400)
   }
-  // Limita zilnică: fiecare cerere către Claude se numără.
-  const { data: allowed, error } = await admin().rpc('ai_take', { p_user: user.id, p_limit: LIMIT })
-  if (error) return json({ code: 'error' }, 500)
-  if (!allowed) return json({ code: 'daily_limit' }, 429)
+  const action = String(body?.action)
+  if (action === 'quota') {
+    const { data } = await admin().from('ai_usage').select('count, talks').eq('user_id', user.id).eq('day', bucharestDay()).maybeSingle()
+    const left = Math.max(0, LIMIT - (data?.count ?? 0))
+    return json({ limit: LIMIT, left, talkLimit: TALK_LIMIT, talksLeft: Math.min(left, Math.max(0, TALK_LIMIT - (data?.talks ?? 0))) })
+  }
+  // Limita zilnică: începutul unei activități consumă o folosire, replicile de după nu.
+  const fresh = !(Array.isArray(body?.history) && body.history.length)
+  if (action === 'talk' && fresh) {
+    const { data: r, error } = await admin().rpc('ai_take_talk', { p_user: user.id, p_limit: LIMIT, p_talk_limit: TALK_LIMIT })
+    if (error) return json({ code: 'error' }, 500)
+    if (r !== 'ok') return json({ code: r === 'talk' ? 'talk_limit' : 'daily_limit' }, 429)
+  } else {
+    const starts = action === 'speech' || action === 'article' || (action === 'scenario' && fresh)
+    const { data: allowed, error } = await admin().rpc(starts ? 'ai_take' : 'ai_take_turn', { p_user: user.id, p_limit: starts ? LIMIT : TURN_LIMIT })
+    if (error) return json({ code: 'error' }, 500)
+    if (!allowed) return json({ code: 'daily_limit' }, 429)
+  }
   try {
     if (MOCK) {
-      const m = mock(String(body?.action), body)
+      const m = mock(action, body)
       return m ? json(m) : json({ code: 'bad_input' }, 400)
     }
-    return json(await handle(String(body?.action), body))
+    return json(await handle(action, body))
   } catch (e) {
     if (e instanceof Fail) return json({ code: e.code }, e.status)
     if (e instanceof Anthropic.RateLimitError) return json({ code: 'rate_limited' }, 429)

@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
 import { addMist, addXP, checkBadges } from '../state/logic'
-import { FixList, Icon, MicButton, MicNote, Options, Ring, usePaint, Feedback, type Fix } from '../ui/common'
+import { FixList, Icon, MicButton, MicNote, Options, Quota, Ring, useQuota, usePaint, Feedback, type Fix } from '../ui/common'
 import { LINK2, norm, pick, shuffle, today } from '../lib/util'
 import { hush, MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
 import { confetti } from '../lib/fx'
-import { ai, aiErrorMsg, type ChatMsg } from '../ai'
+import { ai, aiErrorMsg, refreshQuota, type ChatMsg } from '../ai'
 import { NotFound } from './Lessons'
 
 const Back = ({ to = '/vorbeste', label = '← Vorbește' }: { to?: string; label?: string }) => {
@@ -31,6 +31,7 @@ export function SpeakHub() {
       <header className="phead">
         <h1 className="mega sm">Vorbește</h1>
         <p className="lead">Aici lucrezi direct la blocaj: vorbești, primești corectări și înveți frazele care te scot din încurcătură.</p>
+        <Quota both />
       </header>
       {(!micSupported || !window.isSecureContext) && (
         <div className="glass empty" style={{ marginBottom: 16 }}>
@@ -43,7 +44,7 @@ export function SpeakHub() {
           <Icon k="vorbeste" s={34} />
           <b>Conversație față în față</b>
           <span>Vorbești cu Max ca la o cafea: el îți răspunde cu voce, tu îi răspunzi la microfon, pe rând. Corectările le primești la final.</span>
-          <em>{S.talk || 0} conversații făcute</em>
+          <em>{S.talk || 0} conversații făcute · 2 pe zi</em>
         </button>
         <button className="tile tilt big" style={C('var(--p3)')} onClick={() => nav('/vorbeste/60')}>
           <Icon k="vorbeste" s={34} />
@@ -283,6 +284,7 @@ function TalkInner({ other }: { other: () => void }) {
   }, [S.interests])
   const d = useDictation()
   const on = ai().available()
+  const q = useQuota()
   const [phase, setPhase] = useState<'intro' | 'think' | 'speak' | 'listen' | 'wait' | 'score' | 'end'>('intro')
   const [lines, setLines] = useState<TalkLine[]>([])
   const [live, setLive] = useState('')
@@ -346,6 +348,7 @@ function TalkInner({ other }: { other: () => void }) {
     try {
       const j = await ai().talkTurn(lv, tp, hist.current)
       if (!alive.current) return
+      if (!hist.current.length) refreshQuota()
       hist.current.push({ role: 'assistant', content: j.reply })
       fixes.current.push(...j.fixes)
       maxSays(j.reply)
@@ -480,8 +483,9 @@ function TalkInner({ other }: { other: () => void }) {
               Max îți pune o întrebare cu voce, tu îi răspunzi la microfon, apoi el îți răspunde și tot așa, {TALK_TURNS} replici. Nu te corectează în timpul conversației, ca să vorbești liber; corectările le primești la final.
               {!d.supported && ' Microfonul nu merge aici, așa că vei scrie răspunsurile.'}
             </p>
+            <Quota talk />
             <div className="row">
-              <button className="go big3d" onClick={start}>
+              <button className="go big3d" disabled={!!q && (!q.talksLeft || !q.left)} onClick={start}>
                 ● Începe conversația
               </button>
               <button className="glassbtn" onClick={other}>
@@ -855,6 +859,7 @@ export function ScenList() {
         <p className="lead">
           Claude joacă un rol, tu pe al tău. {on ? 'Primești corectări pe loc și o notă la final.' : 'Scenariile au nevoie de Claude, care nu e disponibil acum.'}
         </p>
+        <Quota />
       </header>
       <div className="lgrid">
         {list.map((s) => (
