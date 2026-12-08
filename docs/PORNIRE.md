@@ -1,5 +1,7 @@
 # Cum pornești aplicația reală (pașii 2–5)
 
+> Pentru domeniu, Vercel și emailuri vezi [`LANSARE.md`](LANSARE.md).
+
 Codul e gata. Ce urmează are nevoie de conturile tale, așa că pașii de mai jos îi faci tu (sau îi facem împreună). Durează în jur de o oră, o singură dată.
 
 Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
@@ -18,6 +20,8 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
    - *URL Configuration*: la **Site URL** pune adresa aplicației (la început `http://localhost:5173`, apoi domeniul tău).
    - *Providers → Email*: pornit (implicit). Utilizatorii primesc un link de intrare, fără parolă.
    - *Providers → Google*: ai nevoie de un „OAuth client” din [Google Cloud Console](https://console.cloud.google.com/apis/credentials); Supabase îți arată exact ce adresă de redirect să pui acolo.
+
+   - *Emailuri pentru utilizatori reali*: vezi [`EMAIL.md`](EMAIL.md). Ai nevoie de Resend și de domeniul tău.
 
 ## 2. Cheia pentru Claude (server)
 1. Fă-ți cont pe [console.anthropic.com](https://console.anthropic.com), adaugă o metodă de plată și creează o **API key**.

@@ -1,3 +1,4 @@
+import TEMP from '../../supabase/domenii-email-temporare.json'
 import { supabase } from './lib/supabase'
 import { getAccount, getS, replaceState, setAccount } from './state/store'
 import { setXPHook } from './state/logic'
@@ -25,10 +26,17 @@ export function enterLocal() {
 }
 
 /** Trimite pe email un link de intrare (fără parolă). */
+/** Adresă de email temporară („de unică folosință”)? Aceeași listă e blocată și în baza de date. */
+export function isDisposable(email: string) {
+  const d = email.trim().toLowerCase().split('@')[1] || ''
+  return (TEMP as string[]).some((x) => d === x || d.endsWith('.' + x))
+}
+
 export async function signInEmail(email: string) {
   if (!supabase) throw new Error('no_accounts')
+  if (isDisposable(email)) throw new Error('disposable_email')
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } })
-  if (error) throw error
+  if (error) throw new Error(error.message.includes('disposable_email') ? 'disposable_email' : error.message)
 }
 
 export async function signInGoogle() {
