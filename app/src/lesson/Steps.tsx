@@ -4,7 +4,7 @@ import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
 import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, Options, Rich } from '../ui/common'
 import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle, tidy } from '../lib/util'
-import { say } from '../lib/speech'
+import { hush, say, useDictation } from '../lib/speech'
 import { ai } from '../ai'
 import type { Info, Run, Step } from './run'
 
@@ -317,13 +317,69 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
     return id
   }
   const drop = (id: number) => setMsgs((m) => m.filter((x) => x.id !== id))
+  // Mod vocal automat: Max pune întrebarea, microfonul pornește singur, iar după o pauză scurtă răspunsul se trimite.
+  const d = useDictation()
+  const [auto, setAuto] = useState(() => localStorage.getItem('speakflow-auto-voice') !== '0')
+  const autoOn = auto && d.supported
+  const autoRef = useRef(autoOn)
+  autoRef.current = autoOn
+  const [listening, setListening] = useState(false)
+  const silence = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const alive = useRef(true)
+  // în modul automat detaliile vin la final, toate odată
+  const report = useRef<{ bot: string; text: string; score: number; body: ReactNode }[]>([])
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      clearTimeout(silence.current)
+      hush()
+    }
+  }, [])
+  const skip = useRef(false)
+  const listen = () => {
+    if (!d.supported || !alive.current) return
+    run.voice = true
+    skip.current = false
+    let heard = ''
+    setV('')
+    setListening(true)
+    d.start(
+      (t) => {
+        heard = t
+        setV(t)
+        clearTimeout(silence.current)
+        silence.current = setTimeout(() => d.stop(), 2200)
+      },
+      (fin) => {
+        clearTimeout(silence.current)
+        setListening(false)
+        if (!alive.current || skip.current) return
+        const t = (fin || heard).trim()
+        if (!t) return
+        if (autoRef.current) sendRef.current(t)
+        else setV(tidy(t))
+      },
+    )
+  }
+  const ask = (k: number) => say(turns[k][0], D.rate, () => autoRef.current && alive.current && listen())
   const asked = useRef(-1)
   useEffect(() => {
     if (j >= turns.length || asked.current === j) return
     asked.current = j
     add('', j)
-    say(turns[j][0], D.rate)
+    ask(j)
   }, [j]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleAuto = () => {
+    const n = !auto
+    setAuto(n)
+    localStorage.setItem('speakflow-auto-voice', n ? '1' : '0')
+    if (!n) {
+      autoRef.current = false
+      d.stop()
+      hush()
+    }
+  }
   const endRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -339,8 +395,8 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
     setTimeout(() => setJ((x) => x + 1), 500)
   }
 
-  const send = async () => {
-    const text = tidy(v)
+  const send = async (said?: string) => {
+    const text = tidy(said ?? v)
     if (!text || wait || j >= turns.length) return
     setV('')
     setWait(true)
@@ -427,6 +483,24 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       )
     }
     const g = gradeOf(score)
+    if (autoRef.current) {
+      // conversație fluentă: doar nota acum, explicațiile la final, fără a doua încercare
+      report.current.push({ bot, text, score, body })
+      add(
+        'tip',
+        <>
+          <b className={'grade ' + g.cls}>
+            {g.label} · {score}/10
+          </b>{' '}
+          <span className="note">Explicațiile le primești la final.</span>
+        </>,
+      )
+      setWait(false)
+      const ok = score >= 5
+      mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+      advance()
+      return
+    }
     const again = score < 5 && tries === 0
     add(
       'tip',
@@ -449,10 +523,18 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
     mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
     advance()
   }
+  const sendRef = useRef(send)
+  sendRef.current = send
+  const done = j >= turns.length && !wait
 
   return (
     <>
       <span className="tag">Conversație cu Max · subiect: {l.title}</span>
+      {d.supported && !done && (
+        <label className="showtxt" style={{ margin: '6px 0' }}>
+          <input type="checkbox" checked={auto} onChange={toggleAuto} /> Conversație vocală: Max vorbește, tu răspunzi, microfonul pornește singur
+        </label>
+      )}
       <div className="chat">
         {msgs.map((m) =>
           typeof m.node === 'number' ? (
@@ -475,14 +557,60 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
             </div>
           ),
         )}
+        {listening && <div className="msg me live">{v || '…'}</div>}
         <div ref={endRef} />
       </div>
+      {done && report.current.length > 0 && (
+        <div className="fb ok">
+          <b>Feedback de la Max</b>
+          {report.current.map((r, i) => (
+            <div key={i} className="repitem">
+              <p>
+                <b>Max:</b> {r.bot}
+                <br />
+                <b>Tu:</b> {r.text}
+              </p>
+              {r.body}
+            </div>
+          ))}
+        </div>
+      )}
+      {autoOn && !done && (
+        <div className="row">
+          {listening ? (
+            <button className="go big3d" onClick={() => d.stop()}>
+              ■ Am terminat
+            </button>
+          ) : (
+            !wait && (
+              <button className="go" onClick={listen}>
+                ● Vorbește
+              </button>
+            )
+          )}
+          <button
+            className="glassbtn"
+            disabled={wait}
+            onClick={() => {
+              skip.current = true
+              d.stop()
+              ask(j)
+            }}
+          >
+            ↻ Repetă întrebarea
+          </button>
+          <button className="ghost" onClick={toggleAuto}>
+            ⏸ Pauză (scriu eu)
+          </button>
+        </div>
+      )}
+      {autoOn && !done && d.error && <p className="micnote err">{d.error}</p>}
       <div className="row">
-        {j >= turns.length && !wait ? (
+        {done ? (
           <button className="go" autoFocus onClick={next}>
             Termină lecția
           </button>
-        ) : (
+        ) : autoOn ? null : (
           <>
             <input
               type="text"
@@ -494,7 +622,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
               onKeyDown={(e) => e.key === 'Enter' && send()}
             />
             <MicButton value={v} onChange={setV} onUsed={() => (run.voice = true)} />
-            <button className="go" disabled={wait} onClick={send}>
+            <button className="go" disabled={wait} onClick={() => send()}>
               {retry ? 'Încearcă din nou' : 'Trimite'}
             </button>
             {retry && (

@@ -404,3 +404,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .wide{width:100%}
 .artgroup{margin:12px 0 4px}.artgroup>b{display:block;font-size:14px;color:var(--soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .quota{font-size:14px;color:var(--soft);margin:8px 0 0}.quota b{color:var(--p2);font-size:16px}.quota.none{color:var(--p1)}
+.repitem{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.repitem p{margin:0 0 6px}
