@@ -9,6 +9,7 @@ import { dshort, pct, pick, SC, today } from '../lib/util'
 import { hush, say } from '../lib/speech'
 import { confetti } from '../lib/fx'
 import { ai, aiErrorMsg } from '../ai'
+import { t, tx } from '../lib/i18n'
 
 /** Subiectele de articole pe interese. Aceeași listă e și pe server (supabase/functions/ai/index.ts): schimbă-le împreună. */
 export const ART_BY: Record<string, string[]> = {
@@ -40,53 +41,45 @@ export function Articles() {
   return (
     <>
       <header className="phead">
-        <h1 className="mega sm">Articole</h1>
-        <p className="lead">Citește despre ce îți place, pe nivelul tău, apoi răspunde la întrebări.</p>
+        <h1 className="mega sm">{t('Articole')}</h1>
+        <p className="lead">{t('Citește despre ce îți place, pe nivelul tău, apoi răspunde la întrebări.')}</p>
       </header>
       <div className="card">
-        <span className="tag">Articol nou · nivel {S.level}</span>
-        <h2 className="htitle">Despre ce vrei să citești azi?</h2>
-        <p className="sub">
-          Subiectele vin din interesele tale ({S.interests.length ? S.interests.join(', ') : 'n-ai ales încă, așa că le vezi pe toate'}). {botName()} îți scrie un articol nou, pe nivelul tău, cu cuvintele grele traduse, 5 întrebări de înțelegere cu explicații și o întrebare la care răspunzi cu cuvintele tale.
-        </p>
+        <span className="tag">{tx('Articol nou · nivel {0}', [S.level])}</span>
+        <h2 className="htitle">{t('Despre ce vrei să citești azi?')}</h2>
+        <p className="sub">{t('Subiectele vin din interesele tale (')}{S.interests.length ? S.interests.map((x) => t(x)).join(', ') : t('n-ai ales încă, așa că le vezi pe toate')}). {botName()}{' '}{t('îți scrie un articol nou, pe nivelul tău, cu cuvintele grele traduse, 5 întrebări de înțelegere cu explicații și o întrebare la care răspunzi cu cuvintele tale.')}</p>
         {on ? (
           <>
             {myTopics(S.interests).map(([i, ts]) => (
               <div key={i} className="artgroup">
-                <b>{i}</b>
+                <b>{t(i)}</b>
                 <div className="chips">
-                  {ts.map((t) => (
-                    <button key={t} className="chip" onClick={() => nav('/articole/nou?t=' + encodeURIComponent(t))}>
-                      {t}
+                  {ts.map((x) => (
+                    <button key={x} className="chip" onClick={() => nav('/articole/nou?t=' + encodeURIComponent(x))}>
+                      {t(x)}
                     </button>
                   ))}
                 </div>
               </div>
             ))}
             <div className="chips">
-              <button className="chip hot" onClick={() => nav('/articole/nou?t=' + encodeURIComponent(pick(myTopics(S.interests).flatMap(([, ts]) => ts))))}>
-                Surprinde-mă
-              </button>
-              <button className="chip" onClick={() => nav('/profil/interese')}>
-                Schimbă interesele
-              </button>
+              <button className="chip hot" onClick={() => nav('/articole/nou?t=' + encodeURIComponent(pick(myTopics(S.interests).flatMap(([, ts]) => ts))))}>{t('Surprinde-mă')}</button>
+              <button className="chip" onClick={() => nav('/profil/interese')}>{t('Schimbă interesele')}</button>
             </div>
           </>
         ) : (
           <>
-            <p className="sub">Fără cont poți citi doar articolul de exersare.</p>
+            <p className="sub">{t('Fără cont poți citi doar articolul de exersare.')}</p>
             <div className="row">
-              <button className="go" onClick={() => nav('/articole/citeste', { state: { article: fb } })}>
-                Citește „{fb.title}”
-              </button>
+              <button className="go" onClick={() => nav('/articole/citeste', { state: { article: fb } })}>{t('Citește „{0}”', [fb.title])}</button>
             </div>
           </>
         )}
         {on && <Quota />}
-        <p className="note">Articolele sunt scrise pentru învățare: explică lucruri reale, dar nu sunt știri.</p>
+        <p className="note">{t('Articolele sunt scrise pentru învățare: explică lucruri reale, dar nu sunt știri.')}</p>
       </div>
       <div className="card">
-        <h3>Articolele tale</h3>
+        <h3>{t('Articolele tale')}</h3>
         {hist.length ? (
           <table>
             <tbody>
@@ -107,7 +100,7 @@ export function Articles() {
             </tbody>
           </table>
         ) : (
-          <p className="sub">Încă n-ai citit niciun articol. Primul te așteaptă mai sus.</p>
+          <p className="sub">{t('Încă n-ai citit niciun articol. Primul te așteaptă mai sus.')}</p>
         )}
       </div>
     </>
@@ -139,19 +132,17 @@ export function NewArticle() {
   if (err)
     return (
       <div className="card">
-        <span className="tag">Ceva n-a mers</span>
+        <span className="tag">{t('Ceva n-a mers')}</span>
         <p className="mid" style={{ margin: 0 }}>
           {aiErrorMsg(err)}
         </p>
         <div className="row">
-          <button className="go" onClick={() => setN(n + 1)}>
-            Încearcă din nou
-          </button>
-          <button onClick={() => nav('/articole')}>Înapoi la articole</button>
+          <button className="go" onClick={() => setN(n + 1)}>{t('Încearcă din nou')}</button>
+          <button onClick={() => nav('/articole')}>{t('Înapoi la articole')}</button>
         </div>
       </div>
     )
-  return <Loading title={`Un articol nou despre „${tp}”`} sub={`Nivel ${lv}. ${botName()} scrie articolul și întrebările, durează câteva secunde.`} progress={p} />
+  return <Loading title={t('Un articol nou despre „{0}”', [tp])} sub={t('Nivel {0}. {1} scrie articolul și întrebările, durează câteva secunde.', [lv, botName()])} progress={p} />
 }
 
 function highlight(text: string, gl: [string, string][]): ReactNode[] {
@@ -209,29 +200,22 @@ export function ReadArticle() {
     return (
       <>
         <div className="card">
-          <span className="tag">Articol terminat · {Math.round(fin.mins)} min</span>
-          <div className="big">{P}% corect</div>
-          <p className="sub">
-            Ai răspuns la {A.current.answered} din {a.qs.length} întrebări{A.current.open != null ? ` și ai primit ${A.current.open}/10 la răspunsul liber` : ''}. Cele {a.gl.length} cuvinte din text au intrat în
-            vocabularul tău.
-          </p>
+          <span className="tag">{t('Articol terminat · {0} min', [Math.round(fin.mins)])}</span>
+          <div className="big">{t('{0}% corect', [P])}</div>
+          <p className="sub">{t('Ai răspuns la')}{' '}{A.current.answered}{' '}{t('din')}{' '}{a.qs.length}{' '}{t('întrebări')}{A.current.open != null ? t(' și ai primit {0}/10 la răspunsul liber', [A.current.open]) : ''}. Cele {a.gl.length}{' '}{t('cuvinte din text au intrat în vocabularul tău.')}</p>
         </div>
         {A.current.errs.length > 0 && (
           <div className="card">
-            <h2 style={{ fontSize: 22 }}>Unde ai greșit și de ce</h2>
+            <h2 style={{ fontSize: 22 }}>{t('Unde ai greșit și de ce')}</h2>
             {A.current.errs.map((e, i) => (
               <ErrCard key={i} m={{ ...e, sec: 'Citire', n: 1 }} />
             ))}
           </div>
         )}
         <div className="row">
-          <button className="go" onClick={() => nav('/articole')}>
-            Încă un articol
-          </button>
-          <button onClick={() => nav('/evolutie')}>Evoluția mea</button>
-          <button className="ghost" onClick={() => nav('/')}>
-            Înapoi la plan
-          </button>
+          <button className="go" onClick={() => nav('/articole')}>{t('Încă un articol')}</button>
+          <button onClick={() => nav('/evolutie')}>{t('Evoluția mea')}</button>
+          <button className="ghost" onClick={() => nav('/')}>{t('Înapoi la plan')}</button>
         </div>
       </>
     )
@@ -239,17 +223,17 @@ export function ReadArticle() {
 
   const sendOpen = async () => {
     const v = ans.trim()
-    if (!v) return setOf(<p className="note">Scrie mai întâi răspunsul.</p>)
-    if (!on) return setOf(<p className="note">Salvat. Fără cont nu îți pot corecta răspunsul acum.</p>)
+    if (!v) return setOf(<p className="note">{t('Scrie mai întâi răspunsul.')}</p>)
+    if (!on) return setOf(<p className="note">{t('Salvat. Fără cont nu îți pot corecta răspunsul acum.')}</p>)
     setSending(true)
-    setOf(<p className="note">{botName()} îți citește răspunsul…</p>)
+    setOf(<p className="note">{t('{0} îți citește răspunsul…', [botName()])}</p>)
     try {
       const e = await ai().evalAnswer(a.lv, a.open, v, `It is an opinion question after a text about ${a.topic}.`)
       A.current.open = e.score
       A.current.score[1]++
       if (e.score >= 6) A.current.score[0]++
       e.fixes.forEach((f) => {
-        const x = { q: `Răspuns liber: ${a.open}`, your: f.wrong, right: f.right, why: f.why }
+        const x = { q: t('Răspuns liber: {0}', [a.open]), your: f.wrong, right: f.right, why: f.why }
         A.current.errs.push(x)
         addMist({ sec: 'Citire', ...x })
       })
@@ -257,10 +241,8 @@ export function ReadArticle() {
       setOf(
         <div className={`fb ${e.score >= 6 ? 'ok' : 'no'}`}>
           <b>{e.score}/10.</b> {e.good}
-          {e.fixes.length ? <FixList fx={e.fixes} /> : <p>Nicio greșeală. Excelent!</p>}
-          <div>
-            Variantă mai bună: <mark>{e.better}</mark>
-          </div>
+          {e.fixes.length ? <FixList fx={e.fixes} /> : <p>{t('Nicio greșeală. Excelent!')}</p>}
+          <div>{tx('Variantă mai bună: {0}', [<mark>{e.better}</mark>])}</div>
         </div>,
       )
     } catch (err) {
@@ -278,24 +260,18 @@ export function ReadArticle() {
             hush()
             nav('/articole')
           }}
-        >
-          ← Articole
-        </button>
+        >{t('← Articole')}</button>
         <span className="note" style={{ marginLeft: 'auto' }}>
           {a.lv} · {a.topic}
         </span>
       </div>
       <article className="card art">
-        <span className="tag">Citește</span>
+        <span className="tag">{t('Citește')}</span>
         <h2 className="htitle">{a.title}</h2>
         {a.intro && <p className="sub">{a.intro}</p>}
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="say" onClick={() => say(a.title + '. ' + a.p.join(' '))}>
-            ▶ Ascultă articolul
-          </button>
-          <button className="ghost" onClick={hush}>
-            Oprește
-          </button>
+          <button className="say" onClick={() => say(a.title + '. ' + a.p.join(' '))}>{t('▶ Ascultă articolul')}</button>
+          <button className="ghost" onClick={hush}>{t('Oprește')}</button>
         </div>
         {a.p.map((p, i) => (
           <p className="ap" key={i}>
@@ -304,7 +280,7 @@ export function ReadArticle() {
         ))}
       </article>
       <div className="card">
-        <h3>Cuvinte din text</h3>
+        <h3>{t('Cuvinte din text')}</h3>
         <table>
           <tbody>
             {a.gl.map(([e, r]) => (
@@ -314,7 +290,7 @@ export function ReadArticle() {
                 </td>
                 <td>{r}</td>
                 <td>
-                  <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(e)}>
+                  <button className="ghost tiny" aria-label={t('Ascultă')} onClick={() => say(e)}>
                     ▶
                   </button>
                 </td>
@@ -324,7 +300,7 @@ export function ReadArticle() {
         </table>
       </div>
       <div className="card">
-        <h3>Ai înțeles? {a.qs.length} întrebări</h3>
+        <h3>{t('Ai înțeles? {0} întrebări', [a.qs.length])}</h3>
         {a.qs.map((q, i) => (
           <div className="aq" key={i}>
             <p className="eq">
@@ -340,7 +316,7 @@ export function ReadArticle() {
                 R.answered++
                 const why = q[3] || ''
                 if (!ok) {
-                  const e = { q: `Articol „${a.title}”: ${q[0]}`, your: y, right: q[1], why }
+                  const e = { q: t('Articol „{0}”: {1}', [a.title, q[0]]), your: y, right: q[1], why }
                   R.errs.push(e)
                   addMist({ sec: 'Citire', ...e })
                   update(() => {})
@@ -349,17 +325,15 @@ export function ReadArticle() {
                   ...f,
                   [i]: (
                     <div className={`fb ${ok ? 'ok' : 'no'}`}>
-                      <b>{ok ? 'Corect!' : 'Nu chiar.'}</b>{' '}
+                      <b>{ok ? t('Corect!') : t('Nu chiar.')}</b>{' '}
                       {ok ? (
                         ''
                       ) : (
-                        <>
-                          Răspunsul bun: <mark>{q[1]}</mark>.
-                        </>
+                        <>{tx('Răspunsul bun: {0}.', [<mark>{q[1]}</mark>])}</>
                       )}
                       {why && (
                         <p className="why">
-                          <b>{ok ? 'Unde scrie' : 'De ce?'}</b> {why}
+                          <b>{ok ? t('Unde scrie') : t('De ce?')}</b> {why}
                         </p>
                       )}
                     </div>
@@ -372,26 +346,23 @@ export function ReadArticle() {
         ))}
       </div>
       <div className="card">
-        <h3>Spune-ți părerea</h3>
+        <h3>{t('Spune-ți părerea')}</h3>
         <p className="mid" style={{ fontSize: 20 }}>
           {a.open}
         </p>
-        <p className="sub">
-          Răspunde în engleză, în {diffOf(a.lv).minW}+ cuvinte. {on ? `${botName()} îți corectează răspunsul și îți explică greșelile.` : ''}
+        <p className="sub">{t('Răspunde în engleză, în')}{' '}{diffOf(a.lv).minW}{t('+ cuvinte.')}{' '}{on ? t('{0} îți corectează răspunsul și îți explică greșelile.', [botName()]) : ''}
         </p>
         <textarea rows={4} placeholder="I think…" value={ans} onChange={(e) => setAns(e.target.value)} />
         <div className="row">
           <MicButton value={ans} onChange={setAns} />
           <button className="go" disabled={sending} onClick={sendOpen}>
-            {on ? 'Trimite la corectat' : 'Gata'}
+            {on ? t('Trimite la corectat') : t('Gata')}
           </button>
         </div>
         <div>{of}</div>
       </div>
       <div className="row">
-        <button className="go" onClick={finish}>
-          Termină articolul
-        </button>
+        <button className="go" onClick={finish}>{t('Termină articolul')}</button>
       </div>
     </>
   )

@@ -8,6 +8,7 @@ import { avail, botName, isUnlocked, lastPct, levelProgress, levelRule, levelSta
 import { Loading, Ring, Stars, usePaint, useQuota } from '../ui/common'
 import { LVC } from '../lib/util'
 import { micSupported } from '../lib/speech'
+import { t, tx } from '../lib/i18n'
 
 let lastTab: Level | null = null
 
@@ -34,15 +35,15 @@ export function Lessons() {
   return (
     <>
       <header className="phead">
-        <h1 className="mega sm">Lecții</h1>
-        <p className="lead">48 de lecții pe 4 niveluri. Câștigă până la 3 stele la fiecare: refă lecția în modul greu pentru ★★ și ★★★.</p>
+        <h1 className="mega sm">{t('Lecții')}</h1>
+        <p className="lead">{t('48 de lecții pe 4 niveluri. Câștigă până la 3 stele la fiecare: refă lecția în modul greu pentru ★★ și ★★★.')}</p>
       </header>
       <div className="seg glass">
         {ORDER.map((l) => (
           <button key={l} className={l === tab ? 'on' : ''} style={{ '--c': LVC[l] } as React.CSSProperties} onClick={() => setTab(l)}>
             <b>{l}</b>
-            <span>{L[l][0]}</span>
-            {!isUnlocked(l) && <em>🔒 blocat</em>}
+            <span>{t(L[l][0])}</span>
+            {!isUnlocked(l) && <em>{t('🔒 blocat')}</em>}
           </button>
         ))}
       </div>
@@ -50,12 +51,11 @@ export function Lessons() {
         <div className="glass lvinfo">
           <Ring p={ni ? levelProgress(lv) : 100} c={LVC[lv]} big={lv} small={ni ? '→ ' + ni : 'max'} />
           <div>
-            <b>{ni ? (isUnlocked(ni) ? `${ni} e deja deblocat` : `Ca să deblochezi ${ni}: ${levelRule(lv)}`) : 'Ești la cel mai înalt nivel'}</b>
+            <b>{ni ? (isUnlocked(ni) ? t('{0} e deja deblocat', [ni]) : t('Ca să deblochezi {0}: {1}', [ni, levelRule(lv)])) : t('Ești la cel mai înalt nivel')}</b>
             <span>
-              {st.done} lecții făcute · {st.done ? st.p + '% corect' : 'încă niciun scor'} · {starsN}/{ts.length * 3} stele
-            </span>
+              {st.done}{' '}{t('lecții făcute ·')}{' '}{st.done ? t('{0}% corect', [st.p]) : t('încă niciun scor')} · {starsN}/{ts.length * 3}{' '}{t('stele')}</span>
             <details>
-              <summary>Ce e mai greu la nivelul {lv}</summary>
+              <summary>{t('Ce e mai greu la nivelul {0}', [lv])}</summary>
               <ul className="wl">
                 {diffOf(lv).list.map((x) => (
                   <li key={x}>{x}</li>
@@ -67,12 +67,8 @@ export function Lessons() {
       ) : lock ? (
         <div className="glass lvinfo">
           <div>
-            <b>
-              Nivelul {tab} se deblochează când termini nivelul {ORDER[ORDER.indexOf(tab) - 1]}.
-            </b>
-            <span>
-              Adică: termini toate lecțiile nivelului {ORDER[ORDER.indexOf(tab) - 1]} sau faci mai mult de jumătate dintre ele cu 100%. Până atunci poți vedea ce te așteaptă.
-            </span>
+            <b>{t('Nivelul {0} se deblochează când termini nivelul {1}.', [tab, ORDER[ORDER.indexOf(tab) - 1]])}</b>
+            <span>{t('Adică: termini toate lecțiile nivelului {0} sau faci mai mult de jumătate dintre ele cu 100%. Până atunci poți vedea ce te așteaptă.', [ORDER[ORDER.indexOf(tab) - 1]])}</span>
           </div>
         </div>
       ) : null}
@@ -94,18 +90,16 @@ export function Lessons() {
               <b>{x.title}</b>
               <small>{x.grammar}</small>
               <Stars n={sn} />
-              <span className="st">{lock ? 'blocată' : make ? '✨ se creează pentru tine' : !ok ? (on ? 'după lecțiile de dinainte' : 'în pregătire') : d ? lastPct(x.id) + '% ultima dată' : 'gata de început'}</span>
+              <span className="st">{lock ? t('blocată') : make ? t('✨ se creează pentru tine') : !ok ? (on ? t('după lecțiile de dinainte') : t('în pregătire')) : d ? lastPct(x.id) + t('% ultima dată') : t('gata de început')}</span>
             </button>
           )
         })}
       </div>
       {missing &&
         (on ? (
-          <p className="note">
-            Lecțiile noi le creează {botName()} doar pentru tine, pe rând, după ce o termini pe cea de dinainte: cu exemple din ce îți place și exerciții din greșelile tale. Poți crea cel mult 2 lecții noi pe zi.
-          </p>
+          <p className="note">{t('Lecțiile noi le creează {0} doar pentru tine, pe rând, după ce o termini pe cea de dinainte: cu exemple din ce îți place și exerciții din greșelile tale. Poți crea cel mult 2 lecții noi pe zi.', [botName()])}</p>
         ) : (
-          <p className="note">Lecțiile marcate „în pregătire” apar când intri în cont: atunci asistentul le creează doar pentru tine.</p>
+          <p className="note">{t('Lecțiile marcate „în pregătire” apar când intri în cont: atunci asistentul le creează doar pentru tine.')}</p>
         ))}
     </>
   )
@@ -158,61 +152,54 @@ export function LessonIntro() {
   const ready = !!lessonById(id)
   const locked = !isUnlocked(tp.lv)
   const make = !ready && !locked && ai().available() && nextToCreate(tp.lv) === id
-  if (making) return <Loading title={`${botName()} îți creează lecția „${tp.title}”`} sub="Cu exemple din ce îți place și exerciții din greșelile tale. Durează cam jumătate de minut." progress={prog} />
+  if (making) return <Loading title={t('{0} îți creează lecția „{1}”', [botName(), tp.title])} sub={t('Cu exemple din ce îți place și exerciții din greșelile tale. Durează cam jumătate de minut.')} progress={prog} />
   return (
     <>
       <div className="lhead">
-        <button className="ghost" onClick={() => nav('/lectii')}>
-          ← Lecții
-        </button>
+        <button className="ghost" onClick={() => nav('/lectii')}>{t('← Lecții')}</button>
       </div>
       <div className="card intro">
-        <span className="tag">
-          Nivel {tp.lv} · {tp.grammar}
-        </span>
+        <span className="tag">{t('Nivel {0} · {1}', [tp.lv, tp.grammar])}</span>
         <h2 className="mega sm">{tp.title}</h2>
         <Stars n={sn} />
         <div className="starlist">
           <div className={sn >= 1 ? 'got' : ''}>
             <b>★</b>
-            <span>Termină lecția</span>
+            <span>{t('Termină lecția')}</span>
           </div>
           <div className={sn >= 2 ? 'got' : ''}>
             <b>★★</b>
-            <span>Mod greu, cu cel puțin 70% corect</span>
+            <span>{t('Mod greu, cu cel puțin 70% corect')}</span>
           </div>
           <div className={sn >= 3 ? 'got' : ''}>
             <b>★★★</b>
-            <span>Mod greu, cu cel puțin 90% corect{micSupported ? ' și răspunsuri cu vocea la conversație' : ''}</span>
+            <span>{t('Mod greu, cu cel puțin 90% corect')}{micSupported ? t(' și răspunsuri cu vocea la conversație') : ''}</span>
           </div>
         </div>
-        <p className="sub">Modul greu: mai multe variante, toate cuvintele scrise de tine, audio mai rapid și fără text, fără indicii și răspunsuri mai lungi.</p>
+        <p className="sub">{t('Modul greu: mai multe variante, toate cuvintele scrise de tine, audio mai rapid și fără text, fără indicii și răspunsuri mai lungi.')}</p>
         {locked ? (
-          <p className="note">🔒 Lecția e la nivelul {tp.lv}, care se deblochează când termini nivelul de dinainte.</p>
+          <p className="note">{t('🔒 Lecția e la nivelul {0}, care se deblochează când termini nivelul de dinainte.', [tp.lv])}</p>
         ) : ready ? (
           <div className="row">
             <button className="go big3d" onClick={() => nav(`/lectie/${id}`)}>
-              {S.done[id] ? 'Refă lecția' : 'Începe lecția'}
+              {S.done[id] ? t('Refă lecția') : t('Începe lecția')}
             </button>
             {sn >= 1 && (
-              <button className="go hard" onClick={() => nav(`/lectie/${id}?greu=1`)}>
-                Mod greu · {sn >= 2 ? 'pentru ★★★' : 'pentru ★★'}
+              <button className="go hard" onClick={() => nav(`/lectie/${id}?greu=1`)}>{t('Mod greu ·')}{' '}{sn >= 2 ? t('pentru ★★★') : t('pentru ★★')}
               </button>
             )}
           </div>
         ) : make ? (
           <>
-            <p className="sub">Lecția asta încă nu există: {botName()} o creează acum doar pentru tine, cu exemple din ce îți place și exerciții din greșelile tale.</p>
+            <p className="sub">{t('Lecția asta încă nu există: {0} o creează acum doar pentru tine, cu exemple din ce îți place și exerciții din greșelile tale.', [botName()])}</p>
             <div className="row">
-              <button className="go big3d" disabled={!!q && !q.lessonsLeft} onClick={create}>
-                ✨ Creează lecția
-              </button>
+              <button className="go big3d" disabled={!!q && !q.lessonsLeft} onClick={create}>{t('✨ Creează lecția')}</button>
             </div>
-            {q && <p className="quota">{q.lessonsLeft ? <>Mai poți crea <b>{q.lessonsLeft}</b> din {q.lessonLimit} lecții noi azi.</> : <>Ai creat azi cele {q.lessonLimit} lecții noi. Revino mâine.</>}</p>}
+            {q && <p className="quota">{q.lessonsLeft ? <>{tx('Mai poți crea {0} din {1} lecții noi azi.', [<b>{q.lessonsLeft}</b>, q.lessonLimit])}</> : <>{t('Ai creat azi cele {0} lecții noi. Revino mâine.', [q.lessonLimit])}</>}</p>}
             {err && <p className="note">{err}</p>}
           </>
         ) : (
-          <p className="note">{ai().available() ? 'Lecția se creează după ce le termini pe cele de dinainte.' : 'Lecția asta apare când intri în cont: asistentul o creează doar pentru tine.'}</p>
+          <p className="note">{ai().available() ? t('Lecția se creează după ce le termini pe cele de dinainte.') : t('Lecția asta apare când intri în cont: asistentul o creează doar pentru tine.')}</p>
         )}
       </div>
     </>
@@ -223,14 +210,10 @@ export function NotFound() {
   const nav = useNavigate()
   return (
     <div className="card">
-      <span className="tag">Nu există</span>
-      <p className="mid" style={{ margin: 0 }}>
-        Pagina asta nu există.
-      </p>
+      <span className="tag">{t('Nu există')}</span>
+      <p className="mid" style={{ margin: 0 }}>{t('Pagina asta nu există.')}</p>
       <div className="row">
-        <button className="go" onClick={() => nav('/')}>
-          Înapoi Acasă
-        </button>
+        <button className="go" onClick={() => nav('/')}>{t('Înapoi Acasă')}</button>
       </div>
     </div>
   )

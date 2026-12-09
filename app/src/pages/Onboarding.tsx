@@ -6,6 +6,7 @@ import { getS, update, useApp } from '../state/store'
 import { usePaint } from '../ui/common'
 import { shuffle } from '../lib/util'
 import { LANGS, langOf, type LangCode, type Langs } from '../lib/langs'
+import { t as tr } from '../lib/i18n'
 
 const Q = [
   { k: 'ui', en: 'Choose the app language', ro: 'În ce limbă să fie aplicația?' },
@@ -39,7 +40,7 @@ export function LangPick() {
               <b>
                 {l.flag} {l.name}
               </b>
-              {!ok && <small>{q.k === 'learn' && l.code === pick.known ? '—' : 'coming soon · în curând'}</small>}
+              {!ok && <small>{q.k === 'learn' && l.code === pick.known ? '—' : tr('coming soon · în curând')}</small>}
             </button>
           )
         })}
@@ -63,9 +64,7 @@ export function LangPick() {
                 update((s) => (s.langs = pick as Langs))
                 nav('/start/nivel')
               }}
-            >
-              Continuă
-            </button>
+            >{tr('Continuă')}</button>
           </div>
         </>
       )}
@@ -79,9 +78,9 @@ export function LevelPick() {
   const L = content().levels
   return (
     <div className="card">
-      <span className="tag">Pasul 2 din 4</span>
-      <h2 className="htitle">Cât de bine știi engleza acum?</h2>
-      <p className="sub">Alege ce ți se potrivește. Poți schimba oricând.</p>
+      <span className="tag">{tr('Pasul 2 din 4')}</span>
+      <h2 className="htitle">{tr('Cât de bine știi engleza acum?')}</h2>
+      <p className="sub">{tr('Alege ce ți se potrivește. Poți schimba oricând.')}</p>
       <div className="opts">
         {(Object.keys(L) as Level[]).map((k) => (
           <button
@@ -97,14 +96,14 @@ export function LevelPick() {
           >
             <b>
               <span className={`lv ${k}`}>{k}</span>
-              {L[k][0]}
+              {tr(L[k][0])}
             </b>
-            <small>{L[k][1]}</small>
+            <small>{tr(L[k][1])}</small>
           </button>
         ))}
         <button className="opt" onClick={() => nav('/start/test')}>
-          <b>Nu știu sigur</b>
-          <small>Fă un test rapid de 8 întrebări și îți recomand eu nivelul</small>
+          <b>{tr('Nu știu sigur')}</b>
+          <small>{tr('Fă un test rapid de 8 întrebări și îți recomand eu nivelul')}</small>
         </button>
       </div>
     </div>
@@ -123,17 +122,13 @@ export function LevelTest({ after = '/start/minute' }: { after?: string }) {
   if (lv)
     return (
       <div className="card">
-        <span className="tag">Rezultat</span>
+        <span className="tag">{tr('Rezultat')}</span>
         <div className="big">
           {content().levels[lv][0]} · {lv}
         </div>
-        <p className="sub">
-          Ai răspuns corect la {sc.A1 + sc.A2 + sc.B1 + sc.B2} din {T.length}. Pornim de aici: dacă e prea ușor sau prea greu, schimbi nivelul din Profil.
-        </p>
+        <p className="sub">{tr('Ai răspuns corect la {0} din {1}. Pornim de aici: dacă e prea ușor sau prea greu, schimbi nivelul din Profil.', [sc.A1 + sc.A2 + sc.B1 + sc.B2, T.length])}</p>
         <div className="row">
-          <button className="go" onClick={() => nav(after)}>
-            Mai departe
-          </button>
+          <button className="go" onClick={() => nav(after)}>{tr('Mai departe')}</button>
         </div>
       </div>
     )
@@ -155,9 +150,7 @@ export function LevelTest({ after = '/start/minute' }: { after?: string }) {
   }
   return (
     <div className="card" key={i}>
-      <span className="tag">
-        Test de nivel · {i + 1} din {T.length}
-      </span>
+      <span className="tag">{tr('Test de nivel · {0} din {1}', [i + 1, T.length])}</span>
       <div className="mid">{q}</div>
       <div className="opts">
         {shuffle(o).map((x) => (
@@ -175,16 +168,16 @@ export function MinutesPick() {
   const nav = useNavigate()
   const { S } = useApp()
   const opts: [number, string, string][] = [
-    [5, 'Pe fugă', '4 cuvinte, 2 replici'],
-    [10, 'Constant', '6 cuvinte, 3 replici'],
-    [15, 'Serios', '8 cuvinte, 4 replici'],
-    [20, 'Intens', '+ recapitulare din lecțiile trecute'],
+    [5, tr('Pe fugă'), tr('4 cuvinte, 2 replici')],
+    [10, tr('Constant'), tr('6 cuvinte, 3 replici')],
+    [15, tr('Serios'), tr('8 cuvinte, 4 replici')],
+    [20, tr('Intens'), tr('+ recapitulare din lecțiile trecute')],
   ]
   return (
     <div className="card">
-      <span className="tag">Pasul 3 din 4</span>
-      <h2 className="htitle">Cât timp vrei să înveți pe zi?</h2>
-      <p className="sub">Lecția se adaptează: cu mai multe minute primești mai multe cuvinte, exerciții și replici în conversație.</p>
+      <span className="tag">{tr('Pasul 3 din 4')}</span>
+      <h2 className="htitle">{tr('Cât timp vrei să înveți pe zi?')}</h2>
+      <p className="sub">{tr('Lecția se adaptează: cu mai multe minute primești mai multe cuvinte, exerciții și replici în conversație.')}</p>
       <div className="opts two">
         {opts.map(([m, t, d]) => (
           <button
@@ -195,9 +188,7 @@ export function MinutesPick() {
               nav(S.intAsked ? '/' : '/start/interese')
             }}
           >
-            <b>
-              {m} minute · {t}
-            </b>
+            <b>{tr('{0} minute · {1}', [m, t])}</b>
             <small>{d}</small>
           </button>
         ))}
@@ -219,13 +210,13 @@ export function Interests({ first }: { first?: boolean }) {
   }
   return (
     <div className="card">
-      <span className="tag">{first ? 'Pasul 4 din 4' : 'Interesele tale'}</span>
-      <h2 className="htitle">Ce îți place?</h2>
-      <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele vor fi despre lucrurile astea.</p>
+      <span className="tag">{first ? tr('Pasul 4 din 4') : tr('Interesele tale')}</span>
+      <h2 className="htitle">{tr('Ce îți place?')}</h2>
+      <p className="sub">{tr('Alege câte vrei. Subiectele de vorbit, scenariile și articolele vor fi despre lucrurile astea.')}</p>
       <div className="chips">
-        {content().interests.map((t) => (
-          <button key={t} className={`chip${sel.has(t) ? ' sel' : ''}`} onClick={() => toggle(t)}>
-            {t}
+        {content().interests.map((x) => (
+          <button key={x} className={`chip${sel.has(x) ? ' sel' : ''}`} onClick={() => toggle(x)}>
+            {tr(x)}
           </button>
         ))}
       </div>
@@ -240,7 +231,7 @@ export function Interests({ first }: { first?: boolean }) {
             nav(first ? '/' : '/profil')
           }}
         >
-          {sel.size ? 'Gata' : 'Sari peste'}
+          {sel.size ? tr('Gata') : tr('Sari peste')}
         </button>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { getAccount, getS, replaceState, setAccount } from './state/store'
 import { setXPHook } from './state/logic'
 import type { State } from './state/types'
 import { weekKey } from './lib/util'
+import { t } from './lib/i18n'
 
 const KEY = 'speakflow-mode'
 const remember = (v: string | null) => {
@@ -36,16 +37,16 @@ export function authMsg(e: unknown): string {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const x = e as any
   const code = String(x?.code || x?.message || '')
-  if (code.includes('disposable_email')) return 'Adresele de email temporare nu sunt acceptate. Folosește adresa ta obișnuită.'
-  if (code.includes('invalid_credentials') || code.includes('Invalid login')) return 'Emailul sau parola nu sunt corecte.'
-  if (code.includes('email_not_confirmed') || code.includes('not confirmed')) return 'Contul nu e confirmat încă. Deschide emailul de confirmare pe care ți l-am trimis (verifică și Spam).'
-  if (code.includes('user_already_exists') || code.includes('already registered') || code === 'exists') return 'Există deja un cont cu acest email. Intră cu parola sau folosește „Am uitat parola”.'
-  if (code.includes('weak_password') || code.includes('Password should')) return 'Parola e prea slabă. Folosește cel puțin 8 caractere, cu litere și cifre.'
-  if (code.includes('rate_limit') || code.includes('security purposes')) return 'Prea multe încercări. Așteaptă un minut și încearcă din nou.'
-  if (code.includes('email_address_invalid') || code === 'bad_email') return 'Adresa de email nu pare corectă.'
-  if (code === 'short') return 'Parola trebuie să aibă cel puțin 8 caractere.'
-  if (code === 'mismatch') return 'Cele două parole nu sunt la fel.'
-  return 'Nu a mers. Verifică datele și încearcă din nou.'
+  if (code.includes('disposable_email')) return t('Adresele de email temporare nu sunt acceptate. Folosește adresa ta obișnuită.')
+  if (code.includes('invalid_credentials') || code.includes('Invalid login')) return t('Emailul sau parola nu sunt corecte.')
+  if (code.includes('email_not_confirmed') || code.includes('not confirmed')) return t('Contul nu e confirmat încă. Deschide emailul de confirmare pe care ți l-am trimis (verifică și Spam).')
+  if (code.includes('user_already_exists') || code.includes('already registered') || code === 'exists') return t('Există deja un cont cu acest email. Intră cu parola sau folosește „Am uitat parola”.')
+  if (code.includes('weak_password') || code.includes('Password should')) return t('Parola e prea slabă. Folosește cel puțin 8 caractere, cu litere și cifre.')
+  if (code.includes('rate_limit') || code.includes('security purposes')) return t('Prea multe încercări. Așteaptă un minut și încearcă din nou.')
+  if (code.includes('email_address_invalid') || code === 'bad_email') return t('Adresa de email nu pare corectă.')
+  if (code === 'short') return t('Parola trebuie să aibă cel puțin 8 caractere.')
+  if (code === 'mismatch') return t('Cele două parole nu sunt la fel.')
+  return t('Nu a mers. Verifică datele și încearcă din nou.')
 }
 
 const okEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email.trim())

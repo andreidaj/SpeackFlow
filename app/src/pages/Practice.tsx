@@ -6,6 +6,7 @@ import { openMistakes, srsDue } from "../state/logic";
 import { Ring, usePaint } from "../ui/common";
 import { shuffle } from "../lib/util";
 import { say } from "../lib/speech";
+import { t } from '../lib/i18n'
 
 export function Practice() {
   usePaint("var(--p5)");
@@ -34,11 +35,8 @@ export function Practice() {
   return (
     <>
       <header className="phead">
-        <h1 className="mega sm">Exersează</h1>
-        <p className="lead">
-          Repetarea la intervale îți aduce fiecare cuvânt înapoi exact înainte
-          să-l uiți: după 1, 3, 7, 14, 30 și 60 de zile.
-        </p>
+        <h1 className="mega sm">{t('Exersează')}</h1>
+        <p className="lead">{t('Repetarea la intervale îți aduce fiecare cuvânt înapoi exact înainte să-l uiți: după 1, 3, 7, 14, 30 și 60 de zile.')}</p>
       </header>
       <div className="pgrid">
         <div
@@ -49,16 +47,16 @@ export function Practice() {
             p={tot2 ? (strong / tot2) * 100 : 0}
             c="var(--p2)"
             big={due.length}
-            small="de azi"
+            small={t('de azi')}
           />
           <div>
             <b>
-              {due.length ? "Recapitularea zilei" : "Nimic de recapitulat azi"}
+              {due.length ? t('Recapitularea zilei') : t('Nimic de recapitulat azi')}
             </b>
             <span>
               {tot2
-                ? `${strong} din ${tot2} cuvinte sunt deja bine fixate.`
-                : "Cuvintele învățate apar aici automat."}
+                ? t('{0} din {1} cuvinte sunt deja bine fixate.', [strong, tot2])
+                : t('Cuvintele învățate apar aici automat.')}
             </span>
             {due.length > 0 && (
               <div className="row">
@@ -66,9 +64,7 @@ export function Practice() {
                   className="go"
                   style={{ "--sc": "var(--p2)" } as React.CSSProperties}
                   onClick={() => nav("/exerseaza/recapitulare")}
-                >
-                  Începe · {Math.min(15, due.length)} cuvinte
-                </button>
+                >{t('Începe · {0} cuvinte', [Math.min(15, due.length)])}</button>
               </div>
             )}
           </div>
@@ -78,38 +74,34 @@ export function Practice() {
             p={rep ? Math.min(100, rep * 10) : 100}
             c="var(--p5)"
             big={rep}
-            small="greșeli"
+            small={t('greșeli')}
           />
           <div>
-            <b>{rep ? "Repetă greșelile" : "Nicio greșeală de repetat"}</b>
+            <b>{rep ? t('Repetă greșelile') : t('Nicio greșeală de repetat')}</b>
             <span>
               {rep
-                ? "Primești înapoi exercițiile la care ai greșit."
-                : "Ce greșești în lecții apare aici."}
+                ? t('Primești înapoi exercițiile la care ai greșit.')
+                : t('Ce greșești în lecții apare aici.')}
             </span>
             {rep > 0 && (
               <div className="row">
                 <button
                   className="go"
                   onClick={() => nav("/exerseaza/greseli")}
-                >
-                  Începe repetarea
-                </button>
+                >{t('Începe repetarea')}</button>
               </div>
             )}
           </div>
         </div>
       </div>
       <div className="phead2">
-        <h2>Cartonașele tale</h2>
+        <h2>{t('Cartonașele tale')}</h2>
         {cards.length > 0 && (
           <div className="row" style={{ margin: 0 }}>
             <button
               className="glassbtn"
               onClick={() => nav("/exerseaza/cuvinte")}
-            >
-              Toate cuvintele ({Object.keys(S.learned).length})
-            </button>
+            >{t('Toate cuvintele ({0})', [Object.keys(S.learned).length])}</button>
             <button
               className="glassbtn"
               onClick={() => {
@@ -117,9 +109,7 @@ export function Practice() {
                 setFlip({});
                 setMix(mix + 1);
               }}
-            >
-              Amestecă
-            </button>
+            >{t('Amestecă')}</button>
           </div>
         )}
       </div>
@@ -138,13 +128,13 @@ export function Practice() {
                 {flip[e] ? (
                   <span className="bk" key="b">
                     {r}
-                    <small>▶ ascultă</small>
+                    <small>{t('▶ ascultă')}</small>
                   </span>
                 ) : (
                   <span className="fr" key="f">
                     {e}
                     <small>
-                      {bad.has(e) ? "îți scapă des" : "apasă ca să întorci"}
+                      {bad.has(e) ? t('îți scapă des') : t('apasă ca să întorci')}
                     </small>
                   </span>
                 )}
@@ -154,10 +144,8 @@ export function Practice() {
         </div>
       ) : (
         <div className="glass empty">
-          <b>Încă nu ai cuvinte învățate.</b>
-          <span>
-            Fă o lecție sau citește un articol, iar cuvintele noi apar aici.
-          </span>
+          <b>{t('Încă nu ai cuvinte învățate.')}</b>
+          <span>{t('Fă o lecție sau citește un articol, iar cuvintele noi apar aici.')}</span>
         </div>
       )}
     </>

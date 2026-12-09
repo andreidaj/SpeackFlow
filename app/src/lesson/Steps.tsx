@@ -8,6 +8,7 @@ import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle, tidy } from
 import { hush, say, useDictation } from '../lib/speech'
 import { ai } from '../ai'
 import type { Info, Run, Step } from './run'
+import { t, tx } from '../lib/i18n'
 
 export interface StepProps {
   run: Run
@@ -28,19 +29,17 @@ export function WordStep({ step, l, D, mark, next }: StepProps) {
   useEffect(() => say(en, D.rate), [en, D.rate])
   return (
     <>
-      <span className="tag">Ce înseamnă în română?</span>
+      <span className="tag">{t('Ce înseamnă în română?')}</span>
       <FlipWord front={en} back={ro} flipped={!!fb} />
-      <button className="say" onClick={() => say(en, D.rate)}>
-        ▶ Ascultă
-      </button>
+      <button className="say" onClick={() => say(en, D.rate)}>{t('▶ Ascultă')}</button>
       <Options
         two
         options={opts}
         correct={ro}
         onDone={(ok, y) => {
           const other = l.words.find((w) => w[1] === y)
-          const why = ok ? '' : `Ai ales „${y}”, care în engleză se spune „${other ? other[0] : '?'}”. „${en}” înseamnă „${ro}”. Ca să-l ții minte, spune-l într-o propoziție despre tine.`
-          mark(ok, { q: `Ce înseamnă „${en}”?`, your: y, right: ro, why })
+          const why = ok ? '' : t('Ai ales „{0}”, care în engleză se spune „{1}”. „{2}” înseamnă „{3}”. Ca să-l ții minte, spune-l într-o propoziție despre tine.', [y, other ? other[0] : '?', en, ro])
+          mark(ok, { q: t('Ce înseamnă „{0}”?', [en]), your: y, right: ro, why })
           setFb({
             ok,
             body: (
@@ -73,14 +72,14 @@ export function WriteStep({ step, l, D, mark, next }: StepProps) {
     const other = (Object.entries(getS().learned) as Word[]).concat(l.words).find(([e]) => norm(e) === y && e !== en)
     const why = ok
       ? typo
-        ? `Ți-am acceptat răspunsul, dar ai o greșeală de scriere: ai scris „${v}”, corect e „${en}”.`
+        ? t('Ți-am acceptat răspunsul, dar ai o greșeală de scriere: ai scris „{0}”, corect e „{1}”.', [v, en])
         : ''
       : other
-        ? `„${v}” este un cuvânt real, dar înseamnă „${other[1]}”. Pentru „${ro}” se spune „${en}”.`
+        ? t('„{0}” este un cuvânt real, dar înseamnă „{1}”. Pentru „{2}” se spune „{3}”.', [v, other[1], ro, en])
         : d <= 2
-          ? `Ai fost foarte aproape, e doar o greșeală de scriere. Compară literă cu literă: tu ai scris „${v}”, corect e „${en}”.`
-          : `Pentru „${ro}” se spune „${en}”. Scrie-l o dată și spune-l de trei ori cu voce tare: așa îl reții mai ușor.`
-    mark(ok, { q: `Scrie în engleză: „${ro}”`, your: v, right: en, why })
+          ? t('Ai fost foarte aproape, e doar o greșeală de scriere. Compară literă cu literă: tu ai scris „{0}”, corect e „{1}”.', [v, en])
+          : t('Pentru „{0}” se spune „{1}”. Scrie-l o dată și spune-l de trei ori cu voce tare: așa îl reții mai ușor.', [ro, en])
+    mark(ok, { q: t('Scrie în engleză: „{0}”', [ro]), your: v, right: en, why })
     setFb({
       ok,
       body: (
@@ -93,23 +92,21 @@ export function WriteStep({ step, l, D, mark, next }: StepProps) {
   }
   return (
     <>
-      <span className="tag">Scrie în engleză</span>
+      <span className="tag">{t('Scrie în engleză')}</span>
       <div className="big">{ro}</div>
       <input
         type="text"
         autoFocus
         autoComplete="off"
         autoCapitalize="off"
-        placeholder="Scrie traducerea…"
+        placeholder={t('Scrie traducerea…')}
         value={v}
         disabled={!!fb}
         onChange={(e) => setV(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && check()}
       />
       <div className="row">
-        <button className="go" disabled={!!fb} onClick={check}>
-          Verifică
-        </button>
+        <button className="go" disabled={!!fb} onClick={check}>{t('Verifică')}</button>
       </div>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>
@@ -147,18 +144,18 @@ export function TilesStep({ step, l, D, mark, next }: StepProps) {
         r: string[] = [],
         subj = ['i', 'she', 'he', 'we', 'they', 'you', 'it']
       if (miss.some((w) => subj.includes(w)))
-        r.push(`Lipsește subiectul („${miss.find((w) => subj.includes(w))}”). În română poți spune doar „Mănânc”, dar în engleză trebuie să spui mereu cine face acțiunea.`)
-      else if (miss.length) r.push(`Lipsesc cuvintele: ${miss.map((w) => `„${w}”`).join(', ')}.`)
-      if (add.length) r.push(`Ai pus cuvinte în plus: ${add.map((w) => `„${w}”`).join(', ')}. Ele nu apar în propoziția din română.`)
-      if (!miss.length && !add.length) r.push('Ai ales cuvintele bune, dar ordinea e greșită. În engleză ordinea e fixă: întâi cine (I, she), apoi ce face (verbul), apoi restul.')
+        r.push(t('Lipsește subiectul („{0}”). În română poți spune doar „Mănânc”, dar în engleză trebuie să spui mereu cine face acțiunea.', [miss.find((w) => subj.includes(w))]))
+      else if (miss.length) r.push(t('Lipsesc cuvintele: {0}.', [miss.map((w) => `„${w}”`).join(', ')]))
+      if (add.length) r.push(t('Ai pus cuvinte în plus: {0}. Ele nu apar în propoziția din română.', [add.map((w) => `„${w}”`).join(', ')]))
+      if (!miss.length && !add.length) r.push(t('Ai ales cuvintele bune, dar ordinea e greșită. În engleză ordinea e fixă: întâi cine (I, she), apoi ce face (verbul), apoi restul.'))
       why = r.join(' ')
     }
-    mark(ok, { q: `Tradu: „${ro}”`, your: y.join(' '), right: en, why })
+    mark(ok, { q: t('Tradu: „{0}”', [ro]), your: y.join(' '), right: en, why })
     setFb({ ok, body: <mark>{en}.</mark>, why })
   }
   return (
     <>
-      <span className="tag">Tradu în engleză</span>
+      <span className="tag">{t('Tradu în engleză')}</span>
       <div className="mid">{ro}</div>
       <div className="tiles ans">
         {ans.map((t) => (
@@ -189,9 +186,7 @@ export function TilesStep({ step, l, D, mark, next }: StepProps) {
         ))}
       </div>
       <div className="row">
-        <button className="go" disabled={!!fb} onClick={check}>
-          Verifică
-        </button>
+        <button className="go" disabled={!!fb} onClick={check}>{t('Verifică')}</button>
       </div>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>
@@ -202,14 +197,12 @@ export function TilesStep({ step, l, D, mark, next }: StepProps) {
 export function RuleStep({ l, next }: StepProps) {
   return (
     <>
-      <span className="tag">Regula de azi</span>
+      <span className="tag">{t('Regula de azi')}</span>
       <h2 style={{ fontSize: 'clamp(24px,4.4vw,32px)', marginBottom: 12 }}>{l.gram.name}</h2>
       <Rich as="p" className="mid" html={l.gram.rule} />
       <GramMoreBox lessonId={l.id} />
       <div className="row">
-        <button className="go" autoFocus onClick={next}>
-          Am înțeles, să exersez
-        </button>
+        <button className="go" autoFocus onClick={next}>{t('Am înțeles, să exersez')}</button>
       </div>
     </>
   )
@@ -222,7 +215,7 @@ export function GramStep({ step, l, mark, next }: StepProps) {
   const [pre, post] = q.split('___')
   return (
     <>
-      <span className="tag">Completează · {l.gram.name}</span>
+      <span className="tag">{t('Completează · {0}', [l.gram.name])}</span>
       <div className="mid">
         {pre}
         <b>____</b>
@@ -243,10 +236,10 @@ export function GramStep({ step, l, mark, next }: StepProps) {
                   <mark>{a}</mark>
                   {post}
                 </i>
-                {tr && <span className="tr">În română: {tr}</span>}
+                {tr && <span className="tr">{t('În română: {0}', [tr])}</span>}
               </>
             ),
-            why: ok ? '' : why + ` Tu ai ales „${y}”.`,
+            why: ok ? '' : why + t(' Tu ai ales „{0}”.', [y]),
           })
         }}
       />
@@ -263,17 +256,13 @@ export function ListenStep({ step, l, D, mark, next }: StepProps) {
   useEffect(() => say(q, D.rate), [q, D.rate])
   return (
     <>
-      <span className="tag">Ascultă întrebarea și alege răspunsul potrivit</span>
+      <span className="tag">{t('Ascultă întrebarea și alege răspunsul potrivit')}</span>
       <div className="row" style={{ marginTop: 4 }}>
-        <button className="say" onClick={() => say(q, D.rate)}>
-          ▶ Ascultă întrebarea
-        </button>
+        <button className="say" onClick={() => say(q, D.rate)}>{t('▶ Ascultă întrebarea')}</button>
         {D.text === 'btn' ? (
-          <button className="ghost" onClick={() => setShow(true)}>
-            Arată textul
-          </button>
+          <button className="ghost" onClick={() => setShow(true)}>{t('Arată textul')}</button>
         ) : (
-          <span className="note">La nivelul {l.lv} textul apare doar după ce răspunzi.</span>
+          <span className="note">{t('La nivelul {0} textul apare doar după ce răspunzi.', [l.lv])}</span>
         )}
       </div>
       <div className="mid" hidden={!show && !fb} style={{ marginTop: 12 }}>
@@ -283,20 +272,18 @@ export function ListenStep({ step, l, D, mark, next }: StepProps) {
         options={[a, ...wrong]}
         correct={a}
         onDone={(ok, y) => {
-          const why = ok ? '' : (w || content().why[q] || '') + ` Răspunsul ales de tine („${y}”) nu răspunde la ce s-a întrebat.`
-          mark(ok, { q: `Audio: „${q}”`, your: y, right: a, why })
+          const why = ok ? '' : (w || content().why[q] || '') + t(' Răspunsul ales de tine („{0}”) nu răspunde la ce s-a întrebat.', [y])
+          mark(ok, { q: t('Audio: „{0}”', [q]), your: y, right: a, why })
           setFb({
             ok,
             body: (
-              <>
-                Întrebarea a fost: <i>{q}</i>
-              </>
+              <>{tx('Întrebarea a fost: {0}', [<i>{q}</i>])}</>
             ),
             why,
           })
         }}
       />
-      <p className="note">Dacă nu se aude nimic, verifică volumul{D.text === 'btn' ? ' sau apasă „Arată textul”' : ''}.</p>
+      <p className="note">{t('Dacă nu se aude nimic, verifică volumul')}{D.text === 'btn' ? t(' sau apasă „Arată textul”') : ''}.</p>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>
   )
@@ -327,25 +314,25 @@ export function TransStep({ step, D, mark, next }: StepProps) {
         .filter((w) => !norm(y).split(' ').includes(w)),
       why = ok
         ? c < 1
-          ? 'Aproape identic. Compară cu varianta de mai sus.'
+          ? t('Aproape identic. Compară cu varianta de mai sus.')
           : ''
         : miss.length
-          ? `Îți lipsesc: ${miss.map((w) => `„${w}”`).join(', ')}. Ascultă varianta corectă și repet-o.`
-          : 'Ai cuvintele bune, dar ordinea diferă. În engleză: cine, ce face, apoi restul.'
-    mark(ok, ok ? null : { q: `Tradu: „${ro}”`, your: y, right: en, why })
+          ? t('Îți lipsesc: {0}. Ascultă varianta corectă și repet-o.', [miss.map((w) => `„${w}”`).join(', ')])
+          : t('Ai cuvintele bune, dar ordinea diferă. În engleză: cine, ce face, apoi restul.')
+    mark(ok, ok ? null : { q: t('Tradu: „{0}”', [ro]), your: y, right: en, why })
     setFb({ ok, body: <mark>{tidy(en)}</mark>, why })
   }
   return (
     <>
-      <span className="tag">Tradu singur în engleză</span>
+      <span className="tag">{t('Tradu singur în engleză')}</span>
       <div className="mid">{ro}</div>
-      <p className="sub">Scrie traducerea sau apasă pe microfon și spune-o.</p>
+      <p className="sub">{t('Scrie traducerea sau apasă pe microfon și spune-o.')}</p>
       <div className="row">
         <input
           type="text"
           autoComplete="off"
           autoCapitalize="sentences"
-          placeholder="Traducerea în engleză…"
+          placeholder={t('Traducerea în engleză…')}
           style={{ flex: '1 1 220px' }}
           value={v}
           disabled={!!fb}
@@ -353,9 +340,7 @@ export function TransStep({ step, D, mark, next }: StepProps) {
           onKeyDown={(e) => e.key === 'Enter' && check()}
         />
         {!fb && <MicButton value="" onChange={setV} />}
-        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>
-          Verifică
-        </button>
+        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>{t('Verifică')}</button>
       </div>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>
@@ -381,13 +366,13 @@ export function GapStep({ step, D, mark, next }: StepProps) {
     if (!y || fb) return
     const ok = norm(y) === norm(right) || (right.length > 5 && lev(norm(y), norm(right)) === 1)
     say(en, D.rate)
-    const why = ok ? (norm(y) !== norm(right) ? `Atenție la scriere: „${right}”.` : '') : `Cuvântul care lipsea e „${right}”.`
-    mark(ok, ok ? null : { q: `Completează: „${words.map((w, i) => (i === gi ? '___' : w)).join(' ')}”`, your: y, right, why })
+    const why = ok ? (norm(y) !== norm(right) ? t('Atenție la scriere: „{0}”.', [right]) : '') : t('Cuvântul care lipsea e „{0}”.', [right])
+    mark(ok, ok ? null : { q: t('Completează: „{0}”', [words.map((w, i) => (i === gi ? '___' : w)).join(' ')]), your: y, right, why })
     setFb({ ok, body: <mark>{tidy(en)}</mark>, why })
   }
   return (
     <>
-      <span className="tag">Completează cuvântul lipsă</span>
+      <span className="tag">{t('Completează cuvântul lipsă')}</span>
       <div className="mid">
         {words.map((w, i) =>
           i === gi ? (
@@ -399,22 +384,20 @@ export function GapStep({ step, D, mark, next }: StepProps) {
           ),
         )}
       </div>
-      <p className="sub">În română: {ro}</p>
+      <p className="sub">{t('În română: {0}', [ro])}</p>
       <div className="row">
         <input
           type="text"
           autoComplete="off"
           autoCapitalize="none"
-          placeholder="Cuvântul lipsă, în engleză…"
+          placeholder={t('Cuvântul lipsă, în engleză…')}
           style={{ flex: '1 1 200px' }}
           value={v}
           disabled={!!fb}
           onChange={(e) => setV(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && check()}
         />
-        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>
-          Verifică
-        </button>
+        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>{t('Verifică')}</button>
       </div>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>
@@ -496,8 +479,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       add(
         'tip',
         <>
-          <b>Hai să reluăm întrebările la care n-a mers.</b> Ascultă din nou și încearcă încă o dată.
-        </>,
+          <b>{t('Hai să reluăm întrebările la care n-a mers.')}</b>{' '}{t('Ascultă din nou și încearcă încă o dată.')}</>,
       )
     add('', cur)
     ask(cur)
@@ -547,16 +529,16 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       why: string[] = [],
       body: ReactNode = null
     if (ai().available()) {
-      const th = add('tip', `${N} se gândește…`)
+      const th = add('tip', t('{0} se gândește…', [N]))
       try {
         const e = await ai().evalAnswer(l.lv, bot, text, `Topic: ${l.title}. Hint given to the learner: ${hint}`)
         score = Math.max(0, Math.min(10, Math.round(e.score)))
         if (words < D.minW) {
-          why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte.`)
+          why.push(t('La nivelul {0} răspunsul trebuie să aibă cel puțin {1} cuvinte.', [l.lv, D.minW]))
           score = Math.min(score, 6)
         }
         if (!linked) {
-          why.push('Leagă ideile cu un cuvânt ca because, so, but sau however.')
+          why.push(t('Leagă ideile cu un cuvânt ca because, so, but sau however.'))
           score = Math.min(score, 8)
         }
         const extra = [...why]
@@ -572,9 +554,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
                 ))}
               </ul>
             )}
-            <div>
-              Variantă mai bună: <mark>{e.better || model}</mark>
-            </div>
+            <div>{tx('Variantă mai bună: {0}', [<mark>{e.better || model}</mark>])}</div>
           </>
         )
       } catch {
@@ -588,15 +568,15 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       why = [...gram]
       let s = 10 - Math.min(6, gram.length * 2)
       if (words < D.minW) {
-        why.push(`La nivelul ${l.lv} răspunsul trebuie să aibă cel puțin ${D.minW} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.`)
+        why.push(t('La nivelul {0} răspunsul trebuie să aibă cel puțin {1} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.', [l.lv, D.minW]))
         s -= 3
       }
       if (!linked) {
-        why.push('La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.')
+        why.push(t('La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.'))
         s -= 2
       }
       if (!on) {
-        why.push(`Poți răspunde mai direct la întrebare. ${hint}`)
+        why.push(t('Poți răspunde mai direct la întrebare. {0}', [hint]))
         s -= 2
       }
       score = Math.max(1, s)
@@ -610,7 +590,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
             </ul>
           )}
           <div>
-            {why.length ? 'Exemplu' : 'Un alt mod de a spune'}: <mark>{model}</mark>
+            {why.length ? t('Exemplu') : t('Un alt mod de a spune')}: <mark>{model}</mark>
           </div>
         </>
       )
@@ -629,7 +609,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           <b className={'grade ' + g.cls}>
             {g.label} · {score}/10
           </b>{' '}
-          <span className="note">{redo ? 'Revenim la întrebarea asta la final.' : ok ? 'Explicațiile le primești la final.' : 'Tot n-a mers. Mai încearcă sau sari peste, dar pierzi punctele întrebării.'}</span>
+          <span className="note">{redo ? t('Revenim la întrebarea asta la final.') : ok ? t('Explicațiile le primești la final.') : t('Tot n-a mers. Mai încearcă sau sari peste, dar pierzi punctele întrebării.')}</span>
         </>,
       )
       setWait(false)
@@ -639,7 +619,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
         setStuck(true)
         return
       }
-      if (!redo) mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+      if (!redo) mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || t('Răspunsul poate fi mai complet.') })
       advance()
       return
     }
@@ -651,7 +631,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           {g.label} · {score}/10
         </b>{' '}
         {body}
-        {again && <div className="again">Mai ai o încercare: scrie din nou răspunsul, ținând cont de corecturi.</div>}
+        {again && <div className="again">{t('Mai ai o încercare: scrie din nou răspunsul, ținând cont de corecturi.')}</div>}
       </>,
     )
     setWait(false)
@@ -662,7 +642,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       return
     }
     const ok = score >= 5
-    mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+    mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || t('Răspunsul poate fi mai complet.') })
     advance()
   }
   const sendRef = useRef(send)
@@ -671,26 +651,22 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
 
   return (
     <>
-      <span className="tag">Conversație cu {N} · subiect: {l.title}</span>
+      <span className="tag">{t('Conversație cu {0} · subiect: {1}', [N, l.title])}</span>
       {d.supported && !done && (
-        <label className="showtxt" style={{ margin: '6px 0' }}>
-          <input type="checkbox" checked={auto} onChange={toggleAuto} /> Conversație vocală: {N} vorbește, tu răspunzi, microfonul pornește singur
-        </label>
+        <label className="showtxt" style={{ margin: '6px 0' }}>{tx('{0} Conversație vocală: {1} vorbește, tu răspunzi, microfonul pornește singur', [<input type="checkbox" checked={auto} onChange={toggleAuto} />, N])}</label>
       )}
       <div className="chat">
         {msgs.map((m) =>
           typeof m.node === 'number' ? (
             <div key={m.id} className="msg">
               <b>{N}:</b> {turns[m.node][0]}{' '}
-              <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(turns[m.node as number][0], D.rate)}>
+              <button className="ghost tiny" aria-label={t('Ascultă')} onClick={() => say(turns[m.node as number][0], D.rate)}>
                 ▶
               </button>
               {D.hint === 'show' || hints[m.node] ? (
                 <span className="hint">{turns[m.node][1]}</span>
               ) : (
-                <button className="ghost tiny" onClick={() => setHints({ ...hints, [m.node as number]: true })}>
-                  Indiciu
-                </button>
+                <button className="ghost tiny" onClick={() => setHints({ ...hints, [m.node as number]: true })}>{t('Indiciu')}</button>
               )}
             </div>
           ) : (
@@ -704,13 +680,13 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       </div>
       {done && report.current.length > 0 && (
         <div className="fb ok">
-          <b>Feedback de la {N}</b>
+          <b>{t('Feedback de la {0}', [N])}</b>
           {report.current.map((r, i) => (
             <div key={i} className="repitem">
               <p>
                 <b>{N}:</b> {r.bot}
                 <br />
-                <b>Tu:</b> {r.text}
+                <b>{t('Tu:')}</b> {r.text}
               </p>
               {r.body}
             </div>
@@ -725,33 +701,25 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
               setStuck(false)
               ask(cur)
             }}
-          >
-            ↻ Mai încerc o dată
-          </button>
+          >{t('↻ Mai încerc o dată')}</button>
           <button
             className="ghost"
             onClick={() => {
               const [bot, , , model] = turns[cur]
-              mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
+              mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || t('Răspunsul poate fi mai complet.') })
               setStuck(false)
               advance()
             }}
-          >
-            Sari peste (pierzi punctele)
-          </button>
+          >{t('Sari peste (pierzi punctele)')}</button>
         </div>
       )}
       {autoOn && !done && !stuck && (
         <div className="row">
           {listening ? (
-            <button className="go big3d" onClick={() => d.stop()}>
-              ■ Am terminat
-            </button>
+            <button className="go big3d" onClick={() => d.stop()}>{t('■ Am terminat')}</button>
           ) : (
             !wait && (
-              <button className="go" onClick={listen}>
-                ● Vorbește
-              </button>
+              <button className="go" onClick={listen}>{t('● Vorbește')}</button>
             )
           )}
           <button
@@ -762,26 +730,20 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
               d.stop()
               ask(cur)
             }}
-          >
-            ↻ Repetă întrebarea
-          </button>
-          <button className="ghost" onClick={toggleAuto}>
-            ⏸ Pauză (scriu eu)
-          </button>
+          >{t('↻ Repetă întrebarea')}</button>
+          <button className="ghost" onClick={toggleAuto}>{t('⏸ Pauză (scriu eu)')}</button>
         </div>
       )}
       {autoOn && !done && d.error && <p className="micnote err">{d.error}</p>}
       <div className="row">
         {done ? (
-          <button className="go" autoFocus onClick={next}>
-            Termină lecția
-          </button>
+          <button className="go" autoFocus onClick={next}>{t('Termină lecția')}</button>
         ) : autoOn ? null : (
           <>
             <input
               type="text"
               autoComplete="off"
-              placeholder="Scrie sau spune răspunsul în engleză…"
+              placeholder={t('Scrie sau spune răspunsul în engleză…')}
               style={{ flex: '1 1 220px' }}
               value={v}
               onChange={(e) => setV(e.target.value)}
@@ -789,7 +751,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
             />
             <MicButton value={v} onChange={setV} onUsed={() => (run.voice = true)} />
             <button className="go" disabled={wait} onClick={() => send()}>
-              {retry ? 'Încearcă din nou' : 'Trimite'}
+              {retry ? t('Încearcă din nou') : t('Trimite')}
             </button>
             {retry && (
               <button
@@ -797,12 +759,10 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
                 disabled={wait}
                 onClick={() => {
                   const [bot, , , model] = turns[cur]
-                  mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
+                  mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || t('Răspunsul poate fi mai complet.') })
                   advance()
                 }}
-              >
-                Treci mai departe
-              </button>
+              >{t('Treci mai departe')}</button>
             )}
           </>
         )}
@@ -827,25 +787,23 @@ export function SrsStep({ step, mark, next }: StepProps) {
     v.due = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
     S.srs[en] = v
   }
-  const later = (ok: boolean) => (ok ? `Revine peste ${IV[v.b]} ${IV[v.b] === 1 ? 'zi' : 'zile'}.` : '')
+  const later = (ok: boolean) => (ok ? t('Revine peste {0} {1}.', [IV[v.b], IV[v.b] === 1 ? t('zi') : t('zile')]) : '')
   useEffect(() => {
     if (mc) say(en)
   }, [en, mc])
   if (mc)
     return (
       <>
-        <span className="tag">Recapitulare · ce înseamnă?</span>
+        <span className="tag">{t('Recapitulare · ce înseamnă?')}</span>
         <FlipWord front={en} back={ro} flipped={!!fb} />
-        <button className="say" onClick={() => say(en)}>
-          ▶ Ascultă
-        </button>
+        <button className="say" onClick={() => say(en)}>{t('▶ Ascultă')}</button>
         <Options
           two
           options={opts}
           correct={ro}
           onDone={(ok, y) => {
             upd(ok)
-            mark(ok, { q: `Ce înseamnă „${en}”?`, your: y, right: ro, why: '' })
+            mark(ok, { q: t('Ce înseamnă „{0}”?', [en]), your: y, right: ro, why: '' })
             setFb({
               ok,
               body: (
@@ -853,7 +811,7 @@ export function SrsStep({ step, mark, next }: StepProps) {
                   <mark>{en}</mark> = {ro}
                 </>
               ),
-              why: ok ? later(true) : 'Îl repetăm mâine, ca să se fixeze.',
+              why: ok ? later(true) : t('Îl repetăm mâine, ca să se fixeze.'),
             })
           }}
         />
@@ -867,7 +825,7 @@ export function SrsStep({ step, mark, next }: StepProps) {
       ok = y === r || (lev(y, r) === 1 && r.length > 4)
     say(en)
     upd(ok)
-    mark(ok, { q: `Scrie: „${ro}”`, your: val, right: en, why: '' })
+    mark(ok, { q: t('Scrie: „{0}”', [ro]), your: val, right: en, why: '' })
     setFb({
       ok,
       body: (
@@ -875,28 +833,26 @@ export function SrsStep({ step, mark, next }: StepProps) {
           {ro} = <mark>{en}</mark>
         </>
       ),
-      why: ok ? later(true) : `Corect era „${en}”. Îl repetăm mâine.`,
+      why: ok ? later(true) : t('Corect era „{0}”. Îl repetăm mâine.', [en]),
     })
   }
   return (
     <>
-      <span className="tag">Recapitulare · scrie în engleză</span>
+      <span className="tag">{t('Recapitulare · scrie în engleză')}</span>
       <div className="big">{ro}</div>
       <input
         type="text"
         autoFocus
         autoComplete="off"
         autoCapitalize="off"
-        placeholder="Scrie cuvântul…"
+        placeholder={t('Scrie cuvântul…')}
         value={val}
         disabled={!!fb}
         onChange={(e) => setVal(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && check()}
       />
       <div className="row">
-        <button className="go" disabled={!!fb} onClick={check}>
-          Verifică
-        </button>
+        <button className="go" disabled={!!fb} onClick={check}>{t('Verifică')}</button>
       </div>
       {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
     </>

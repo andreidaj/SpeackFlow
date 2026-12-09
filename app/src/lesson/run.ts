@@ -5,6 +5,7 @@ import { getS, save } from '../state/store'
 import type { Score } from '../state/types'
 import { MIN, pct, shuffle, today, tot } from '../lib/util'
 import { micSupported } from '../lib/speech'
+import { t } from '../lib/i18n'
 
 export type StepT = 'word' | 'write' | 'tiles' | 'trans' | 'gap' | 'rule' | 'gram' | 'listen' | 'conv' | 'srs'
 export interface Step {
@@ -96,7 +97,7 @@ export function buildSrs(): Run | null {
   if (!due.length) return null
   return base(
     'srs',
-    'Recapitulare cuvinte',
+    t('Recapitulare cuvinte'),
     S.level!,
     due.map(([e]) => ({ t: 'srs', w: [e, S.learned[e]], sec: 'Cuvinte', lid: '' })),
   )
@@ -110,7 +111,7 @@ export function buildReview(): Run | null {
   if (!items.length) return null
   return base(
     'review',
-    'Repetă greșelile',
+    t('Repetă greșelile'),
     getS().level!,
     items.map((m) => {
       const key = m.t === 'word' || m.t === 'write' ? 'w' : m.t === 'tiles' || m.t === 'trans' || m.t === 'gap' ? 's' : 'q'

@@ -6,6 +6,7 @@ import { confetti } from '../lib/fx'
 import { toast } from '../ui/toast'
 import { getS, save } from './store'
 import type { Mistake, State } from './types'
+import { t } from '../lib/i18n'
 
 /* ---------- XP, insigne, clasament ---------- */
 let onXP: (() => void) | null = null
@@ -59,7 +60,7 @@ export function checkBadges() {
       () =>
         toast(
           <>
-            <b>Insignă nouă!</b> {b.name}
+            <b>{t('Insignă nouă!')}</b> {t(b.name)}
           </>,
           'badge',
         ),
@@ -155,7 +156,7 @@ export function levelProgress(lv: Level) {
 /** Textul scurt cu ce trebuie făcut ca să treci de nivel. */
 export function levelRule(lv: Level) {
   const st = levelStat(lv)
-  return `termină toate cele ${st.avail} lecții (${st.done}/${st.avail}) sau fă ${st.half} dintre ele cu 100% (${st.perfect}/${st.half})`
+  return t('termină toate cele {0} lecții ({1}/{2}) sau fă {3} dintre ele cu 100% ({4}/{5})', [st.avail, st.done, st.avail, st.half, st.perfect, st.half])
 }
 
 /** După o lecție: dacă nivelul curent e gata și e cel mai înalt deblocat, urci la următorul. */

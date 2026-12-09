@@ -5,6 +5,7 @@ import { today } from '../lib/util'
 import { Evo, Icon } from './common'
 import { Toasts } from './toast'
 import { Scene } from './Scene'
+import { t, tx } from '../lib/i18n'
 
 export const MENU: [string, string, string][] = [
   ['acasa', 'Acasă', '/'],
@@ -54,10 +55,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <i>SF</i>SpeakFlow
           </div>
           <nav id="sidenav">
-            {MENU.map(([key, t, p]) => (
+            {MENU.map(([key, lbl, p]) => (
               <button key={key} className={k === key ? 'on' : ''} onClick={() => go(p)}>
                 <Icon k={key} />
-                <span>{t}</span>
+                <span>{t(lbl)}</span>
               </button>
             ))}
           </nav>
@@ -65,10 +66,8 @@ export function Shell({ children }: { children: ReactNode }) {
             {on && (
               <>
                 <div className="goalline">
-                  <span>Azi</span>
-                  <b>
-                    {tm} / {S.mins} min
-                  </b>
+                  <span>{t('Azi')}</span>
+                  <b>{tx('{0} / {1} min', [tm, S.mins])}</b>
                 </div>
                 <div className="bar">
                   <i style={{ width: Math.min(100, (tm / (S.mins || 10)) * 100) + '%' }} />
@@ -81,10 +80,10 @@ export function Shell({ children }: { children: ReactNode }) {
               <>
                 <span className="av">{ini}</span>
                 <span className="un">
-                  <b>{account.mode === 'cloud' ? account.name || 'Contul tău' : 'Fără cont'}</b>
+                  <b>{account.mode === 'cloud' ? account.name || t('Contul tău') : t('Fără cont')}</b>
                   <small>
                     <Evo small />
-                    {account.mode === 'cloud' ? 'salvat în cont' : 'doar pe acest dispozitiv'}
+                    {account.mode === 'cloud' ? t('salvat în cont') : t('doar pe acest dispozitiv')}
                   </small>
                 </span>
               </>
@@ -97,25 +96,25 @@ export function Shell({ children }: { children: ReactNode }) {
         <Toasts />
         <div id="sheet" hidden={!sheet} onClick={(e) => (e.target as HTMLElement).id === 'sheet' && setSheet(false)}>
           <div className="sheetin glass">
-            {MENU.filter((m) => MORE.includes(m[0])).map(([key, t, p]) => (
+            {MENU.filter((m) => MORE.includes(m[0])).map(([key, lbl, p]) => (
               <button key={key} onClick={() => go(p)}>
                 <Icon k={key} s={24} />
-                <span>{t}</span>
+                <span>{t(lbl)}</span>
               </button>
             ))}
           </div>
         </div>
       </div>
       <nav className="tabbar" id="tabbar">
-        {MENU.slice(0, 4).map(([key, t, p]) => (
+        {MENU.slice(0, 4).map(([key, lbl, p]) => (
           <button key={key} className={k === key ? 'on' : ''} onClick={() => go(p)}>
             <Icon k={key} />
-            <span>{t}</span>
+            <span>{t(lbl)}</span>
           </button>
         ))}
         <button id="more" className={MORE.includes(k) ? 'on' : ''} onClick={() => setSheet(true)}>
           <Icon k="mai" />
-          <span>Mai mult</span>
+          <span>{t('Mai mult')}</span>
         </button>
       </nav>
     </>

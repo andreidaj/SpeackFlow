@@ -8,6 +8,7 @@ import { pct, tot } from '../lib/util'
 import { deleteAccount, logout } from '../account'
 import { isUnlocked } from '../state/logic'
 import { getPalette, PALETTES, setPalette } from '../lib/theme'
+import { t as tr } from '../lib/i18n'
 
 export function Profile() {
   usePaint('var(--p6)')
@@ -27,86 +28,80 @@ export function Profile() {
   return (
     <>
       <header className="phead">
-        <h1 className="mega sm">Profil</h1>
+        <h1 className="mega sm">{tr('Profil')}</h1>
       </header>
       <div className="glass prof tilt">
         <span className="av xl">{((account.name || 'T').trim()[0] || 'T').toUpperCase()}</span>
         <div>
-          <b>{cloud ? account.name || 'Contul tău' : 'Fără cont'}</b>
+          <b>{cloud ? account.name || tr('Contul tău') : tr('Fără cont')}</b>
           <span>
             <Evo />
-            {cloud ? 'progres salvat în cont' : 'progres salvat doar pe acest dispozitiv'}
+            {cloud ? tr('progres salvat în cont') : tr('progres salvat doar pe acest dispozitiv')}
           </span>
         </div>
       </div>
       <div className="kpis">
         <div>
           <b>{ss.length}</b>
-          <span>sesiuni</span>
+          <span>{tr('sesiuni')}</span>
         </div>
         <div>
           <b>{ss.length ? pct(t) + '%' : '–'}</b>
-          <span>răspunsuri corecte</span>
+          <span>{tr('răspunsuri corecte')}</span>
         </div>
         <div>
           <b>{Object.keys(S.learned).length}</b>
-          <span>cuvinte</span>
+          <span>{tr('cuvinte')}</span>
         </div>
         <div>
           <b>
             {Object.keys(S.badges).length}/{content().badges.length}
           </b>
-          <span>insigne</span>
+          <span>{tr('insigne')}</span>
         </div>
       </div>
       <div className="glass setcard">
-        <h3>Insignele tale</h3>
+        <h3>{tr('Insignele tale')}</h3>
         <BadgeGrid />
       </div>
       <BotNameCard />
       <div className="glass setcard">
-        <h3>Interesele tale</h3>
-        <p className="sub">{S.interests.length ? S.interests.join(' · ') : 'Nu ai ales încă.'}</p>
+        <h3>{tr('Interesele tale')}</h3>
+        <p className="sub">{S.interests.length ? S.interests.map((x) => tr(x)).join(' · ') : tr('Nu ai ales încă.')}</p>
         <div className="row">
-          <button className="glassbtn" onClick={() => nav('/profil/interese')}>
-            Schimbă interesele
-          </button>
+          <button className="glassbtn" onClick={() => nav('/profil/interese')}>{tr('Schimbă interesele')}</button>
         </div>
       </div>
       <div className="glass setcard">
-        <h3>Nivelul tău</h3>
-        <p className="sub">Poți coborî oricând. Un nivel mai sus se deblochează când termini nivelul de dinainte (toate lecțiile sau mai mult de jumătate cu 100%), sau din testul de nivel.</p>
+        <h3>{tr('Nivelul tău')}</h3>
+        <p className="sub">{tr('Poți coborî oricând. Un nivel mai sus se deblochează când termini nivelul de dinainte (toate lecțiile sau mai mult de jumătate cu 100%), sau din testul de nivel.')}</p>
         <div className="chips">
           {ORDER.map((l) => (
             <button
               key={l}
               className={`chip${l === S.level ? ' sel' : ''}`}
               disabled={!isUnlocked(l)}
-              title={isUnlocked(l) ? '' : 'Se deblochează când termini nivelul de dinainte'}
+              title={isUnlocked(l) ? '' : tr('Se deblochează când termini nivelul de dinainte')}
               onClick={() => update((s) => (s.level = l))}
             >
               {isUnlocked(l) ? '' : '🔒 '}
-              {l} · {content().levels[l][0]}
+              {l} · {tr(content().levels[l][0])}
             </button>
           ))}
-          <button className="chip" onClick={() => nav('/profil/test')}>
-            Refă testul de nivel
-          </button>
+          <button className="chip" onClick={() => nav('/profil/test')}>{tr('Refă testul de nivel')}</button>
         </div>
       </div>
       <div className="glass setcard">
-        <h3>Timp pe zi</h3>
+        <h3>{tr('Timp pe zi')}</h3>
         <div className="chips">
           {[5, 10, 15, 20].map((m) => (
-            <button key={m} className={`chip${m === S.mins ? ' sel' : ''}`} onClick={() => update((s) => (s.mins = m))}>
-              {m} minute
-            </button>
+            <button key={m} className={`chip${m === S.mins ? ' sel' : ''}`} onClick={() => update((s) => (s.mins = m))}>{tr('{0} minute', [m])}</button>
           ))}
         </div>
       </div>
       <div className="glass setcard">
-        <h3>Culori</h3>
-        <p className="sub">Alege tema care îți place. Se schimbă imediat.</p>
+        <h3>{tr('Culori')}</h3>
+        <p className="sub">{tr('Alege tema care îți place. Se schimbă imediat.')}</p>
         <div className="palettes">
           {PALETTES.map((p) => (
             <button
@@ -124,15 +119,15 @@ export function Profile() {
                   <i key={d} style={{ background: d }} />
                 ))}
               </span>
-              <b>{p.name}</b>
-              <small>{p.desc}</small>
+              <b>{tr(p.name)}</b>
+              <small>{tr(p.desc)}</small>
             </button>
           ))}
         </div>
       </div>
       <div className="glass setcard">
-        <h3>Cont</h3>
-        <p className="sub">{cloud ? 'Când ieși, progresul rămâne salvat în cont.' : 'Fără cont, progresul e doar în acest browser.'}</p>
+        <h3>{tr('Cont')}</h3>
+        <p className="sub">{cloud ? tr('Când ieși, progresul rămâne salvat în cont.') : tr('Fără cont, progresul e doar în acest browser.')}</p>
         <div className="row">
           <button
             className="glassbtn danger"
@@ -140,13 +135,11 @@ export function Profile() {
               await logout()
               nav('/intra')
             }}
-          >
-            Ieși din cont
-          </button>
+          >{tr('Ieși din cont')}</button>
         </div>
         {cloud && (
           <>
-            <p className="sub">Poți șterge oricând contul și tot progresul salvat. Nu se mai poate recupera.</p>
+            <p className="sub">{tr('Poți șterge oricând contul și tot progresul salvat. Nu se mai poate recupera.')}</p>
             <div className="row">
               {del === 'ask' || del === 'busy' ? (
                 <>
@@ -162,20 +155,14 @@ export function Profile() {
                         setDel('err')
                       }
                     }}
-                  >
-                    Da, șterge definitiv
-                  </button>
-                  <button className="ghost" onClick={() => setDel('')}>
-                    Renunță
-                  </button>
+                  >{tr('Da, șterge definitiv')}</button>
+                  <button className="ghost" onClick={() => setDel('')}>{tr('Renunță')}</button>
                 </>
               ) : (
-                <button className="ghost danger" onClick={() => setDel('ask')}>
-                  Șterge contul
-                </button>
+                <button className="ghost danger" onClick={() => setDel('ask')}>{tr('Șterge contul')}</button>
               )}
             </div>
-            {del === 'err' && <p className="note">Nu am putut șterge contul acum. Încearcă din nou mai târziu.</p>}
+            {del === 'err' && <p className="note">{tr('Nu am putut șterge contul acum. Încearcă din nou mai târziu.')}</p>}
           </>
         )}
       </div>
@@ -196,8 +183,8 @@ function BotNameCard() {
   }
   return (
     <div className="glass setcard">
-      <h3>Asistentul tău</h3>
-      <p className="sub">Dă-i ce nume vrei. Așa îl vei vedea în lecții, în conversații și la corectări, și așa se va prezenta.</p>
+      <h3>{tr('Asistentul tău')}</h3>
+      <p className="sub">{tr('Dă-i ce nume vrei. Așa îl vei vedea în lecții, în conversații și la corectări, și așa se va prezenta.')}</p>
       <div className="row">
         <input
           type="text"
@@ -213,7 +200,7 @@ function BotNameCard() {
           onKeyDown={(e) => e.key === 'Enter' && save()}
         />
         <button className="go" onClick={save}>
-          {saved ? '✓ Salvat' : 'Salvează'}
+          {saved ? tr('✓ Salvat') : tr('Salvează')}
         </button>
       </div>
     </div>

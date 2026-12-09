@@ -1,3 +1,4 @@
+import { t } from './i18n'
 /** Curăță textul primit de la Claude: fără caractere care ar putea strica pagina. */
 export const clean = (s: unknown) =>
   String(s ?? '')
@@ -107,9 +108,9 @@ const SPELL: Record<string, string> = {
 /** Verificări simple pentru greșelile tipice ale românilor, când Claude nu e disponibil. */
 export function grammarCheck(v: string) {
   const low = v.toLowerCase(),
-    out = RULES.filter(([r]) => r.test(low)).map((r) => r[1])
-  if (/(^|[\s,.])i(\s|'|$)/.test(v)) out.push('„I” (eu) se scrie mereu cu literă mare.')
-  for (const w of low.match(/[a-z]+/g) ?? []) if (SPELL[w]) out.push(`„${w}” se scrie „${SPELL[w]}”.`)
+    out = RULES.filter(([r]) => r.test(low)).map((r) => t(r[1]))
+  if (/(^|[\s,.])i(\s|'|$)/.test(v)) out.push(t('„I” (eu) se scrie mereu cu literă mare.'))
+  for (const w of low.match(/[a-z]+/g) ?? []) if (SPELL[w]) out.push(t('„{0}” se scrie „{1}”.', [w, SPELL[w]]))
   return [...new Set(out)]
 }
 
@@ -131,10 +132,10 @@ export const IV = [1, 3, 7, 14, 30, 60]
 
 /** Nota pentru un răspuns liber, după scorul 0-10. */
 export function gradeOf(score: number): { label: string; cls: string } {
-  if (score >= 9) return { label: 'Excelent', cls: 'g4' }
-  if (score >= 7) return { label: 'Foarte bine', cls: 'g3' }
-  if (score >= 5) return { label: 'Bine', cls: 'g2' }
-  return { label: 'Rău', cls: 'g1' }
+  if (score >= 9) return { label: t('Excelent'), cls: 'g4' }
+  if (score >= 7) return { label: t('Foarte bine'), cls: 'g3' }
+  if (score >= 5) return { label: t('Bine'), cls: 'g2' }
+  return { label: t('Rău'), cls: 'g1' }
 }
 
 const QW = /^(what|where|when|why|who|whom|whose|how|which|do|does|did|are|is|am|was|were|can|could|would|will|shall|should|have|has|had|may|might)\b/i

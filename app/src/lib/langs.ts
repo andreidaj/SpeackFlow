@@ -15,7 +15,7 @@ export interface LangInfo {
 }
 export const LANGS: LangInfo[] = [
   { code: 'ro', name: 'Română', flag: '🇷🇴', voice: 'ro-RO', ui: true, known: true, learn: false },
-  { code: 'en', name: 'English', flag: '🇬🇧', voice: 'en-US', ui: false, known: false, learn: true },
+  { code: 'en', name: 'English', flag: '🇬🇧', voice: 'en-US', ui: true, known: false, learn: true },
   { code: 'es', name: 'Español', flag: '🇪🇸', voice: 'es-ES', ui: false, known: false, learn: false },
   { code: 'it', name: 'Italiano', flag: '🇮🇹', voice: 'it-IT', ui: false, known: false, learn: false },
   { code: 'de', name: 'Deutsch', flag: '🇩🇪', voice: 'de-DE', ui: false, known: false, learn: false },

@@ -8,6 +8,7 @@ import { levelProgress } from '../state/logic'
 import { ORDER, type Level } from '../content/types'
 import type { Mistake } from '../state/types'
 import { quotaSubscribe, refreshQuota, type Quota as Q } from '../ai'
+import { t, tx } from '../lib/i18n'
 
 const ICON: Record<string, ReactNode> = {
   acasa: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -101,7 +102,7 @@ export const Ring = ({ p, c, big, small }: { p: number; c: string; big: ReactNod
 )
 
 export const Stars = ({ n }: { n: number }) => (
-  <span className="stars" aria-label={`${n} din 3 stele`}>
+  <span className="stars" aria-label={t('{0} din 3 stele', [n])}>
     {[1, 2, 3].map((i) => (
       <i key={i} className={i <= n ? 'on' : ''}>
         ★
@@ -175,13 +176,13 @@ export function FlipWord({ front, back, flipped }: { front: string; back: string
 }
 
 /** Caseta „Corect! / Nu chiar.” cu explicația „De ce?” și butonul Continuă. */
-export function Feedback({ ok, children, why, onNext, nextLabel = 'Continuă' }: { ok: boolean; children?: ReactNode; why?: ReactNode; onNext?: () => void; nextLabel?: string }) {
+export function Feedback({ ok, children, why, onNext, nextLabel = t('Continuă') }: { ok: boolean; children?: ReactNode; why?: ReactNode; onNext?: () => void; nextLabel?: string }) {
   return (
     <div className={`fb ${ok ? 'ok' : 'no'}`}>
-      <b>{ok ? 'Corect!' : 'Nu chiar.'}</b> {children}
+      <b>{ok ? t('Corect!') : t('Nu chiar.')}</b> {children}
       {why ? (
         <p className="why">
-          <b>De ce?</b> {why}
+          <b>{t('De ce?')}</b> {why}
         </p>
       ) : null}
       {onNext && (
@@ -215,10 +216,10 @@ export const FixList = ({ fx }: { fx: Fix[] }) => (
 export const ErrCard = ({ m }: { m: Partial<Mistake> & { q: string; your: string; right: string; why: string } }) => (
   <div className="err">
     <span className="tag">
-      {m.sec || 'Greșeală'}
+      {m.sec ? t(m.sec) : t('Greșeală')}
       {m.topic ? ' · ' + m.topic : ''}
-      {m.n && m.n > 1 ? ` · greșit de ${m.n} ori` : ''}
-      {m.fixed ? ' · corectat' : ''}
+      {m.n && m.n > 1 ? t(' · greșit de {0} ori', [m.n]) : ''}
+      {m.fixed ? t(' · corectat') : ''}
     </span>
     <p className="eq">{m.q}</p>
     <p>
@@ -226,7 +227,7 @@ export const ErrCard = ({ m }: { m: Partial<Mistake> & { q: string; your: string
     </p>
     {m.why ? (
       <p className="why">
-        <b>De ce?</b> {m.why}
+        <b>{t('De ce?')}</b> {m.why}
       </p>
     ) : null}
   </div>
@@ -241,8 +242,8 @@ export function BadgeGrid() {
         return (
           <div key={b.id} className={`badge${g ? ' got' : ''}`}>
             <i>{g ? '★' : '?'}</i>
-            <b>{b.name}</b>
-            <span>{b.desc}</span>
+            <b>{t(b.name)}</b>
+            <span>{t(b.desc)}</span>
           </div>
         )
       })}
@@ -278,7 +279,7 @@ export function MicButton({ value, onChange, onUsed }: { value: string; onChange
           )
         }}
       >
-        {d.on ? '■ Oprește' : '● Vorbește'}
+        {d.on ? t('■ Oprește') : t('● Vorbește')}
       </button>
       <MicNote d={d} />
     </>
@@ -287,20 +288,20 @@ export function MicButton({ value, onChange, onUsed }: { value: string; onChange
 
 /** Mesajul de sub microfon: „Te ascult…” sau de ce nu merge. */
 export function MicNote({ d }: { d: { on: boolean; error: string } }) {
-  if (d.on) return <p className="micnote on">Te ascult… vorbește în engleză, apoi apasă Oprește.</p>
+  if (d.on) return <p className="micnote on">{t('Te ascult… vorbește în engleză, apoi apasă Oprește.')}</p>
   if (d.error) return <p className="micnote err" role="alert">{d.error}</p>
   return null
 }
 
 export const Loading = ({ title, sub, progress }: { title: string; sub: string; progress?: number }) => (
   <div className="card load">
-    <span className="tag">Se pregătește</span>
+    <span className="tag">{t('Se pregătește')}</span>
     <div className="mid">{title}</div>
     <p className="sub">{sub}</p>
     <div className="bar">
       <i style={{ width: (progress ?? 30) + '%' }} />
     </div>
-    <p className="note">Se scrie conținutul…</p>
+    <p className="note">{t('Se scrie conținutul…')}</p>
   </div>
 )
 
@@ -313,7 +314,7 @@ export function GramMoreBox({ lessonId }: { lessonId: string }) {
   return (
     <div className="gmore">
       <button className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? 'Ascunde' : 'Vezi mai mult'} <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+        {open ? t('Ascunde') : t('Vezi mai mult')} <span aria-hidden="true">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
         <div className="gmore-in">
@@ -330,7 +331,7 @@ export function GramMoreBox({ lessonId }: { lessonId: string }) {
               </thead>
               <tbody>
                 {g.rows.map((r) => (
-                  <tr key={r.join('|')} tabIndex={0} title="Apasă ca să auzi" onClick={() => say(g.speak.map((i) => r[i]).join(', '), 0.85)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(g.speak.map((i) => r[i]).join(', '), 0.85) } }}>
+                  <tr key={r.join('|')} tabIndex={0} title={t('Apasă ca să auzi')} onClick={() => say(g.speak.map((i) => r[i]).join(', '), 0.85)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(g.speak.map((i) => r[i]).join(', '), 0.85) } }}>
                     {r.map((c, i) => (
                       <td key={i} className={i === 0 ? 'b' : ''}>
                         {c}
@@ -365,22 +366,19 @@ export function Quota({ talk, both }: { talk?: boolean; both?: boolean }) {
     return (
       <p className={`quota${q.talksLeft ? '' : ' none'}`}>
         {q.talksLeft ? (
-          <>
-            Mai ai <b>{q.talksLeft}</b> din {q.talkLimit} conversații față în față azi (și {q.left} din {q.limit} folosiri în total).
-          </>
+          <>{tx('Mai ai {0} din {1} conversații față în față azi (și {2} din {3} folosiri în total).', [<b>{q.talksLeft}</b>, q.talkLimit, q.left, q.limit])}</>
         ) : (
-          <>Ai făcut azi cele {q.talkLimit} conversații față în față. Revino mâine; mai ai {q.left} folosiri pentru scenarii, articole și analize.</>
+          <>{t('Ai făcut azi cele {0} conversații față în față. Revino mâine; mai ai {1} folosiri pentru scenarii, articole și analize.', [q.talkLimit, q.left])}</>
         )}
       </p>
     )
   return (
     <p className={`quota${q.left ? '' : ' none'}`}>
       {q.left ? (
-        <>
-          Mai ai <b>{q.left}</b> din {q.limit} folosiri azi. O conversație, un scenariu, un articol sau o analiză = 1 folosire.{both && <> Conversații față în față rămase: <b>{Math.min(q.talksLeft, q.left)}</b> din {q.talkLimit}.</>}
+        <>{t('Mai ai')}{' '}<b>{q.left}</b>{' '}{t('din')}{' '}{q.limit}{' '}{t('folosiri azi. O conversație, un scenariu, un articol sau o analiză = 1 folosire.')}{both && <>{tx('Conversații față în față rămase: {0} din {1}.', [<b>{Math.min(q.talksLeft, q.left)}</b>, q.talkLimit])}</>}
         </>
       ) : (
-        <>Ai folosit cele {q.limit} folosiri de azi. Revino mâine; lecțiile și exercițiile merg în continuare.</>
+        <>{t('Ai folosit cele {0} folosiri de azi. Revino mâine; lecțiile și exercițiile merg în continuare.', [q.limit])}</>
       )}
     </p>
   )
@@ -394,7 +392,7 @@ export function Evo({ small }: { small?: boolean }) {
     ni = ORDER[i + 1],
     p = ni ? levelProgress(lv) : 100
   return (
-    <span className={`evo${small ? ' sm' : ''}`} title={ni ? `Spre ${ni}: ${p}%` : 'Cel mai înalt nivel'}>
+    <span className={`evo${small ? ' sm' : ''}`} title={ni ? t('Spre {0}: {1}%', [ni, p]) : t('Cel mai înalt nivel')}>
       <span className="evolab">{ni ? `${lv} → ${ni}` : lv}</span>
       <span className="bar" style={{ '--sc': 'var(--p2)' } as React.CSSProperties}>
         <i style={{ width: Math.max(4, p) + '%' }} />
