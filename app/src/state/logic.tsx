@@ -184,6 +184,25 @@ export const botName = () => (getS().aiName || '').trim() || 'Max'
 /** Replicile scrise în lecții folosesc „Max”; le arătăm cu numele ales. */
 export const withBot = (t: string) => t.replace(/\bMax\b/g, botName())
 
+/* ---------- vieți ---------- */
+export const MAX_LIVES = 5
+export const LIFE_MS = 60 * 60 * 1000
+/** Viețile de acum și când revine următoarea. Fiecare viață pierdută revine după o oră. */
+export function lives() {
+  const now = Date.now(),
+    lost = (getS().lostLives || []).filter((t) => t > now - LIFE_MS).sort((a, b) => a - b)
+  const n = Math.max(0, MAX_LIVES - lost.length)
+  return { n, nextAt: lost.length ? lost[0] + LIFE_MS : 0 }
+}
+/** O greșeală într-o lecție costă o viață. */
+export function loseLife() {
+  const S = getS(),
+    now = Date.now()
+  S.lostLives = [...(S.lostLives || []).filter((t) => t > now - LIFE_MS), now].slice(-MAX_LIVES)
+  save()
+  return lives().n
+}
+
 export function nextLesson() {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === S.level)

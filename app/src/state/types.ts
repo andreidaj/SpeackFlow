@@ -52,6 +52,8 @@ export interface State {
   aiName?: string
   /** lecțiile create de asistent doar pentru acest cont, după id-ul din catalog */
   myLessons?: Record<string, Lesson>
+  /** când s-a pierdut fiecare viață (ms); o viață revine după o oră */
+  lostLives?: number[]
   /** conversații față în față terminate */
   talk: number
   scen: number

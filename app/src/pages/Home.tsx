@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
-import { addXP, challengeToday, checkBadges, levelProgress, levelStat, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
+import { addXP, challengeToday, checkBadges, levelProgress, levelStat, lives, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
+import { Hearts } from '../lesson/Player'
 import { Cube, Evo, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
 import { LVC, today } from '../lib/util'
 
@@ -65,7 +66,7 @@ export function Home() {
       <section className="hero glass">
         <div className="hcopy">
           <span className="tag">
-            {first ? 'Salut, ' + first + '!' : 'Salut!'} · nivel {lv}
+            {first ? 'Salut, ' + first + '!' : 'Salut!'} · nivel {lv} · <Hearts n={lives().n} />
           </span>
           <h1 className="mega">
             {tm >= t ? (

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { diffOf, lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { getS } from '../state/store'
-import { isUnlocked, levelProgress, levelRule, nextLesson, unlockedLevel } from '../state/logic'
+import { isUnlocked, levelProgress, levelRule, lives, loseLife, MAX_LIVES, nextLesson, unlockedLevel } from '../state/logic'
 import { ErrCard, Stars } from '../ui/common'
 import { paint, confetti } from '../lib/fx'
 import { SC, pct, tot } from '../lib/util'
@@ -18,6 +18,7 @@ export function LessonRoute() {
   const l = lessonById(id)
   if (!l) return <NotFound />
   if (!isUnlocked(l.lv)) return <Navigate to={'/lectii/' + id} replace />
+  if (!lives().n) return <NoLives />
   return <Player key={id + sp.get('greu')} build={() => buildLesson(l, sp.get('greu') === '1')} />
 }
 export function SrsRoute() {
@@ -32,6 +33,10 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
   const [run] = useState(build)
   const [i, setI] = useState(0)
   const [res, setRes] = useState<Result | null>(null)
+  // viețile contează doar în lecții (nu la recapitulare)
+  const lessonRun = !!run && run.id !== 'srs' && run.id !== 'review'
+  const [hearts, setHearts] = useState(() => lives().n)
+  const [out, setOut] = useState(false)
   const step = run?.steps[i]
   useEffect(() => {
     if (!run) nav(empty, { replace: true })
@@ -41,11 +46,13 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
   }, [step, res])
   if (!run) return null
   if (res) return <Summary run={run} res={res} />
+  if (out) return <NoLives />
   const s = step!
   const l = lessonById(s.lid) || lessonById(nextLesson())!
   const D = run.D || diffOf(l.lv)
   const Comp = STEPS[s.t]
   const next = () => {
+    if (lessonRun && hearts <= 0) return setOut(true)
     if (i + 1 >= run.steps.length) setRes(finish(run))
     else setI(i + 1)
   }
@@ -58,15 +65,85 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
         <div className="bar">
           <i style={{ width: (i / run.steps.length) * 100 + '%' }} />
         </div>
+        {lessonRun && <Hearts n={hearts} />}
       </div>
       <div className="sec">
         {s.sec}
         {s.rec ? ' · recapitulare' : ''} · {run.title}
       </div>
       <div className="card" key={i}>
-        <Comp run={run} step={s} l={l} D={D} mark={(ok, info) => mark(run, s, ok, info)} next={next} />
+        <Comp run={run} step={s} l={l} D={D} mark={(ok, info) => {
+            mark(run, s, ok, info)
+            if (!ok && lessonRun) setHearts(loseLife())
+          }} next={next} />
       </div>
     </>
+  )
+}
+
+/** Viețile, ca inimi: pline câte ai, goale câte ai pierdut. */
+export function Hearts({ n }: { n: number }) {
+  return (
+    <span className="hearts" title={`${n} din ${MAX_LIVES} vieți`} aria-label={`${n} din ${MAX_LIVES} vieți`}>
+      {Array.from({ length: MAX_LIVES }, (_, k) => (
+        <i key={k} className={k < n ? 'on' : ''}>
+          ♥
+        </i>
+      ))}
+    </span>
+  )
+}
+
+/** Fără vieți: aștepți să se reîncarce (o viață pe oră). */
+export function NoLives() {
+  const nav = useNavigate()
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 1000)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => {
+    paint('var(--p1)')
+  }, [])
+  const { n, nextAt } = lives()
+  const left = Math.max(0, nextAt - Date.now()),
+    mm = Math.floor(left / 60000),
+    ss = Math.floor((left % 60000) / 1000)
+  return (
+    <div className="card nolives">
+      <span className="tag">Vieți</span>
+      <Hearts n={n} />
+      {n ? (
+        <>
+          <div className="big">Ai din nou {n === 1 ? 'o viață' : `${n} vieți`}!</div>
+          <div className="row">
+            <button className="go" onClick={() => nav('/lectii')}>
+              Înapoi la lecții
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="big">Ai rămas fără vieți</div>
+          <p className="sub">
+            Fiecare greșeală dintr-o lecție costă o viață, iar o viață revine după o oră. Următoarea viață vine în{' '}
+            <b>
+              {mm}:{String(ss).padStart(2, '0')}
+            </b>
+            .
+          </p>
+          <p className="sub">Până atunci poți recapitula cuvintele, care nu costă vieți.</p>
+          <div className="row">
+            <button className="go" onClick={() => nav('/exerseaza')}>
+              Recapitulează
+            </button>
+            <button className="glassbtn" onClick={() => nav('/')}>
+              Acasă
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
