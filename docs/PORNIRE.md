@@ -18,9 +18,7 @@ Ai nevoie de [Node.js](https://nodejs.org) instalat pe calculator.
    ```
 3. **Autentificarea** (Supabase → Authentication):
    - *URL Configuration*: la **Site URL** pune adresa aplicației (la început `http://localhost:5173`, apoi domeniul tău).
-   - *Providers → Email*: pornit (implicit). Utilizatorii primesc un link de intrare, fără parolă.
-   - *Providers → Google*: ai nevoie de un „OAuth client” din [Google Cloud Console](https://console.cloud.google.com/apis/credentials); Supabase îți arată exact ce adresă de redirect să pui acolo.
-
+   - *Providers → Email*: pornit, cu **Confirm email** pornit. Conturile sunt doar cu email și parolă (fără Google).
    - *Emailuri pentru utilizatori reali*: vezi [`EMAIL.md`](EMAIL.md). Ai nevoie de Resend și de domeniul tău.
 
 ## 2. Cheia pentru Claude (server)

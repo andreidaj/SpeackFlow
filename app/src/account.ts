@@ -106,12 +106,6 @@ export async function setNewPassword(password: string) {
   if (error) throw error
 }
 
-export async function signInGoogle() {
-  if (!supabase) throw new Error('no_accounts')
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } })
-  if (error) throw error
-}
-
 /** După autentificare: încarcă progresul din cont și pornește salvarea automată. */
 let entering: { uid: string; p: Promise<void> } | null = null
 function enterCloud(uid: string, fallbackName: string): Promise<void> {
@@ -171,10 +165,10 @@ export async function logout() {
   if (wasCloud) replaceState(null)
 }
 
-/** La pornire: sesiunea din cont (inclusiv după linkul din email sau Google) sau alegerea „fără cont”. */
+/** La pornire: sesiunea din cont (inclusiv după linkul din email) sau alegerea „fără cont”. */
 export async function restore() {
   if (supabase) {
-    // intrarea în cont din alt loc (link de confirmare, Google, alt tab): pornim contul
+    // intrarea în cont din alt loc (link de confirmare, alt tab): pornim contul
     supabase.auth.onAuthStateChange((ev, session) => {
       if ((ev === 'SIGNED_IN' || ev === 'PASSWORD_RECOVERY') && session?.user) {
         const u2 = session.user
