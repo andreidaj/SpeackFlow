@@ -72,11 +72,11 @@ export interface Quota {
 export type AIError = { code?: string }
 export function aiErrorMsg(e: unknown) {
   const code = (e as AIError)?.code
-  if (code === 'rate_limited') return 'Ai cerut multe lucruri de la Claude în scurt timp. Așteaptă un minut și încearcă din nou.'
-  if (code === 'daily_limit') return 'Ai folosit toate folosirile Claude de azi (conversații, scenarii, articole). Revino mâine: lecțiile, cartonașele și recapitularea merg în continuare.'
+  if (code === 'rate_limited') return 'Ai cerut multe lucruri de la asistent în scurt timp. Așteaptă un minut și încearcă din nou.'
+  if (code === 'daily_limit') return 'Ai folosit toate folosirile de azi (conversații, scenarii, articole). Revino mâine: lecțiile, cartonașele și recapitularea merg în continuare.'
   if (code === 'talk_limit') return 'Ai făcut azi toate conversațiile față în față. Revino mâine; până atunci poți încerca scenariile sau „Vorbește 60 de secunde”.'
-  if (code === 'no_claude') return 'Claude nu e disponibil acum, așa că asta nu poate fi pregătit.'
-  if (code === 'auth') return 'Ca să folosești Claude, intră în cont.'
+  if (code === 'no_claude') return 'Asistentul nu e disponibil acum, așa că asta nu poate fi pregătit.'
+  if (code === 'auth') return 'Ca să folosești asistentul, intră în cont.'
   return 'Nu am reușit de data asta. Încearcă din nou.'
 }
 

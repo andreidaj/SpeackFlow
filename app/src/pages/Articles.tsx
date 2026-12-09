@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { content, diffOf } from '../content'
 import type { Article } from '../content/types'
 import { getS, update, useApp } from '../state/store'
-import { addMist, addXP, checkBadges, srsAdd } from '../state/logic'
+import { addMist, addXP, botName, checkBadges, srsAdd } from '../state/logic'
 import { ErrCard, FixList, Loading, MicButton, Options, Quota, usePaint } from '../ui/common'
 import { dshort, pct, pick, SC, today } from '../lib/util'
 import { hush, say } from '../lib/speech'
@@ -47,7 +47,7 @@ export function Articles() {
         <span className="tag">Articol nou · nivel {S.level}</span>
         <h2 className="htitle">Despre ce vrei să citești azi?</h2>
         <p className="sub">
-          Subiectele vin din interesele tale ({S.interests.length ? S.interests.join(', ') : 'n-ai ales încă, așa că le vezi pe toate'}). Claude îți scrie un articol nou, pe nivelul tău, cu cuvintele grele traduse, 5 întrebări de înțelegere cu explicații și o întrebare la care răspunzi cu cuvintele tale.
+          Subiectele vin din interesele tale ({S.interests.length ? S.interests.join(', ') : 'n-ai ales încă, așa că le vezi pe toate'}). {botName()} îți scrie un articol nou, pe nivelul tău, cu cuvintele grele traduse, 5 întrebări de înțelegere cu explicații și o întrebare la care răspunzi cu cuvintele tale.
         </p>
         {on ? (
           <>
@@ -74,7 +74,7 @@ export function Articles() {
           </>
         ) : (
           <>
-            <p className="sub">Claude nu e disponibil acum, așa că poți citi doar articolul de exersare.</p>
+            <p className="sub">Fără cont poți citi doar articolul de exersare.</p>
             <div className="row">
               <button className="go" onClick={() => nav('/articole/citeste', { state: { article: fb } })}>
                 Citește „{fb.title}”
@@ -151,7 +151,7 @@ export function NewArticle() {
         </div>
       </div>
     )
-  return <Loading title={`Un articol nou despre „${tp}”`} sub={`Nivel ${lv}. Claude scrie articolul și întrebările, durează câteva secunde.`} progress={p} />
+  return <Loading title={`Un articol nou despre „${tp}”`} sub={`Nivel ${lv}. ${botName()} scrie articolul și întrebările, durează câteva secunde.`} progress={p} />
 }
 
 function highlight(text: string, gl: [string, string][]): ReactNode[] {
@@ -240,9 +240,9 @@ export function ReadArticle() {
   const sendOpen = async () => {
     const v = ans.trim()
     if (!v) return setOf(<p className="note">Scrie mai întâi răspunsul.</p>)
-    if (!on) return setOf(<p className="note">Salvat. Fără Claude nu îți pot corecta răspunsul acum.</p>)
+    if (!on) return setOf(<p className="note">Salvat. Fără cont nu îți pot corecta răspunsul acum.</p>)
     setSending(true)
-    setOf(<p className="note">Claude îți citește răspunsul…</p>)
+    setOf(<p className="note">{botName()} îți citește răspunsul…</p>)
     try {
       const e = await ai().evalAnswer(a.lv, a.open, v, `It is an opinion question after a text about ${a.topic}.`)
       A.current.open = e.score
@@ -377,7 +377,7 @@ export function ReadArticle() {
           {a.open}
         </p>
         <p className="sub">
-          Răspunde în engleză, în {diffOf(a.lv).minW}+ cuvinte. {on ? 'Claude îți corectează răspunsul și îți explică greșelile.' : ''}
+          Răspunde în engleză, în {diffOf(a.lv).minW}+ cuvinte. {on ? `${botName()} îți corectează răspunsul și îți explică greșelile.` : ''}
         </p>
         <textarea rows={4} placeholder="I think…" value={ans} onChange={(e) => setAns(e.target.value)} />
         <div className="row">

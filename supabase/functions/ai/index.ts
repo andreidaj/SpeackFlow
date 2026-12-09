@@ -59,6 +59,8 @@ const level = (v: unknown): Level => {
   if (!LEVELS.includes(String(v))) throw new Fail('bad_input')
   return v as Level
 }
+/** Numele ales de utilizator pentru asistent: doar litere, spații și cratimă, cel mult 24 de caractere. */
+const botName = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\p{L} -]/gu, '').trim().slice(0, 24) : '') || 'Max'
 const score10 = (v: unknown) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)))
 const bare = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim()
 // deno-lint-ignore no-explicit-any
@@ -163,7 +165,7 @@ async function handle(action: string, b: any) {
         h = history(b.history),
         topic = txt(b.topic, 300)
       if (h.length && h[h.length - 1].role !== 'user') throw new Fail('bad_input')
-      const j = await ask(SCHEMAS.turn, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic), effort: 'low' })
+      const j = await ask(SCHEMAS.turn, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic, botName(b.name)), effort: 'low' })
       return { reply: clean(j.reply, 800), fixes: h.length ? cleanFixes(j.fixes, 3) : [], tip: '' }
     }
     case 'talk-score': {
@@ -172,7 +174,7 @@ async function handle(action: string, b: any) {
         topic = txt(b.topic, 300)
       if (!h.length || h[h.length - 1].role !== 'user') throw new Fail('bad_input')
       h[h.length - 1] = { role: 'user', content: h[h.length - 1].content + talkScoreInstruction }
-      const j = await ask(SCHEMAS.speech, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic), effort: 'medium' })
+      const j = await ask(SCHEMAS.speech, [{ role: 'user', content: 'Start the conversation now.' }, ...h], { system: talkSystem(lv, topic, botName(b.name)), effort: 'medium' })
       return {
         score: score10(j.score),
         summary: clean(j.summary),

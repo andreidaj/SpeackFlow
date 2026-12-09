@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { content, lessonById } from '../content'
 import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
+import { botName, withBot } from '../state/logic'
 import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, Options, Rich } from '../ui/common'
 import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle, tidy } from '../lib/util'
 import { hush, say, useDictation } from '../lib/speech'
@@ -301,11 +302,16 @@ export function ListenStep({ step, l, D, mark, next }: StepProps) {
   )
 }
 
-/* ---------- conversația cu Max ---------- */
+/* ---------- conversația cu asistentul (implicit „Max”) ---------- */
 type Msg = { id: number; cls: '' | 'me' | 'tip'; node: ReactNode }
 export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
-  const turns = step.turns!
+  const turns = step.turns!.map((t) => [withBot(t[0]), ...t.slice(1)] as typeof t)
+  const N = botName()
   const [j, setJ] = useState(0)
+  // ordinea întrebărilor; în conversația vocală, cele greșite se reiau la final
+  const queue = useRef(turns.map((_, i) => i))
+  const firstPass = turns.length
+  const cur = queue.current[j] ?? 0
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [v, setV] = useState('')
   const [wait, setWait] = useState(false)
@@ -365,10 +371,17 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
   const ask = (k: number) => say(turns[k][0], D.rate, () => autoRef.current && alive.current && listen())
   const asked = useRef(-1)
   useEffect(() => {
-    if (j >= turns.length || asked.current === j) return
+    if (j >= queue.current.length || asked.current === j) return
     asked.current = j
-    add('', j)
-    ask(j)
+    if (j === firstPass)
+      add(
+        'tip',
+        <>
+          <b>Hai să reluăm întrebările la care n-a mers.</b> Ascultă din nou și încearcă încă o dată.
+        </>,
+      )
+    add('', cur)
+    ask(cur)
   }, [j]) // eslint-disable-line react-hooks/exhaustive-deps
   const toggleAuto = () => {
     const n = !auto
@@ -388,6 +401,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
   // câte încercări s-au folosit la întrebarea curentă (la un răspuns „Rău” primești încă o șansă)
   const [tries, setTries] = useState(0)
   const [retry, setRetry] = useState(false)
+  const [stuck, setStuck] = useState(false)
   const last = useRef({ text: '', why: '' })
   const advance = () => {
     setRetry(false)
@@ -397,11 +411,11 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
 
   const send = async (said?: string) => {
     const text = tidy(said ?? v)
-    if (!text || wait || j >= turns.length) return
+    if (!text || wait || j >= queue.current.length) return
     setV('')
     setWait(true)
     setRetry(false)
-    const [bot, hint, kw, model] = turns[j],
+    const [bot, hint, kw, model] = turns[cur],
       low = ' ' + norm(text) + ' '
     add('me', text)
     LINK.forEach((w) => {
@@ -414,7 +428,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       why: string[] = [],
       body: ReactNode = null
     if (ai().available()) {
-      const th = add('tip', 'Max se gândește…')
+      const th = add('tip', `${N} se gândește…`)
       try {
         const e = await ai().evalAnswer(l.lv, bot, text, `Topic: ${l.title}. Hint given to the learner: ${hint}`)
         score = Math.max(0, Math.min(10, Math.round(e.score)))
@@ -486,18 +500,27 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
     if (autoRef.current) {
       // conversație fluentă: doar nota acum, explicațiile la final, fără a doua încercare
       report.current.push({ bot, text, score, body })
+      const ok = score >= 5
+      // greșit prima dată: mergem mai departe, iar întrebarea se reia la final
+      const redo = !ok && j < firstPass
+      if (redo) queue.current.push(cur)
       add(
         'tip',
         <>
           <b className={'grade ' + g.cls}>
             {g.label} · {score}/10
           </b>{' '}
-          <span className="note">Explicațiile le primești la final.</span>
+          <span className="note">{redo ? 'Revenim la întrebarea asta la final.' : ok ? 'Explicațiile le primești la final.' : 'Tot n-a mers. Mai încearcă sau sari peste, dar pierzi punctele întrebării.'}</span>
         </>,
       )
       setWait(false)
-      const ok = score >= 5
-      mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+      if (!ok && !redo) {
+        // tot greșit la reluare: mai încerci sau sari peste și pierzi punctele întrebării
+        last.current = { text, why: why.join(' ') }
+        setStuck(true)
+        return
+      }
+      if (!redo) mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
       advance()
       return
     }
@@ -520,26 +543,26 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       return
     }
     const ok = score >= 5
-    mark(ok, ok ? null : { q: `Max: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
+    mark(ok, ok ? null : { q: `${N}: „${bot}”`, your: text, right: model, why: why.join(' ') || 'Răspunsul poate fi mai complet.' })
     advance()
   }
   const sendRef = useRef(send)
   sendRef.current = send
-  const done = j >= turns.length && !wait
+  const done = j >= queue.current.length && !wait
 
   return (
     <>
-      <span className="tag">Conversație cu Max · subiect: {l.title}</span>
+      <span className="tag">Conversație cu {N} · subiect: {l.title}</span>
       {d.supported && !done && (
         <label className="showtxt" style={{ margin: '6px 0' }}>
-          <input type="checkbox" checked={auto} onChange={toggleAuto} /> Conversație vocală: Max vorbește, tu răspunzi, microfonul pornește singur
+          <input type="checkbox" checked={auto} onChange={toggleAuto} /> Conversație vocală: {N} vorbește, tu răspunzi, microfonul pornește singur
         </label>
       )}
       <div className="chat">
         {msgs.map((m) =>
           typeof m.node === 'number' ? (
             <div key={m.id} className="msg">
-              <b>Max:</b> {turns[m.node][0]}{' '}
+              <b>{N}:</b> {turns[m.node][0]}{' '}
               <button className="ghost tiny" aria-label="Ascultă" onClick={() => say(turns[m.node as number][0], D.rate)}>
                 ▶
               </button>
@@ -562,11 +585,11 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       </div>
       {done && report.current.length > 0 && (
         <div className="fb ok">
-          <b>Feedback de la Max</b>
+          <b>Feedback de la {N}</b>
           {report.current.map((r, i) => (
             <div key={i} className="repitem">
               <p>
-                <b>Max:</b> {r.bot}
+                <b>{N}:</b> {r.bot}
                 <br />
                 <b>Tu:</b> {r.text}
               </p>
@@ -575,7 +598,31 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           ))}
         </div>
       )}
-      {autoOn && !done && (
+      {autoOn && !done && stuck && (
+        <div className="row">
+          <button
+            className="go"
+            onClick={() => {
+              setStuck(false)
+              ask(cur)
+            }}
+          >
+            ↻ Mai încerc o dată
+          </button>
+          <button
+            className="ghost"
+            onClick={() => {
+              const [bot, , , model] = turns[cur]
+              mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
+              setStuck(false)
+              advance()
+            }}
+          >
+            Sari peste (pierzi punctele)
+          </button>
+        </div>
+      )}
+      {autoOn && !done && !stuck && (
         <div className="row">
           {listening ? (
             <button className="go big3d" onClick={() => d.stop()}>
@@ -594,7 +641,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
             onClick={() => {
               skip.current = true
               d.stop()
-              ask(j)
+              ask(cur)
             }}
           >
             ↻ Repetă întrebarea
@@ -630,8 +677,8 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
                 className="ghost"
                 disabled={wait}
                 onClick={() => {
-                  const [bot, , , model] = turns[j]
-                  mark(false, { q: `Max: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
+                  const [bot, , , model] = turns[cur]
+                  mark(false, { q: `${N}: „${bot}”`, your: last.current.text, right: model, why: last.current.why || 'Răspunsul poate fi mai complet.' })
                   advance()
                 }}
               >
@@ -641,7 +688,6 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           </>
         )}
       </div>
-      {ai().available() && <p className="note">Max e corectat de Claude: îți explică fiecare greșeală.</p>}
     </>
   )
 }

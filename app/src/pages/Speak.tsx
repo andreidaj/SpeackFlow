@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
-import { addMist, addXP, checkBadges } from '../state/logic'
+import { addMist, addXP, botName, checkBadges } from '../state/logic'
 import { FixList, Icon, MicButton, MicNote, Options, Quota, Ring, useQuota, usePaint, Feedback, type Fix } from '../ui/common'
 import { LINK2, norm, pick, shuffle, tidy, today } from '../lib/util'
 import { hush, MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
@@ -24,6 +24,7 @@ const C = (c: string) => ({ '--c': c }) as React.CSSProperties
 
 export function SpeakHub() {
   usePaint('var(--p3)')
+  const N = botName()
   const nav = useNavigate()
   const { S } = useApp()
   return (
@@ -43,19 +44,19 @@ export function SpeakHub() {
         <button className="tile tilt big" style={C('var(--p2)')} onClick={() => nav('/vorbeste/conversatie')}>
           <Icon k="vorbeste" s={34} />
           <b>Conversație față în față</b>
-          <span>Vorbești cu Max ca la o cafea: el îți răspunde cu voce, tu îi răspunzi la microfon, pe rând. Corectările le primești la final.</span>
+          <span>Vorbești cu {N} ca la o cafea: îți răspunde cu voce, tu răspunzi la microfon, pe rând. Corectările le primești la final.</span>
           <em>{S.talk || 0} conversații făcute · 2 pe zi</em>
         </button>
         <button className="tile tilt big" style={C('var(--p3)')} onClick={() => nav('/vorbeste/60')}>
           <Icon k="vorbeste" s={34} />
           <b>Vorbește 60 de secunde</b>
-          <span>Primești un subiect și vorbești un minut. Claude îți arată unde te-ai blocat și ce cuvinte de legătură ți-au lipsit.</span>
+          <span>Primești un subiect și vorbești un minut. {N} îți arată unde te-ai blocat și ce cuvinte de legătură ți-au lipsit.</span>
           <em>{S.speak || 0} antrenamente făcute</em>
         </button>
         <button className="tile tilt big" style={C('var(--p1)')} onClick={() => nav('/vorbeste/scenarii')}>
           <Icon k="clasament" s={34} />
           <b>Scenarii din viața reală</b>
-          <span>Interviu, restaurant, aeroport, suport tehnic… joci rolul tău cu Claude.</span>
+          <span>Interviu, restaurant, aeroport, suport tehnic… joci rolul tău cu {N}.</span>
           <em>{S.scen || 0} scenarii terminate</em>
         </button>
         <button className="tile tilt big" style={C('var(--p4)')} onClick={() => nav('/vorbeste/fraze')}>
@@ -178,7 +179,7 @@ function Speak60Inner({ other }: { other: () => void }) {
       </>,
     )
     if (!ai().available()) return
-    setAiRes(<p className="note">Claude îți analizează răspunsul…</p>)
+    setAiRes(<p className="note">{botName()} îți analizează răspunsul…</p>)
     try {
       const j = await ai().analyzeSpeech(S.level!, tp, text, secs)
       j.fixes.forEach((f) => addMist({ sec: 'Conversație', q: 'Vorbește 60 s: ' + tp, your: f.wrong, right: f.right, why: f.why }))
@@ -285,6 +286,7 @@ function TalkInner({ other }: { other: () => void }) {
   const d = useDictation()
   const on = ai().available()
   const q = useQuota()
+  const N = botName()
   const [phase, setPhase] = useState<'intro' | 'think' | 'speak' | 'listen' | 'wait' | 'score' | 'end'>('intro')
   const [lines, setLines] = useState<TalkLine[]>([])
   const [live, setLive] = useState('')
@@ -458,14 +460,14 @@ function TalkInner({ other }: { other: () => void }) {
       <>
         <Back />
         <div className="glass empty">
-          <b>Conversația are nevoie de Claude.</b>
-          <span>Intră în cont ca să vorbești cu Max. Până atunci poți încerca „Vorbește 60 de secunde” sau „Pronunție”.</span>
+          <b>Conversația are nevoie de cont.</b>
+          <span>Intră în cont ca să vorbești cu {N}. Până atunci poți încerca „Vorbește 60 de secunde” sau „Pronunție”.</span>
         </div>
       </>
     )
 
   const status =
-    phase === 'think' ? 'Max se gândește…' : phase === 'speak' ? 'Max vorbește…' : phase === 'listen' ? 'Te ascult… vorbește liniștit, trimit singur când faci o pauză.' : phase === 'wait' ? 'E rândul tău.' : ''
+    phase === 'think' ? `${N} se gândește…` : phase === 'speak' ? `${N} vorbește…` : phase === 'listen' ? 'Te ascult… vorbește liniștit, trimit singur când faci o pauză.' : phase === 'wait' ? 'E rândul tău.' : ''
   return (
     <>
       <Back />
@@ -480,7 +482,7 @@ function TalkInner({ other }: { other: () => void }) {
         {phase === 'intro' ? (
           <>
             <p className="sub">
-              Max îți pune o întrebare cu voce, tu îi răspunzi la microfon, apoi el îți răspunde și tot așa, {TALK_TURNS} replici. Nu te corectează în timpul conversației, ca să vorbești liber; corectările le primești la final.
+              {N} îți pune o întrebare cu voce, tu îi răspunzi la microfon, apoi el îți răspunde și tot așa, {TALK_TURNS} replici. Nu te corectează în timpul conversației, ca să vorbești liber; corectările le primești la final.
               {!d.supported && ' Microfonul nu merge aici, așa că vei scrie răspunsurile.'}
             </p>
             <Quota talk />
@@ -497,12 +499,12 @@ function TalkInner({ other }: { other: () => void }) {
           <>
             <div className={`face ${phase}`}>
               <div className="avatar" aria-hidden>
-                <span>M</span>
+                <span>{N.charAt(0).toUpperCase()}</span>
                 <i />
                 <i />
               </div>
               <div>
-                <b>Max</b>
+                <b>{N}</b>
                 <span className="sub">{status}</span>
               </div>
               <label className="showtxt">
@@ -580,7 +582,7 @@ function TalkInner({ other }: { other: () => void }) {
                 </button>
               </div>
             )}
-            {phase === 'score' && <p className="note">Max îți pregătește nota și corectările…</p>}
+            {phase === 'score' && <p className="note">{N} îți pregătește nota și corectările…</p>}
             {report}
             {phase === 'end' && (
               <div className="row">
@@ -857,7 +859,7 @@ export function ScenList() {
       <header className="phead">
         <h1 className="mega sm">Scenarii</h1>
         <p className="lead">
-          Claude joacă un rol, tu pe al tău. {on ? 'Primești corectări pe loc și o notă la final.' : 'Scenariile au nevoie de Claude, care nu e disponibil acum.'}
+          {botName()} joacă un rol, tu pe al tău. {on ? 'Primești corectări pe loc și o notă la final.' : 'Scenariile au nevoie de cont: intră în cont ca să le joci.'}
         </p>
         <Quota />
       </header>
@@ -949,7 +951,7 @@ export function ScenPlay() {
     setTurns(nt)
     hist.current.push({ role: 'user', content: t })
     if (nt >= MAXT) {
-      setEnd(<p className="note">Claude îți pregătește nota…</p>)
+      setEnd(<p className="note">{botName()} îți pregătește nota…</p>)
       try {
         const j = await ai().scenarioScore(sc.id, lv, hist.current)
         update((s) => {

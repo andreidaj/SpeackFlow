@@ -164,6 +164,11 @@ export const lastPct = (id: string) => {
 }
 
 /** Lecția recomandată acum. */
+/** Numele asistentului, ales de utilizator în Profil (implicit „Max”). */
+export const botName = () => (getS().aiName || '').trim() || 'Max'
+/** Replicile scrise în lecții folosesc „Max”; le arătăm cu numele ales. */
+export const withBot = (t: string) => t.replace(/\bMax\b/g, botName())
+
 export function nextLesson() {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === S.level)

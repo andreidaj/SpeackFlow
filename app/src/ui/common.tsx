@@ -298,7 +298,7 @@ export const Loading = ({ title, sub, progress }: { title: string; sub: string; 
     <div className="bar">
       <i style={{ width: (progress ?? 30) + '%' }} />
     </div>
-    <p className="note">Claude scrie conținutul…</p>
+    <p className="note">Se scrie conținutul…</p>
   </div>
 )
 
@@ -346,7 +346,7 @@ export function GramMoreBox({ lessonId }: { lessonId: string }) {
   )
 }
 
-/** „Mai ai X din 10 folosiri Claude azi.” O conversație, un scenariu, un articol sau o analiză = 1 folosire. */
+/** „Mai ai X din 10 folosiri azi.” O conversație, un scenariu, un articol sau o analiză = 1 folosire. */
 export function useQuota() {
   const [q, setQ] = useState<Q | null>(null)
   useEffect(() => {
@@ -364,10 +364,10 @@ export function Quota({ talk, both }: { talk?: boolean; both?: boolean }) {
       <p className={`quota${q.talksLeft ? '' : ' none'}`}>
         {q.talksLeft ? (
           <>
-            Mai ai <b>{q.talksLeft}</b> din {q.talkLimit} conversații față în față azi (și {q.left} din {q.limit} folosiri Claude în total).
+            Mai ai <b>{q.talksLeft}</b> din {q.talkLimit} conversații față în față azi (și {q.left} din {q.limit} folosiri în total).
           </>
         ) : (
-          <>Ai făcut azi cele {q.talkLimit} conversații față în față. Revino mâine; mai ai {q.left} folosiri Claude pentru scenarii, articole și analize.</>
+          <>Ai făcut azi cele {q.talkLimit} conversații față în față. Revino mâine; mai ai {q.left} folosiri pentru scenarii, articole și analize.</>
         )}
       </p>
     )
@@ -375,10 +375,10 @@ export function Quota({ talk, both }: { talk?: boolean; both?: boolean }) {
     <p className={`quota${q.left ? '' : ' none'}`}>
       {q.left ? (
         <>
-          Mai ai <b>{q.left}</b> din {q.limit} folosiri Claude azi. O conversație, un scenariu, un articol sau o analiză = 1 folosire.{both && <> Conversații față în față rămase: <b>{Math.min(q.talksLeft, q.left)}</b> din {q.talkLimit}.</>}
+          Mai ai <b>{q.left}</b> din {q.limit} folosiri azi. O conversație, un scenariu, un articol sau o analiză = 1 folosire.{both && <> Conversații față în față rămase: <b>{Math.min(q.talksLeft, q.left)}</b> din {q.talkLimit}.</>}
         </>
       ) : (
-        <>Ai folosit cele {q.limit} folosiri Claude de azi. Revino mâine; lecțiile și exercițiile merg în continuare.</>
+        <>Ai folosit cele {q.limit} folosiri de azi. Revino mâine; lecțiile și exercițiile merg în continuare.</>
       )}
     </p>
   )

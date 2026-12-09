@@ -62,6 +62,7 @@ export function Profile() {
         <h3>Insignele tale</h3>
         <BadgeGrid />
       </div>
+      <BotNameCard />
       <div className="glass setcard">
         <h3>Interesele tale</h3>
         <p className="sub">{S.interests.length ? S.interests.join(' · ') : 'Nu ai ales încă.'}</p>
@@ -178,5 +179,42 @@ export function Profile() {
         )}
       </div>
     </>
+  )
+}
+
+/** Numele asistentului: apare peste tot în aplicație (implicit „Max”). */
+function BotNameCard() {
+  const { S } = useApp()
+  const [v, setV] = useState(S.aiName || '')
+  const [saved, setSaved] = useState(false)
+  const clean = v.replace(/[^\p{L} -]/gu, '').slice(0, 24)
+  const save = () => {
+    update((s) => (s.aiName = clean.trim()))
+    setSaved(true)
+    setTimeout(() => setSaved(false), 1800)
+  }
+  return (
+    <div className="glass setcard">
+      <h3>Asistentul tău</h3>
+      <p className="sub">Dă-i ce nume vrei. Așa îl vei vedea în lecții, în conversații și la corectări, și așa se va prezenta.</p>
+      <div className="row">
+        <input
+          type="text"
+          autoComplete="off"
+          maxLength={24}
+          placeholder="Max"
+          style={{ flex: '1 1 200px' }}
+          value={v}
+          onChange={(e) => {
+            setV(e.target.value)
+            setSaved(false)
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && save()}
+        />
+        <button className="go" onClick={save}>
+          {saved ? '✓ Salvat' : 'Salvează'}
+        </button>
+      </div>
+    </div>
   )
 }

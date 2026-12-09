@@ -48,6 +48,8 @@ export interface State {
   interests: string[]
   intAsked: boolean
   speak: number
+  /** numele ales pentru asistent (implicit „Max”) */
+  aiName?: string
   /** conversații față în față terminate */
   talk: number
   scen: number
