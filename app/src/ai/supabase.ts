@@ -35,6 +35,7 @@ export function installSupabaseAI() {
     talkScore: (lv, topic, history) => call('talk-score', { lv, topic, history, name: getS().aiName }),
     newArticle: (lv, topic) => call('article', { lv, topic }),
     quota: () => call('quota', {}),
+    newLesson: (req) => call('lesson', req),
   }
   setAI(client)
 }

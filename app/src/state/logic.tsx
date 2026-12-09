@@ -1,4 +1,5 @@
-import { content, lessonById } from '../content'
+import { content, lessonById, setOwnLessons } from '../content'
+import { ai } from '../ai'
 import { ORDER, type Level } from '../content/types'
 import { addDays, dkey, pct, today, tot, weekKey } from '../lib/util'
 import { confetti } from '../lib/fx'
@@ -89,6 +90,20 @@ export function srsDue(): [string, { b: number; due: string }][] {
 
 /* ---------- niveluri ---------- */
 export const avail = (id: string) => !!lessonById(id)
+setOwnLessons((id) => getS().myLessons?.[id] ?? null)
+
+/** Lecțiile noi se creează pe rând: următoarea din nivel, după ce le-ai terminat pe cele de dinainte. */
+export function nextToCreate(lv: Level) {
+  const S = getS(),
+    ts = content().topics.filter((t) => t.lv === lv)
+  for (const t of ts) {
+    if (!avail(t.id)) return t.id
+    if (!S.done[t.id]) return null
+  }
+  return null
+}
+/** Câte lecții pot fi create pe zi pentru un cont (se verifică și pe server). */
+export const LESSONS_PER_DAY = 2
 
 /** Cel mai bun scor (în %) obținut vreodată la o lecție. */
 export const bestPct = (id: string) =>
@@ -113,7 +128,8 @@ export const isUnlocked = (lv: Level) => ORDER.indexOf(lv) <= ORDER.indexOf(unlo
 export function levelStat(lv: Level) {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === lv),
-    av = ts.filter((t) => avail(t.id)),
+    // cu asistentul, toate lecțiile nivelului pot exista (se creează pe rând), deci toate contează
+    av = ai().available() ? ts : ts.filter((t) => avail(t.id)),
     done = av.filter((t) => S.done[t.id]).length,
     perfect = av.filter((t) => bestPct(t.id) >= 100).length,
     half = Math.floor(av.length / 2) + 1,

@@ -3,6 +3,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { admin, cors, json, userOf } from '../_shared/http.ts'
 import { mock } from './mock.ts'
+import { cleanLesson, LESSON_SCHEMA, lessonPrompt } from './lesson.ts'
 import { articlePrompt, evalPrompt, type Level, SCHEMAS, scenarioSystem, scoreInstruction, speechPrompt, talkScoreInstruction, talkSystem } from './prompts.ts'
 
 // Haiku: rapid și ieftin, potrivit pentru corectări, Max, scenarii și articole. Se poate schimba cu ANTHROPIC_MODEL.
@@ -14,6 +15,8 @@ const LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '10')
 // Replici în conversații, note finale și corectări din lecții: nu consumă folosiri, dar au o plasă de siguranță.
 // Conversații față în față pe zi (intră și în cele LIMIT folosiri).
 const TALK_LIMIT = Number(Deno.env.get('AI_TALK_LIMIT') ?? '2')
+// Lecții noi create pe zi pentru un cont (nu intră în cele LIMIT folosiri: sunt partea de bază a învățatului).
+const LESSON_LIMIT = Number(Deno.env.get('AI_LESSON_LIMIT') ?? '2')
 const TURN_LIMIT = Number(Deno.env.get('AI_TURN_LIMIT') ?? '150')
 const LEVELS = ['A1', 'A2', 'B1', 'B2']
 // Subiectele de articole pe interese. Aceeași listă e și în app/src/pages/Articles.tsx: schimbă-le împreună.
@@ -185,6 +188,28 @@ async function handle(action: string, b: any) {
         better: clean(j.better),
       }
     }
+    case 'lesson': {
+      const ctx = {
+        id: /^[ab]\d-\d+$/.test(String(b.id)) ? String(b.id) : (() => {
+          throw new Fail('bad_input')
+        })(),
+        lv: level(b.lv),
+        title: txt(b.title, 120),
+        grammar: txt(b.grammar, 160),
+        interests: (Array.isArray(b.interests) ? b.interests : []).slice(0, 10).map((x: unknown) => clean(x, 40)).filter(Boolean),
+        mistakes: (Array.isArray(b.mistakes) ? b.mistakes : [])
+          .slice(0, 8)
+          // deno-lint-ignore no-explicit-any
+          .map((m: any) => [clean(m?.[0], 160), clean(m?.[1], 160)])
+          .filter((m: string[]) => m[0] && m[1]) as [string, string][],
+        name: botName(b.name),
+      }
+      for (let k = 0; k < 2; k++) {
+        const l = cleanLesson(await ask(LESSON_SCHEMA, [{ role: 'user', content: lessonPrompt(ctx) }], { effort: 'medium', maxTokens: 12000 }), ctx)
+        if (l) return l
+      }
+      throw new Fail('bad_json', 502)
+    }
     case 'article': {
       const lv = level(b.lv)
       const topic = ART_T.includes(b.topic) ? b.topic : ART_T[0]
@@ -223,13 +248,17 @@ Deno.serve(async (req) => {
   }
   const action = String(body?.action)
   if (action === 'quota') {
-    const { data } = await admin().from('ai_usage').select('count, talks').eq('user_id', user.id).eq('day', bucharestDay()).maybeSingle()
+    const { data } = await admin().from('ai_usage').select('count, talks, lessons').eq('user_id', user.id).eq('day', bucharestDay()).maybeSingle()
     const left = Math.max(0, LIMIT - (data?.count ?? 0))
-    return json({ limit: LIMIT, left, talkLimit: TALK_LIMIT, talksLeft: Math.min(left, Math.max(0, TALK_LIMIT - (data?.talks ?? 0))) })
+    return json({ limit: LIMIT, left, talkLimit: TALK_LIMIT, talksLeft: Math.min(left, Math.max(0, TALK_LIMIT - (data?.talks ?? 0))), lessonLimit: LESSON_LIMIT, lessonsLeft: Math.max(0, LESSON_LIMIT - (data?.lessons ?? 0)) })
   }
   // Limita zilnică: începutul unei activități consumă o folosire, replicile de după nu.
   const fresh = !(Array.isArray(body?.history) && body.history.length)
-  if (action === 'talk' && fresh) {
+  if (action === 'lesson') {
+    const { data: ok, error } = await admin().rpc('ai_take_lesson', { p_user: user.id, p_limit: LESSON_LIMIT })
+    if (error) return json({ code: 'error' }, 500)
+    if (!ok) return json({ code: 'lesson_limit' }, 429)
+  } else if (action === 'talk' && fresh) {
     const { data: r, error } = await admin().rpc('ai_take_talk', { p_user: user.id, p_limit: LIMIT, p_talk_limit: TALK_LIMIT })
     if (error) return json({ code: 'error' }, 500)
     if (r !== 'ok') return json({ code: r === 'talk' ? 'talk_limit' : 'daily_limit' }, 429)

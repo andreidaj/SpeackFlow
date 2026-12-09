@@ -38,6 +38,18 @@ export function mock(action: string, b: any) {
         phrases: [['In my opinion', 'În opinia mea'], ['The thing is', 'Chestia e că'], ['For example', 'De exemplu']],
         better: 'I think living in a city is better because there are more jobs.',
       }
+    case 'lesson':
+      return {
+        id: b?.id,
+        lv: b?.lv ?? 'A1',
+        title: b?.title ?? 'Lecție de test',
+        gen: true,
+        words: [['ball', 'minge'], ['team', 'echipă'], ['goal', 'gol'], ['match', 'meci'], ['coach', 'antrenor'], ['win', 'a câștiga']],
+        sent: [['Echipa mea câștigă.', 'My team wins'], ['Îmi place fotbalul.', 'I like football'], ['Antrenorul e bun.', 'The coach is good']],
+        gram: { name: '(test) Prezentul simplu', rule: '(test) Folosim <b>I play</b> pentru obiceiuri.', q: [['I ___ football.', 'play', ['play', 'plays', 'playing'], '(test)', 'Eu joc fotbal.'], ['She ___ tennis.', 'plays', ['plays', 'play', 'playing'], '(test)', 'Ea joacă tenis.'], ['We ___ every day.', 'train', ['train', 'trains', 'training'], '(test)', 'Ne antrenăm zilnic.']] },
+        listen: [['Do you like sport?', 'Yes, I love football.', ['It is blue.'], '(test)'], ['Who is your coach?', 'Mr. Pop.', ['On Monday.'], '(test)'], ['When do you train?', 'Every evening.', ['My brother.'], '(test)']],
+        conv: [['(test) Hi! Do you play any sport?', 'Spune ce sport faci: I play…', ['play', 'football'], 'I play football.'], ['(test) Cool! Who is your favourite player?', 'My favourite player is…', ['favourite', 'player'], 'My favourite player is Hagi.']],
+      }
     case 'scenario-score':
       return { score: 8, summary: '(test) Ai dus conversația până la capăt.', done: [true, true, false, true], improve: ['(test) Pune mai multe întrebări.'] }
     case 'article':

@@ -84,7 +84,10 @@ export function setContent(c: Content) {
 }
 
 export const topic = (id: string) => C.topics.find((t) => t.id === id)
-export const lessonById = (id: string): Lesson | null => C.lessons[id] ?? null
+/** De unde vin lecțiile create pentru contul curent (le setează starea aplicației). */
+let own: (id: string) => Lesson | null = () => null
+export const setOwnLessons = (f: (id: string) => Lesson | null) => (own = f)
+export const lessonById = (id: string): Lesson | null => C.lessons[id] ?? own(id)
 export const diffOf = (lv: Level | null) => C.diff[lv || 'A1']
 
 /** „Vezi mai mult” pentru gramatica unei lecții (după subiectul din catalog), dacă există. */

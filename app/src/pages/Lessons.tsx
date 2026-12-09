@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { ai, aiErrorMsg, refreshQuota } from '../ai'
 import { useNavigate, useParams } from 'react-router-dom'
 import { content, diffOf, lessonById, topic } from '../content'
 import { ORDER, type Level } from '../content/types'
-import { useApp } from '../state/store'
-import { avail, isUnlocked, lastPct, levelProgress, levelRule, levelStat } from '../state/logic'
-import { Ring, Stars, usePaint } from '../ui/common'
+import { getS, update, useApp } from '../state/store'
+import { avail, botName, isUnlocked, lastPct, levelProgress, levelRule, levelStat, nextToCreate } from '../state/logic'
+import { Loading, Ring, Stars, usePaint, useQuota } from '../ui/common'
 import { LVC } from '../lib/util'
 import { micSupported } from '../lib/speech'
 
@@ -25,7 +26,9 @@ export function Lessons() {
     lock = !isUnlocked(tab),
     ts = content().topics.filter((x) => x.lv === tab),
     starsN = ts.reduce((a, x) => a + (S.stars[x.id] || 0), 0),
-    missing = ts.some((x) => !avail(x.id))
+    missing = ts.some((x) => !avail(x.id)),
+    on = ai().available(),
+    nextId = nextToCreate(tab)
   const L = content().levels
 
   return (
@@ -76,26 +79,34 @@ export function Lessons() {
       <div className="lgrid">
         {ts.map((x, i) => {
           const ok = avail(x.id),
+            make = on && !lock && x.id === nextId,
             d = S.done[x.id],
             sn = S.stars[x.id] || 0
           return (
             <button
               key={x.id}
-              className={`lcard tilt${lock || !ok ? ' locked' : ''}${d ? ' did' : ''}`}
+              className={`lcard tilt${lock || (!ok && !make) ? ' locked' : ''}${d ? ' did' : ''}`}
               style={{ '--c': LVC[tab] } as React.CSSProperties}
-              disabled={lock || !ok}
+              disabled={lock || (!ok && !make)}
               onClick={() => nav(`/lectii/${x.id}`)}
             >
               <span className="num">{String(i + 1).padStart(2, '0')}</span>
               <b>{x.title}</b>
               <small>{x.grammar}</small>
               <Stars n={sn} />
-              <span className="st">{lock ? 'blocată' : !ok ? 'în pregătire' : d ? lastPct(x.id) + '% ultima dată' : 'gata de început'}</span>
+              <span className="st">{lock ? 'blocată' : make ? '✨ se creează pentru tine' : !ok ? (on ? 'după lecțiile de dinainte' : 'în pregătire') : d ? lastPct(x.id) + '% ultima dată' : 'gata de început'}</span>
             </button>
           )
         })}
       </div>
-      {missing && <p className="note">Lecțiile marcate „în pregătire” sunt scrise și verificate înainte de lansare. Apar aici imediat ce sunt gata.</p>}
+      {missing &&
+        (on ? (
+          <p className="note">
+            Lecțiile noi le creează {botName()} doar pentru tine, pe rând, după ce o termini pe cea de dinainte: cu exemple din ce îți place și exerciții din greșelile tale. Poți crea cel mult 2 lecții noi pe zi.
+          </p>
+        ) : (
+          <p className="note">Lecțiile marcate „în pregătire” apar când intri în cont: atunci asistentul le creează doar pentru tine.</p>
+        ))}
     </>
   )
 }
@@ -106,10 +117,48 @@ export function LessonIntro() {
   usePaint(LVC[tp?.lv || 'A1'])
   const nav = useNavigate()
   const { S } = useApp()
+  const q = useQuota()
+  const [making, setMaking] = useState(false)
+  const [prog, setProg] = useState(8)
+  const [err, setErr] = useState('')
   if (!tp) return <NotFound />
+  const create = async () => {
+    setErr('')
+    setMaking(true)
+    setProg(8)
+    const t = setInterval(() => setProg((x) => Math.min(94, x + 2)), 700)
+    const st = getS()
+    try {
+      const l = await ai().newLesson({
+        id,
+        lv: tp.lv,
+        title: tp.title,
+        grammar: tp.grammar,
+        interests: st.interests,
+        // greșelile încă nereparate, cele mai recente primele
+        mistakes: st.mist
+          .filter((m) => !m.fixed && m.your && m.right)
+          .slice(-8)
+          .reverse()
+          .map((m) => [m.your, m.right] as [string, string]),
+        name: botName(),
+      })
+      update((s) => (s.myLessons = { ...(s.myLessons || {}), [id]: l }))
+      refreshQuota()
+      nav(`/lectie/${id}`)
+    } catch (e) {
+      setErr(aiErrorMsg(e))
+      setMaking(false)
+      refreshQuota()
+    } finally {
+      clearInterval(t)
+    }
+  }
   const sn = S.stars[id] || 0
   const ready = !!lessonById(id)
   const locked = !isUnlocked(tp.lv)
+  const make = !ready && !locked && ai().available() && nextToCreate(tp.lv) === id
+  if (making) return <Loading title={`${botName()} îți creează lecția „${tp.title}”`} sub="Cu exemple din ce îți place și exerciții din greșelile tale. Durează cam jumătate de minut." progress={prog} />
   return (
     <>
       <div className="lhead">
@@ -151,8 +200,19 @@ export function LessonIntro() {
               </button>
             )}
           </div>
+        ) : make ? (
+          <>
+            <p className="sub">Lecția asta încă nu există: {botName()} o creează acum doar pentru tine, cu exemple din ce îți place și exerciții din greșelile tale.</p>
+            <div className="row">
+              <button className="go big3d" disabled={!!q && !q.lessonsLeft} onClick={create}>
+                ✨ Creează lecția
+              </button>
+            </div>
+            {q && <p className="quota">{q.lessonsLeft ? <>Mai poți crea <b>{q.lessonsLeft}</b> din {q.lessonLimit} lecții noi azi.</> : <>Ai creat azi cele {q.lessonLimit} lecții noi. Revino mâine.</>}</p>}
+            {err && <p className="note">{err}</p>}
+          </>
         ) : (
-          <p className="note">Lecția asta e încă în pregătire.</p>
+          <p className="note">{ai().available() ? 'Lecția se creează după ce le termini pe cele de dinainte.' : 'Lecția asta apare când intri în cont: asistentul o creează doar pentru tine.'}</p>
         )}
       </div>
     </>
