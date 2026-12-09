@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Cube, usePaint } from '../ui/common'
 import { firstRoute } from '../routes'
-import { accountsOn, authMsg, enterLocal, forgotPassword, resendConfirm, signIn, signInGoogle, signUp } from '../account'
+import { accountsOn, authMsg, enterLocal, forgotPassword, resendConfirm, signIn, signUp } from '../account'
 import { useApp } from '../state/store'
 
 type Mode = 'in' | 'new' | 'forgot'
@@ -22,7 +22,7 @@ export function Login() {
   const [unconfirmed, setUnconfirmed] = useState(false)
   const on = accountsOn()
 
-  // Dacă intrarea în cont s-a terminat (link din email deschis în alt tab, Google), mergem mai departe.
+  // Dacă intrarea în cont s-a terminat (link din email deschis în alt tab), mergem mai departe.
   useEffect(() => {
     if (account.mode === 'cloud') nav(firstRoute(), { replace: true })
   }, [account.mode, nav])
@@ -169,12 +169,6 @@ export function Login() {
                     </button>
                   )}
                 </div>
-                <div className="orline">
-                  <span>sau</span>
-                </div>
-                <button className="glassbtn wide" onClick={() => run(signInGoogle)}>
-                  Continuă cu Google
-                </button>
               </>
             ) : (
               <>

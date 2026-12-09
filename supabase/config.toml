@@ -32,7 +32,7 @@ enable_signup = true
 # Contul pornește doar după ce apeși linkul de confirmare din email (local îl vezi la http://localhost:54324).
 enable_confirmations = true
 
-# Google merge doar cu un client OAuth real; îl pornești în panoul Supabase la lansare.
+# Aplicația folosește doar email + parolă; intrarea cu Google a fost scoasă.
 [auth.external.google]
 enabled = false
 
