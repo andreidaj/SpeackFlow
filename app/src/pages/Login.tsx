@@ -199,7 +199,7 @@ export function Login() {
           <span>microfon, pronunție și scenarii reale</span>
         </div>
         <div className="tile tilt" style={{ '--c': 'var(--p6)' } as React.CSSProperties}>
-          <b>XP și clasament</b>
+          <b>Progres și clasament</b>
           <span>insigne și ligă săptămânală</span>
         </div>
       </div>

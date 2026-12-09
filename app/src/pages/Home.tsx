@@ -4,8 +4,8 @@ import { lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
 import { addXP, challengeToday, checkBadges, levelProgress, levelStat, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
-import { Cube, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
-import { LVC, today, weekKey } from '../lib/util'
+import { Cube, Evo, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
+import { LVC, today } from '../lib/util'
 
 function ChallengeCard() {
   const { S } = useApp()
@@ -20,7 +20,7 @@ function ChallengeCard() {
       </p>
       {done && !answered ? (
         <div className={`fb ${done.ok ? 'ok' : 'no'}`}>
-          <b>{done.ok ? 'Corect! +20 XP' : 'Răspunsul bun: ' + c.answer}</b>
+          <b>{done.ok ? 'Corect!' : 'Răspunsul bun: ' + c.answer}</b>
           <p className="why">{c.why}</p>
           <p className="note">Revino mâine pentru o provocare nouă.</p>
         </div>
@@ -55,8 +55,7 @@ export function Home() {
   const tm = Math.round(S.days[today()] || 0),
     due = srsDue().length,
     om = openMistakes(),
-    first = (account.name || '').trim().split(' ')[0],
-    wxp = S.xpw[weekKey()] || 0
+    first = (account.name || '').trim().split(' ')[0]
 
   return (
     <>
@@ -66,7 +65,7 @@ export function Home() {
       <section className="hero glass">
         <div className="hcopy">
           <span className="tag">
-            {first ? 'Salut, ' + first + '!' : 'Salut!'} · nivel {lv} · {S.xp || 0} XP
+            {first ? 'Salut, ' + first + '!' : 'Salut!'} · nivel {lv}
           </span>
           <h1 className="mega">
             {tm >= t ? (
@@ -109,7 +108,7 @@ export function Home() {
           </div>
           <div>
             <b>Zile la rând</b>
-            <span>{wxp} XP săptămâna asta</span>
+            <Evo />
           </div>
         </div>
         <div className="glass stat tilt">

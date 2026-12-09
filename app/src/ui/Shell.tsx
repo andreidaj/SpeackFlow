@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ready, useApp } from '../state/store'
 import { today } from '../lib/util'
-import { Icon } from './common'
+import { Evo, Icon } from './common'
 import { Toasts } from './toast'
 import { Scene } from './Scene'
 
@@ -83,7 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="un">
                   <b>{account.mode === 'cloud' ? account.name || 'Contul tău' : 'Fără cont'}</b>
                   <small>
-                    {S.xp || 0} XP · {account.mode === 'cloud' ? 'salvat în cont' : 'doar pe acest dispozitiv'}
+                    <Evo small />
+                    {account.mode === 'cloud' ? 'salvat în cont' : 'doar pe acest dispozitiv'}
                   </small>
                 </span>
               </>

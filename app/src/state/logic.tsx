@@ -18,7 +18,6 @@ export function addXP(n: number) {
     w = weekKey()
   S.xp = (S.xp || 0) + n
   S.xpw[w] = (S.xpw[w] || 0) + n
-  toast(`+${n} XP`, 'xp')
   onXP?.()
 }
 

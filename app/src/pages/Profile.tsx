@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { content } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
-import { BadgeGrid, usePaint } from '../ui/common'
+import { BadgeGrid, Evo, usePaint } from '../ui/common'
 import { pct, tot } from '../lib/util'
 import { deleteAccount, logout } from '../account'
 import { isUnlocked } from '../state/logic'
@@ -34,7 +34,8 @@ export function Profile() {
         <div>
           <b>{cloud ? account.name || 'Contul tău' : 'Fără cont'}</b>
           <span>
-            {S.xp || 0} XP · {cloud ? 'progres salvat în cont' : 'progres salvat doar pe acest dispozitiv'}
+            <Evo />
+            {cloud ? 'progres salvat în cont' : 'progres salvat doar pe acest dispozitiv'}
           </span>
         </div>
       </div>

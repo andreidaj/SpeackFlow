@@ -6,7 +6,7 @@ import type { Score } from '../state/types'
 import { MIN, pct, shuffle, today, tot } from '../lib/util'
 import { micSupported } from '../lib/speech'
 
-export type StepT = 'word' | 'write' | 'tiles' | 'rule' | 'gram' | 'listen' | 'conv' | 'srs'
+export type StepT = 'word' | 'write' | 'tiles' | 'trans' | 'gap' | 'rule' | 'gram' | 'listen' | 'conv' | 'srs'
 export interface Step {
   t: StepT
   sec: string
@@ -68,11 +68,19 @@ export function buildLesson(l: Lesson, hard: boolean): Run {
     lid = l.id
   ws.forEach((w) => st.push({ t: 'word', w, sec: 'Cuvinte', lid }))
   ws.slice(0, Math.max(n[1], Math.min(ws.length, n[1] + D.write))).forEach((w) => st.push({ t: 'write', w, sec: 'Cuvinte', lid }))
-  l.sent.slice(0, n[2]).forEach((s) => st.push({ t: 'tiles', s, sec: 'Propoziții', lid }))
+  // propoziții: câteva cu piese, apoi traduci singur (scris sau vorbit), apoi completezi cuvântul lipsă
+  const sents = shuffle(l.sent),
+    nt = Math.max(1, Math.ceil(n[2] / 2))
+  sents.slice(0, nt).forEach((s) => st.push({ t: 'tiles', s, sec: 'Propoziții', lid }))
+  ;(sents.length > nt ? sents.slice(nt, nt + 2) : sents.slice(0, 1)).forEach((s) => st.push({ t: 'trans', s, sec: 'Propoziții', lid }))
+  shuffle(l.sent)
+    .slice(0, Math.min(2, n[2]))
+    .forEach((s) => st.push({ t: 'gap', s, sec: 'Propoziții', lid }))
   st.push({ t: 'rule', sec: 'Gramatică', lid })
   l.gram.q.slice(0, n[3]).forEach((q) => st.push({ t: 'gram', q, sec: 'Gramatică', lid }))
   l.listen.slice(0, n[4]).forEach((q) => st.push({ t: 'listen', q, sec: 'Audio', lid }))
-  st.push({ t: 'conv', turns: l.conv.slice(0, n[5]), sec: 'Conversație', lid })
+  // conversația e mai scurtă acum că ai exercițiile de traducere
+  st.push({ t: 'conv', turns: l.conv.slice(0, Math.min(3, n[5])), sec: 'Conversație', lid })
   if (S.mins === 20) {
     const own = new Set(l.words.map((w) => w[0]))
     shuffle(Object.entries(S.learned).filter(([e]) => !own.has(e)))
@@ -105,7 +113,7 @@ export function buildReview(): Run | null {
     'Repetă greșelile',
     getS().level!,
     items.map((m) => {
-      const key = m.t === 'word' || m.t === 'write' ? 'w' : m.t === 'tiles' ? 's' : 'q'
+      const key = m.t === 'word' || m.t === 'write' ? 'w' : m.t === 'tiles' || m.t === 'trans' || m.t === 'gap' ? 's' : 'q'
       return { t: m.t as StepT, [key]: m.item, sec: m.sec, lid: m.lid! }
     }),
   )

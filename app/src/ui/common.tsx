@@ -4,6 +4,8 @@ import { safeRich, shuffle, tidy } from '../lib/util'
 import { say, useDictation } from '../lib/speech'
 import { content, gramMoreFor } from '../content'
 import { getS } from '../state/store'
+import { levelProgress } from '../state/logic'
+import { ORDER, type Level } from '../content/types'
 import type { Mistake } from '../state/types'
 import { quotaSubscribe, refreshQuota, type Quota as Q } from '../ai'
 
@@ -381,5 +383,22 @@ export function Quota({ talk, both }: { talk?: boolean; both?: boolean }) {
         <>Ai folosit cele {q.limit} folosiri de azi. Revino mâine; lecțiile și exercițiile merg în continuare.</>
       )}
     </p>
+  )
+}
+
+/** Evoluția ta: o bară care se umple spre nivelul următor (în loc de puncte XP). */
+export function Evo({ small }: { small?: boolean }) {
+  const S = getS()
+  const lv = (S.level || 'A1') as Level
+  const i = ORDER.indexOf(lv),
+    ni = ORDER[i + 1],
+    p = ni ? levelProgress(lv) : 100
+  return (
+    <span className={`evo${small ? ' sm' : ''}`} title={ni ? `Spre ${ni}: ${p}%` : 'Cel mai înalt nivel'}>
+      <span className="evolab">{ni ? `${lv} → ${ni}` : lv}</span>
+      <span className="bar" style={{ '--sc': 'var(--p2)' } as React.CSSProperties}>
+        <i style={{ width: Math.max(4, p) + '%' }} />
+      </span>
+    </span>
   )
 }

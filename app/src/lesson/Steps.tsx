@@ -302,6 +302,125 @@ export function ListenStep({ step, l, D, mark, next }: StepProps) {
   )
 }
 
+/* ---------- tradu singur: din română în engleză, scris sau vorbit ---------- */
+/** Cât de aproape e răspunsul de propoziția corectă: cuvintele comune, în ordine (0-1). */
+function closeness(a: string, b: string) {
+  const A = norm(a).split(' ').filter(Boolean),
+    B = norm(b).split(' ').filter(Boolean)
+  if (!A.length || !B.length) return 0
+  const L = Array.from({ length: A.length + 1 }, () => Array(B.length + 1).fill(0))
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+  return (2 * L[0][0]) / (A.length + B.length)
+}
+export function TransStep({ step, D, mark, next }: StepProps) {
+  const [ro, en] = step.s!
+  const [v, setV] = useState('')
+  const [fb, setFb] = useState<FB>(null)
+  const check = () => {
+    const y = tidy(v)
+    if (!y || fb) return
+    const c = closeness(y, en),
+      ok = c >= 0.85
+    say(en, D.rate)
+    const miss = norm(en)
+        .split(' ')
+        .filter((w) => !norm(y).split(' ').includes(w)),
+      why = ok
+        ? c < 1
+          ? 'Aproape identic. Compară cu varianta de mai sus.'
+          : ''
+        : miss.length
+          ? `Îți lipsesc: ${miss.map((w) => `„${w}”`).join(', ')}. Ascultă varianta corectă și repet-o.`
+          : 'Ai cuvintele bune, dar ordinea diferă. În engleză: cine, ce face, apoi restul.'
+    mark(ok, ok ? null : { q: `Tradu: „${ro}”`, your: y, right: en, why })
+    setFb({ ok, body: <mark>{tidy(en)}</mark>, why })
+  }
+  return (
+    <>
+      <span className="tag">Tradu singur în engleză</span>
+      <div className="mid">{ro}</div>
+      <p className="sub">Scrie traducerea sau apasă pe microfon și spune-o.</p>
+      <div className="row">
+        <input
+          type="text"
+          autoComplete="off"
+          autoCapitalize="sentences"
+          placeholder="Traducerea în engleză…"
+          style={{ flex: '1 1 220px' }}
+          value={v}
+          disabled={!!fb}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && check()}
+        />
+        {!fb && <MicButton value="" onChange={setV} />}
+        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>
+          Verifică
+        </button>
+      </div>
+      {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
+    </>
+  )
+}
+
+/* ---------- completează cuvântul lipsă (în engleză) ---------- */
+const SMALL = new Set(['the', 'a', 'an', 'to', 'of', 'in', 'on', 'at', 'and', 'is', 'are', 'am', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'my', 'your'])
+export function GapStep({ step, D, mark, next }: StepProps) {
+  const [ro, en] = step.s!
+  const words = en.split(' ')
+  // ascundem un cuvânt important (nu „the”, „a”, „I”…), de preferat cel mai lung
+  const [gi] = useState(() => {
+    const c = words.map((w, i) => [w, i] as const).filter(([w]) => !SMALL.has(w.toLowerCase()) && w.length > 2)
+    const pool = c.length ? c : words.map((w, i) => [w, i] as const)
+    return pool.sort((a, b) => b[0].length - a[0].length)[Math.floor(Math.random() * Math.min(2, pool.length))][1]
+  })
+  const right = words[gi]
+  const [v, setV] = useState('')
+  const [fb, setFb] = useState<FB>(null)
+  const check = () => {
+    const y = v.trim()
+    if (!y || fb) return
+    const ok = norm(y) === norm(right) || (right.length > 5 && lev(norm(y), norm(right)) === 1)
+    say(en, D.rate)
+    const why = ok ? (norm(y) !== norm(right) ? `Atenție la scriere: „${right}”.` : '') : `Cuvântul care lipsea e „${right}”.`
+    mark(ok, ok ? null : { q: `Completează: „${words.map((w, i) => (i === gi ? '___' : w)).join(' ')}”`, your: y, right, why })
+    setFb({ ok, body: <mark>{tidy(en)}</mark>, why })
+  }
+  return (
+    <>
+      <span className="tag">Completează cuvântul lipsă</span>
+      <div className="mid">
+        {words.map((w, i) =>
+          i === gi ? (
+            <span key={i}>
+              <span className="gapw">{fb ? right : right[0] + '…'}</span>{' '}
+            </span>
+          ) : (
+            <span key={i}>{w} </span>
+          ),
+        )}
+      </div>
+      <p className="sub">În română: {ro}</p>
+      <div className="row">
+        <input
+          type="text"
+          autoComplete="off"
+          autoCapitalize="none"
+          placeholder="Cuvântul lipsă, în engleză…"
+          style={{ flex: '1 1 200px' }}
+          value={v}
+          disabled={!!fb}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && check()}
+        />
+        <button className="go" disabled={!!fb || !v.trim()} onClick={check}>
+          Verifică
+        </button>
+      </div>
+      {fb && <Feedback ok={fb.ok} why={fb.why} onNext={next}>{fb.body}</Feedback>}
+    </>
+  )
+}
+
 /* ---------- conversația cu asistentul (implicit „Max”) ---------- */
 type Msg = { id: number; cls: '' | 'me' | 'tip'; node: ReactNode }
 export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
@@ -784,5 +903,5 @@ export function SrsStep({ step, mark, next }: StepProps) {
   )
 }
 
-export const STEPS = { word: WordStep, write: WriteStep, tiles: TilesStep, rule: RuleStep, gram: GramStep, listen: ListenStep, conv: ConvStep, srs: SrsStep }
+export const STEPS = { word: WordStep, write: WriteStep, tiles: TilesStep, trans: TransStep, gap: GapStep, rule: RuleStep, gram: GramStep, listen: ListenStep, conv: ConvStep, srs: SrsStep }
 export { lessonById }
