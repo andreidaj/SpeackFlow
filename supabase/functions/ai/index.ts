@@ -60,12 +60,15 @@ const level = (v: unknown): Level => {
   return v as Level
 }
 const score10 = (v: unknown) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)))
+const bare = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim()
 // deno-lint-ignore no-explicit-any
 const cleanFixes = (f: any, n: number) =>
   (Array.isArray(f) ? f : [])
-    .slice(0, n)
     .map((x) => ({ wrong: clean(x?.wrong, 300), right: clean(x?.right, 300), why: clean(x?.why, 500) }))
     .filter((x) => x.wrong && x.right)
+    // majusculele și punctuația nu sunt greșeli (răspunsurile vin adesea din recunoașterea vocii)
+    .filter((x) => bare(x.wrong) !== bare(x.right))
+    .slice(0, n)
 
 type Msg = { role: 'user' | 'assistant'; content: string }
 

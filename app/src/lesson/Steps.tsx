@@ -3,7 +3,7 @@ import { content, lessonById } from '../content'
 import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
 import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, Options, Rich } from '../ui/common'
-import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle } from '../lib/util'
+import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle, tidy } from '../lib/util'
 import { say } from '../lib/speech'
 import { ai } from '../ai'
 import type { Info, Run, Step } from './run'
@@ -340,7 +340,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
   }
 
   const send = async () => {
-    const text = v.trim()
+    const text = tidy(v)
     if (!text || wait || j >= turns.length) return
     setV('')
     setWait(true)

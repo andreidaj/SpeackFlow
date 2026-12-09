@@ -136,3 +136,15 @@ export function gradeOf(score: number): { label: string; cls: string } {
   if (score >= 5) return { label: 'Bine', cls: 'g2' }
   return { label: 'Rău', cls: 'g1' }
 }
+
+const QW = /^(what|where|when|why|who|whom|whose|how|which|do|does|did|are|is|am|was|were|can|could|would|will|shall|should|have|has|had|may|might)\b/i
+/** Textul dictat arată ca o propoziție: literă mare la început, „I” mare și semnul potrivit la final.
+ *  Recunoașterea vocii nu pune majuscule și punctuație, iar asta nu e o greșeală a celui care vorbește. */
+export function tidy(t: string) {
+  let s = t.replace(/\s+/g, ' ').trim()
+  if (!s) return s
+  s = s.replace(/\bi\b/g, 'I')
+  s = s.charAt(0).toUpperCase() + s.slice(1)
+  if (!/[.!?…]$/.test(s)) s += QW.test(s) ? '?' : '.'
+  return s
+}

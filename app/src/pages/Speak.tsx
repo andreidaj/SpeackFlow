@@ -4,7 +4,7 @@ import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
 import { addMist, addXP, checkBadges } from '../state/logic'
 import { FixList, Icon, MicButton, MicNote, Options, Quota, Ring, useQuota, usePaint, Feedback, type Fix } from '../ui/common'
-import { LINK2, norm, pick, shuffle, today } from '../lib/util'
+import { LINK2, norm, pick, shuffle, tidy, today } from '../lib/util'
 import { hush, MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
 import { confetti } from '../lib/fx'
 import { ai, aiErrorMsg, refreshQuota, type ChatMsg } from '../ai'
@@ -122,7 +122,7 @@ function Speak60Inner({ other }: { other: () => void }) {
     setPhase('done')
     d.stop()
     await new Promise((r) => setTimeout(r, 300))
-    const text = txtRef.current.trim(),
+    const text = tidy(txtRef.current),
       secs = 60 - Math.max(0, leftRef.current)
     if (!text) {
       setRes(<p className="note">N-am prins niciun cuvânt. Mai încearcă o dată.</p>)
@@ -337,7 +337,7 @@ function TalkInner({ other }: { other: () => void }) {
         clearTimeout(silence.current)
         if (!alive.current || closing.current) return
         const t = (fin || heard).trim()
-        if (t) reply(t)
+        if (t) reply(tidy(t))
         else setPhase('wait')
       },
     )

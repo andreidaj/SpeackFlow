@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { paint } from '../lib/fx'
-import { safeRich, shuffle } from '../lib/util'
+import { safeRich, shuffle, tidy } from '../lib/util'
 import { say, useDictation } from '../lib/speech'
 import { content, gramMoreFor } from '../content'
 import { getS } from '../state/store'
@@ -263,7 +263,17 @@ export function MicButton({ value, onChange, onUsed }: { value: string; onChange
           if (d.on) return d.stop()
           const base = value
           onUsed?.()
-          d.start((t) => onChange((base + ' ' + t).trim()))
+          let last = ''
+          d.start(
+            (t) => {
+              last = t
+              onChange((base + ' ' + t).trim())
+            },
+            (fin) => {
+              const t = fin || last
+              if (t) onChange((base + ' ' + tidy(t)).trim())
+            },
+          )
         }}
       >
         {d.on ? '■ Oprește' : '● Vorbește'}
