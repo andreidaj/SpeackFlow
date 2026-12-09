@@ -409,3 +409,4 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--hi);m
 .gapw{display:inline-block;min-width:60px;border-bottom:3px dashed var(--p2);color:var(--p2);font-weight:800;padding:0 4px}
 .hearts{display:inline-flex;gap:3px;font-size:18px;line-height:1;white-space:nowrap}.hearts i{font-style:normal;color:var(--line);transition:color .3s,transform .3s}.hearts i.on{color:#ff4d6d;text-shadow:0 0 10px rgba(255,77,109,.6)}
 .lhead .hearts{flex:0 0 auto}.nolives .hearts{font-size:30px;margin:6px 0 10px}
+.opt:disabled{opacity:.45;cursor:not-allowed}

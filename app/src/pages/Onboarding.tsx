@@ -1,10 +1,77 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { content } from '../content'
 import { ORDER, type Level } from '../content/types'
-import { update, useApp } from '../state/store'
+import { getS, update, useApp } from '../state/store'
 import { usePaint } from '../ui/common'
 import { shuffle } from '../lib/util'
+import { LANGS, langOf, type LangCode, type Langs } from '../lib/langs'
+
+const Q = [
+  { k: 'ui', en: 'Choose the app language', ro: 'În ce limbă să fie aplicația?' },
+  { k: 'known', en: 'Which language do you speak?', ro: 'Ce limbă știi?' },
+  { k: 'learn', en: 'Which language do you want to learn?', ro: 'Ce limbă vrei să înveți?' },
+] as const
+/** Primul pas: limba aplicației, limba ta și limba pe care o înveți. După „Continuă” nu se mai schimbă. */
+export function LangPick() {
+  usePaint('var(--p7)')
+  const nav = useNavigate()
+  const [st, setSt] = useState(0)
+  const [pick, setPick] = useState<Partial<Langs>>({})
+  const q = Q[st]
+  if (getS().langs) return <Navigate to="/start/nivel" replace />
+  const choose = (c: LangCode) => {
+    const p = { ...pick, [q.k]: c }
+    setPick(p)
+    if (st < Q.length - 1) setSt(st + 1)
+  }
+  const done = Q.every((x) => pick[x.k])
+  return (
+    <div className="card">
+      <span className="tag">Step {Math.min(st + 1, 3)} / 3</span>
+      <h2 className="htitle">{q.en}</h2>
+      <p className="sub">{q.ro}</p>
+      <div className="opts two">
+        {LANGS.map((l) => {
+          const ok = l[q.k] && !(q.k === 'learn' && l.code === pick.known)
+          return (
+            <button key={l.code} className={`opt${pick[q.k] === l.code ? ' sel' : ''}`} disabled={!ok} onClick={() => choose(l.code)}>
+              <b>
+                {l.flag} {l.name}
+              </b>
+              {!ok && <small>{q.k === 'learn' && l.code === pick.known ? '—' : 'coming soon · în curând'}</small>}
+            </button>
+          )
+        })}
+      </div>
+      {st > 0 && (
+        <div className="row">
+          <button className="ghost" onClick={() => setSt(st - 1)}>
+            ← Back
+          </button>
+        </div>
+      )}
+      {done && (
+        <>
+          <p className="note">
+            {Q.map((x) => `${langOf(pick[x.k])?.flag} ${langOf(pick[x.k])?.name}`).join(' · ')}. Atenție: după ce continui, limbile nu se mai pot schimba.
+          </p>
+          <div className="row">
+            <button
+              className="go big3d"
+              onClick={() => {
+                update((s) => (s.langs = pick as Langs))
+                nav('/start/nivel')
+              }}
+            >
+              Continuă
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 export function LevelPick() {
   usePaint('var(--p7)')
@@ -12,7 +79,7 @@ export function LevelPick() {
   const L = content().levels
   return (
     <div className="card">
-      <span className="tag">Pasul 1 din 2</span>
+      <span className="tag">Pasul 2 din 4</span>
       <h2 className="htitle">Cât de bine știi engleza acum?</h2>
       <p className="sub">Alege ce ți se potrivește. Poți schimba oricând.</p>
       <div className="opts">
@@ -115,7 +182,7 @@ export function MinutesPick() {
   ]
   return (
     <div className="card">
-      <span className="tag">Pasul 2 din 2</span>
+      <span className="tag">Pasul 3 din 4</span>
       <h2 className="htitle">Cât timp vrei să înveți pe zi?</h2>
       <p className="sub">Lecția se adaptează: cu mai multe minute primești mai multe cuvinte, exerciții și replici în conversație.</p>
       <div className="opts two">
@@ -152,7 +219,7 @@ export function Interests({ first }: { first?: boolean }) {
   }
   return (
     <div className="card">
-      <span className="tag">{first ? 'Pasul 3 din 3' : 'Interesele tale'}</span>
+      <span className="tag">{first ? 'Pasul 4 din 4' : 'Interesele tale'}</span>
       <h2 className="htitle">Ce îți place?</h2>
       <p className="sub">Alege câte vrei. Subiectele de vorbit, scenariile și articolele vor fi despre lucrurile astea.</p>
       <div className="chips">
