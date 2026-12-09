@@ -1,10 +1,12 @@
-import { content, lessonById } from '../content'
+import { content, lessonById, setOwnLessons } from '../content'
+import { ai } from '../ai'
 import { ORDER, type Level } from '../content/types'
 import { addDays, dkey, pct, today, tot, weekKey } from '../lib/util'
 import { confetti } from '../lib/fx'
 import { toast } from '../ui/toast'
 import { getS, save } from './store'
 import type { Mistake, State } from './types'
+import { t } from '../lib/i18n'
 
 /* ---------- XP, insigne, clasament ---------- */
 let onXP: (() => void) | null = null
@@ -17,7 +19,6 @@ export function addXP(n: number) {
     w = weekKey()
   S.xp = (S.xp || 0) + n
   S.xpw[w] = (S.xpw[w] || 0) + n
-  toast(`+${n} XP`, 'xp')
   onXP?.()
 }
 
@@ -59,7 +60,7 @@ export function checkBadges() {
       () =>
         toast(
           <>
-            <b>Insignă nouă!</b> {b.name}
+            <b>{t('Insignă nouă!')}</b> {t(b.name)}
           </>,
           'badge',
         ),
@@ -89,6 +90,20 @@ export function srsDue(): [string, { b: number; due: string }][] {
 
 /* ---------- niveluri ---------- */
 export const avail = (id: string) => !!lessonById(id)
+setOwnLessons((id) => getS().myLessons?.[id] ?? null)
+
+/** Lecțiile noi se creează pe rând: următoarea din nivel, după ce le-ai terminat pe cele de dinainte. */
+export function nextToCreate(lv: Level) {
+  const S = getS(),
+    ts = content().topics.filter((t) => t.lv === lv)
+  for (const t of ts) {
+    if (!avail(t.id)) return t.id
+    if (!S.done[t.id]) return null
+  }
+  return null
+}
+/** Câte lecții pot fi create pe zi pentru un cont (se verifică și pe server). */
+export const LESSONS_PER_DAY = 2
 
 /** Cel mai bun scor (în %) obținut vreodată la o lecție. */
 export const bestPct = (id: string) =>
@@ -113,7 +128,8 @@ export const isUnlocked = (lv: Level) => ORDER.indexOf(lv) <= ORDER.indexOf(unlo
 export function levelStat(lv: Level) {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === lv),
-    av = ts.filter((t) => avail(t.id)),
+    // cu asistentul, toate lecțiile nivelului pot exista (se creează pe rând), deci toate contează
+    av = ai().available() ? ts : ts.filter((t) => avail(t.id)),
     done = av.filter((t) => S.done[t.id]).length,
     perfect = av.filter((t) => bestPct(t.id) >= 100).length,
     half = Math.floor(av.length / 2) + 1,
@@ -140,7 +156,7 @@ export function levelProgress(lv: Level) {
 /** Textul scurt cu ce trebuie făcut ca să treci de nivel. */
 export function levelRule(lv: Level) {
   const st = levelStat(lv)
-  return `termină toate cele ${st.avail} lecții (${st.done}/${st.avail}) sau fă ${st.half} dintre ele cu 100% (${st.perfect}/${st.half})`
+  return t('termină toate cele {0} lecții ({1}/{2}) sau fă {3} dintre ele cu 100% ({4}/{5})', [st.avail, st.done, st.avail, st.half, st.perfect, st.half])
 }
 
 /** După o lecție: dacă nivelul curent e gata și e cel mai înalt deblocat, urci la următorul. */
@@ -164,6 +180,30 @@ export const lastPct = (id: string) => {
 }
 
 /** Lecția recomandată acum. */
+/** Numele asistentului, ales de utilizator în Profil (implicit „Max”). */
+export const botName = () => (getS().aiName || '').trim() || 'Max'
+/** Replicile scrise în lecții folosesc „Max”; le arătăm cu numele ales. */
+export const withBot = (t: string) => t.replace(/\bMax\b/g, botName())
+
+/* ---------- vieți ---------- */
+export const MAX_LIVES = 5
+export const LIFE_MS = 60 * 60 * 1000
+/** Viețile de acum și când revine următoarea. Fiecare viață pierdută revine după o oră. */
+export function lives() {
+  const now = Date.now(),
+    lost = (getS().lostLives || []).filter((t) => t > now - LIFE_MS).sort((a, b) => a - b)
+  const n = Math.max(0, MAX_LIVES - lost.length)
+  return { n, nextAt: lost.length ? lost[0] + LIFE_MS : 0 }
+}
+/** O greșeală într-o lecție costă o viață. */
+export function loseLife() {
+  const S = getS(),
+    now = Date.now()
+  S.lostLives = [...(S.lostLives || []).filter((t) => t > now - LIFE_MS), now].slice(-MAX_LIVES)
+  save()
+  return lives().n
+}
+
 export function nextLesson() {
   const S = getS(),
     ts = content().topics.filter((t) => t.lv === S.level)

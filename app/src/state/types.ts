@@ -1,5 +1,6 @@
-import type { Level } from '../content/types'
+import type { Lesson, Level } from '../content/types'
 import type { Pair } from '../lib/util'
+import type { Langs } from '../lib/langs'
 
 export type Score = Record<string, Pair>
 
@@ -48,6 +49,14 @@ export interface State {
   interests: string[]
   intAsked: boolean
   speak: number
+  /** numele ales pentru asistent (implicit „Max”) */
+  aiName?: string
+  /** lecțiile create de asistent doar pentru acest cont, după id-ul din catalog */
+  myLessons?: Record<string, Lesson>
+  /** când s-a pierdut fiecare viață (ms); o viață revine după o oră */
+  lostLives?: number[]
+  /** limbile alese la început (nu se mai pot schimba) */
+  langs?: Langs
   /** conversații față în față terminate */
   talk: number
   scen: number

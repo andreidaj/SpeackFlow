@@ -4,7 +4,7 @@ import { Shell } from './ui/Shell'
 import { firstRoute } from './routes'
 import { useApp } from './state/store'
 import { Login } from './pages/Login'
-import { Interests, LevelPick, LevelTest, MinutesPick } from './pages/Onboarding'
+import { Interests, LangPick, LevelPick, LevelTest, MinutesPick } from './pages/Onboarding'
 import { Home } from './pages/Home'
 import { LessonIntro, Lessons, NotFound } from './pages/Lessons'
 import { LessonRoute, ReviewRoute, SrsRoute } from './lesson/Player'
@@ -34,6 +34,7 @@ export default function App() {
         <Routes>
           <Route path="/intra" element={<Login />} />
           <Route path="/parola-noua" element={<NewPassword />} />
+          <Route path="/start/limba" element={<Need setup><LangPick /></Need>} />
           <Route path="/start/nivel" element={<Need setup><LevelPick /></Need>} />
           <Route path="/start/test" element={<Need setup><LevelTest /></Need>} />
           <Route path="/start/minute" element={<Need setup><MinutesPick /></Need>} />

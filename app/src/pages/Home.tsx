@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
-import { addXP, challengeToday, checkBadges, levelProgress, levelStat, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
-import { Cube, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
-import { LVC, today, weekKey } from '../lib/util'
+import { addXP, challengeToday, checkBadges, levelProgress, levelStat, lives, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
+import { Hearts } from '../lesson/Player'
+import { Cube, Evo, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
+import { LVC, today } from '../lib/util'
+import { t as tr, tx } from '../lib/i18n'
 
 function ChallengeCard() {
   const { S } = useApp()
@@ -14,15 +16,15 @@ function ChallengeCard() {
   const [answered, setAnswered] = useState(false)
   return (
     <div className="glass chal tilt">
-      <span className="tag">Provocarea zilei · {c.kind}</span>
+      <span className="tag">{tr('Provocarea zilei · {0}', [c.kind])}</span>
       <p className="mid" style={{ margin: '4px 0 0' }}>
         {c.question}
       </p>
       {done && !answered ? (
         <div className={`fb ${done.ok ? 'ok' : 'no'}`}>
-          <b>{done.ok ? 'Corect! +20 XP' : 'Răspunsul bun: ' + c.answer}</b>
+          <b>{done.ok ? tr('Corect!') : tr('Răspunsul bun: ') + c.answer}</b>
           <p className="why">{c.why}</p>
-          <p className="note">Revino mâine pentru o provocare nouă.</p>
+          <p className="note">{tr('Revino mâine pentru o provocare nouă.')}</p>
         </div>
       ) : (
         <Options
@@ -55,8 +57,7 @@ export function Home() {
   const tm = Math.round(S.days[today()] || 0),
     due = srsDue().length,
     om = openMistakes(),
-    first = (account.name || '').trim().split(' ')[0],
-    wxp = S.xpw[weekKey()] || 0
+    first = (account.name || '').trim().split(' ')[0]
 
   return (
     <>
@@ -65,31 +66,20 @@ export function Home() {
       </p>
       <section className="hero glass">
         <div className="hcopy">
-          <span className="tag">
-            {first ? 'Salut, ' + first + '!' : 'Salut!'} · nivel {lv} · {S.xp || 0} XP
-          </span>
+          <span className="tag">{tx('{0} · nivel {1} · {2}', [first ? tr('Salut, {0}!', [first]) : tr('Salut!'), lv, <Hearts n={lives().n} />])}</span>
           <h1 className="mega">
             {tm >= t ? (
-              <>
-                Obiectivul de azi e <span className="grad">atins!</span>
+              <>{tr('Obiectivul de azi e')}{' '}<span className="grad">{tr('atins!')}</span>
               </>
             ) : (
-              <>
-                Gata de <span className="grad">10 minute</span> de engleză?
-              </>
+              <>{tx('Gata de {0} de engleză?', [<span className="grad">{tr('{0} minute', [10])}</span>])}</>
             )}
           </h1>
-          <p className="lead">
-            Lecția de azi: <b>{tp.title}</b> · {c ? c.gram.name : tp.grammar} <Stars n={S.stars[id] || 0} />
-          </p>
+          <p className="lead">{tx('Lecția de azi: {0} · {1} {2}', [<b>{tp.title}</b>, c ? c.gram.name : tp.grammar, <Stars n={S.stars[id] || 0} />])}</p>
           <div className="row">
-            <button className="go big3d" onClick={() => nav(c ? `/lectie/${id}` : `/lectii/${id}`)}>
-              ▶ Începe lecția
-            </button>
+            <button className="go big3d" onClick={() => nav(c ? `/lectie/${id}` : `/lectii/${id}`)}>{tr('▶ Începe lecția')}</button>
             {due > 0 && (
-              <button className="glassbtn" onClick={() => nav('/exerseaza/recapitulare')}>
-                Recapitulare · {due} cuvinte
-              </button>
+              <button className="glassbtn" onClick={() => nav('/exerseaza/recapitulare')}>{tr('Recapitulare · {0} cuvinte', [due])}</button>
             )}
           </div>
         </div>
@@ -97,10 +87,10 @@ export function Home() {
       </section>
       <div className="stats3">
         <div className="glass stat tilt">
-          <Ring p={(tm / t) * 100} c="var(--p4)" big={tm} small={'din ' + t + ' min'} />
+          <Ring p={(tm / t) * 100} c="var(--p4)" big={tm} small={tr('din {0} min', [t])} />
           <div>
-            <b>Obiectivul zilei</b>
-            <span>{tm >= t ? 'Atins. Bravo!' : `Mai ai ${t - tm} minute`}</span>
+            <b>{tr('Obiectivul zilei')}</b>
+            <span>{tm >= t ? tr('Atins. Bravo!') : tr('Mai ai {0} minute', [t - tm])}</span>
           </div>
         </div>
         <div className="glass stat tilt">
@@ -108,15 +98,15 @@ export function Home() {
             <b>{streak()}</b>
           </div>
           <div>
-            <b>Zile la rând</b>
-            <span>{wxp} XP săptămâna asta</span>
+            <b>{tr('Zile la rând')}</b>
+            <Evo />
           </div>
         </div>
         <div className="glass stat tilt">
           <Ring p={ni ? levelProgress(lv) : 100} c={LVC[lv]} big={lv} small={ni ? '→ ' + ni : 'max'} />
           <div>
-            <b>Nivelul tău</b>
-            <span>{ni ? `${st.done}/${st.avail} lecții · ${st.perfect} cu 100%` : 'Cel mai înalt nivel'}</span>
+            <b>{tr('Nivelul tău')}</b>
+            <span>{ni ? tr('{0}/{1} lecții · {2} cu 100%', [st.done, st.avail, st.perfect]) : tr('Cel mai înalt nivel')}</span>
           </div>
         </div>
       </div>
@@ -124,20 +114,18 @@ export function Home() {
       <div className="tiles3">
         <button className="tile tilt" style={{ '--c': 'var(--p3)' } as React.CSSProperties} onClick={() => nav('/vorbeste')}>
           <Icon k="vorbeste" s={30} />
-          <b>Vorbește</b>
-          <span>60 de secunde, pronunție și scenarii reale</span>
+          <b>{tr('Vorbește')}</b>
+          <span>{tr('60 de secunde, pronunție și scenarii reale')}</span>
         </button>
         <button className="tile tilt" style={{ '--c': 'var(--p5)' } as React.CSSProperties} onClick={() => nav('/exerseaza')}>
           <Icon k="exerseaza" s={30} />
-          <b>Exersează</b>
-          <span>
-            {due} de recapitulat · {om.length} greșeli
-          </span>
+          <b>{tr('Exersează')}</b>
+          <span>{tr('{0} de recapitulat · {1} greșeli', [due, om.length])}</span>
         </button>
         <button className="tile tilt" style={{ '--c': 'var(--p2)' } as React.CSSProperties} onClick={() => nav('/articole')}>
           <Icon k="articole" s={30} />
-          <b>Articole</b>
-          <span>Un text nou despre ce îți place</span>
+          <b>{tr('Articole')}</b>
+          <span>{tr('Un text nou despre ce îți place')}</span>
         </button>
       </div>
     </>

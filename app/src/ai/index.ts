@@ -1,5 +1,6 @@
-import type { Article, Level } from '../content/types'
+import type { Article, Lesson, Level } from '../content/types'
 import type { Fix } from '../ui/common'
+import { t } from '../lib/i18n'
 
 export interface EvalResult {
   score: number
@@ -42,6 +43,8 @@ export interface AIClient {
   talkTurn(lv: Level, topic: string, history: ChatMsg[]): Promise<ScenarioReply>
   talkScore(lv: Level, topic: string, history: ChatMsg[]): Promise<SpeechReport>
   newArticle(lv: Level, topic: string): Promise<Article>
+  /** O lecție nouă din catalog, creată doar pentru acest cont (interese, greșeli, nivel). */
+  newLesson(req: LessonRequest): Promise<Lesson>
   /** Câte folosiri Claude mai ai azi. Nu consumă nimic. */
   quota(): Promise<Quota>
 }
@@ -57,6 +60,7 @@ let client: AIClient = {
   talkScore: off,
   newArticle: off,
   quota: off,
+  newLesson: off,
 }
 export const ai = () => client
 export const setAI = (c: AIClient) => (client = c)
@@ -67,17 +71,30 @@ export interface Quota {
   limit: number
   talksLeft: number
   talkLimit: number
+  lessonsLeft: number
+  lessonLimit: number
+}
+export interface LessonRequest {
+  id: string
+  lv: Level
+  title: string
+  grammar: string
+  interests: string[]
+  /** greșeli recente: [ce ai scris, varianta corectă] */
+  mistakes: [string, string][]
+  name: string
 }
 
 export type AIError = { code?: string }
 export function aiErrorMsg(e: unknown) {
   const code = (e as AIError)?.code
-  if (code === 'rate_limited') return 'Ai cerut multe lucruri de la Claude în scurt timp. Așteaptă un minut și încearcă din nou.'
-  if (code === 'daily_limit') return 'Ai folosit toate folosirile Claude de azi (conversații, scenarii, articole). Revino mâine: lecțiile, cartonașele și recapitularea merg în continuare.'
-  if (code === 'talk_limit') return 'Ai făcut azi toate conversațiile față în față. Revino mâine; până atunci poți încerca scenariile sau „Vorbește 60 de secunde”.'
-  if (code === 'no_claude') return 'Claude nu e disponibil acum, așa că asta nu poate fi pregătit.'
-  if (code === 'auth') return 'Ca să folosești Claude, intră în cont.'
-  return 'Nu am reușit de data asta. Încearcă din nou.'
+  if (code === 'rate_limited') return t('Ai cerut multe lucruri de la asistent în scurt timp. Așteaptă un minut și încearcă din nou.')
+  if (code === 'daily_limit') return t('Ai folosit toate folosirile de azi (conversații, scenarii, articole). Revino mâine: lecțiile, cartonașele și recapitularea merg în continuare.')
+  if (code === 'talk_limit') return t('Ai făcut azi toate conversațiile față în față. Revino mâine; până atunci poți încerca scenariile sau „Vorbește 60 de secunde”.')
+  if (code === 'lesson_limit') return t('Ai creat azi cele 2 lecții noi. Mâine primești altele; până atunci poți reface lecțiile tale sau recapitula.')
+  if (code === 'no_claude') return t('Asistentul nu e disponibil acum, așa că asta nu poate fi pregătit.')
+  if (code === 'auth') return t('Ca să folosești asistentul, intră în cont.')
+  return t('Nu am reușit de data asta. Încearcă din nou.')
 }
 
 let cached: Quota | null = null

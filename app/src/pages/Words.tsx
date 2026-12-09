@@ -6,6 +6,7 @@ import { openMistakes } from '../state/logic'
 import { usePaint } from '../ui/common'
 import { norm } from '../lib/util'
 import { say } from '../lib/speech'
+import { t } from '../lib/i18n'
 
 /** De unde vine un cuvânt: prima lecție care îl conține (altfel, un articol citit). */
 function sourcesOf(): Record<string, string> {
@@ -16,7 +17,7 @@ function sourcesOf(): Record<string, string> {
 }
 
 const ART = 'Din articole'
-const strength = (b: number | undefined) => ((b ?? 0) >= 3 ? { t: 'fixat', c: 's3' } : (b ?? 0) >= 1 ? { t: 'în curs', c: 's2' } : { t: 'nou', c: 's0' })
+const strength = (b: number | undefined) => ((b ?? 0) >= 3 ? { t: t('fixat'), c: 's3' } : (b ?? 0) >= 1 ? { t: t('în curs'), c: 's2' } : { t: t('nou'), c: 's0' })
 
 /** „Cuvintele mele”: toate cuvintele învățate, cu căutare, filtru pe lecție și pronunție. */
 export function Words() {
@@ -46,41 +47,39 @@ export function Words() {
   return (
     <>
       <header className="phead">
-        <button className="ghost" onClick={() => nav('/exerseaza')}>
-          ← Exersează
-        </button>
-        <h1 className="mega sm">Cuvintele mele</h1>
+        <button className="ghost" onClick={() => nav('/exerseaza')}>{t('← Exersează')}</button>
+        <h1 className="mega sm">{t('Cuvintele mele')}</h1>
         <p className="lead">
-          {all.length ? `${all.length} cuvinte învățate. Apasă pe un cuvânt ca să-l auzi, iar traducerea apare doar dacă o ceri.` : 'Aici apar toate cuvintele pe care le înveți în lecții și articole.'}
+          {all.length ? t('{0} cuvinte învățate. Apasă pe un cuvânt ca să-l auzi, iar traducerea apare doar dacă o ceri.', [all.length]) : t('Aici apar toate cuvintele pe care le înveți în lecții și articole.')}
         </p>
       </header>
       {all.length > 0 && (
         <div className="wfilter">
-          <input type="text" placeholder="Caută un cuvânt în engleză…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Caută un cuvânt" />
-          <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Filtrează după lecție">
-            <option value="">Toate lecțiile</option>
+          <input type="text" placeholder={t('Caută un cuvânt în engleză…')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Caută un cuvânt')} />
+          <select value={src} onChange={(e) => setSrc(e.target.value)} aria-label={t('Filtrează după lecție')}>
+            <option value="">{t('Toate lecțiile')}</option>
             {groups.map((g) => (
               <option key={g} value={g}>
-                {g}
+                {t(g)}
               </option>
             ))}
           </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Ordonează">
-            <option value="lectie">După lecție</option>
-            <option value="az">Alfabetic</option>
-            <option value="slab">Cele mai slabe întâi</option>
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t('Ordonează')}>
+            <option value="lectie">{t('După lecție')}</option>
+            <option value="az">{t('Alfabetic')}</option>
+            <option value="slab">{t('Cele mai slabe întâi')}</option>
           </select>
         </div>
       )}
       {all.length === 0 ? (
         <div className="glass empty">
-          <b>Încă nu ai cuvinte învățate.</b>
-          <span>Fă o lecție sau citește un articol, iar cuvintele noi apar aici.</span>
+          <b>{t('Încă nu ai cuvinte învățate.')}</b>
+          <span>{t('Fă o lecție sau citește un articol, iar cuvintele noi apar aici.')}</span>
         </div>
       ) : list.length === 0 ? (
         <div className="glass empty">
-          <b>Niciun cuvânt nu se potrivește.</b>
-          <span>Încearcă altă căutare.</span>
+          <b>{t('Niciun cuvânt nu se potrivește.')}</b>
+          <span>{t('Încearcă altă căutare.')}</span>
         </div>
       ) : (
         <div className="glass wlist">
@@ -89,21 +88,19 @@ export function Words() {
             const head = sort === 'lectie' && !src && (i === 0 || list[i - 1].src !== w.src)
             return (
               <div key={w.e}>
-                {head && <h3 className="wgroup">{w.src}</h3>}
+                {head && <h3 className="wgroup">{t(w.src)}</h3>}
                 <div className="wrow">
-                  <button className="we" onClick={() => say(w.e, 0.9)} aria-label={`Ascultă „${w.e}”`}>
+                  <button className="we" onClick={() => say(w.e, 0.9)} aria-label={t('Ascultă „{0}”', [w.e])}>
                     <span aria-hidden="true">▶</span> {w.e}
                   </button>
                   {shown[w.e] ? (
-                    <button className="wr" onClick={() => setShown({ ...shown, [w.e]: false })} title="Ascunde traducerea">
+                    <button className="wr" onClick={() => setShown({ ...shown, [w.e]: false })} title={t('Ascunde traducerea')}>
                       {w.r}
                     </button>
                   ) : (
-                    <button className="wt" onClick={() => setShown({ ...shown, [w.e]: true })}>
-                      Traducere
-                    </button>
+                    <button className="wt" onClick={() => setShown({ ...shown, [w.e]: true })}>{t('Traducere')}</button>
                   )}
-                  <span className={'ws ' + (bad.has(w.e) ? 's1' : s.c)}>{bad.has(w.e) ? 'îți scapă des' : s.t}</span>
+                  <span className={'ws ' + (bad.has(w.e) ? 's1' : s.c)}>{bad.has(w.e) ? t('îți scapă des') : s.t}</span>
                 </div>
               </div>
             )

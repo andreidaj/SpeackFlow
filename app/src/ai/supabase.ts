@@ -1,6 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
-import { getAccount } from '../state/store'
+import { getAccount, getS } from '../state/store'
 import { setAI, type AIClient } from '.'
 
 /** Cererile către Claude trec prin funcția „ai” din Supabase (cheia API e doar pe server). */
@@ -31,10 +31,11 @@ export function installSupabaseAI() {
     analyzeSpeech: (lv, topic, text, secs) => call('speech', { lv, topic, text, secs }),
     scenarioTurn: (id, lv, history) => call('scenario', { id, lv, history }),
     scenarioScore: (id, lv, history) => call('scenario-score', { id, lv, history }),
-    talkTurn: (lv, topic, history) => call('talk', { lv, topic, history }),
-    talkScore: (lv, topic, history) => call('talk-score', { lv, topic, history }),
+    talkTurn: (lv, topic, history) => call('talk', { lv, topic, history, name: getS().aiName }),
+    talkScore: (lv, topic, history) => call('talk-score', { lv, topic, history, name: getS().aiName }),
     newArticle: (lv, topic) => call('article', { lv, topic }),
     quota: () => call('quota', {}),
+    newLesson: (req) => call('lesson', req),
   }
   setAI(client)
 }

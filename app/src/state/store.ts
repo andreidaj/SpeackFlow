@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { BLANK, type State } from './types'
+import { t } from '../lib/i18n'
 
 const KEY = 'speakflow-state'
 
@@ -46,7 +47,7 @@ async function flush() {
     await remote(JSON.parse(JSON.stringify(S)))
     setSyncMsg('')
   } catch {
-    setSyncMsg('Nu am putut salva în cont acum. Progresul rămâne pe acest dispozitiv și încerc din nou la următoarea salvare.')
+    setSyncMsg(t('Nu am putut salva în cont acum. Progresul rămâne pe acest dispozitiv și încerc din nou la următoarea salvare.'))
   }
   busy = false
   if (again) {
