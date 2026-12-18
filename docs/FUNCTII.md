@@ -31,7 +31,8 @@ La final: scor, stele, greșelile explicate, cuvinte noi, confetti la peste 70%.
 
 ## Dificultate
 - **Pe niveluri:** variante mai multe, audio mai rapid, fără text ajutător, indicii ascunse, răspunsuri mai lungi, cuvinte de legătură obligatorii (B1+).
-- **Stele:** ★ termini lecția · ★★ mod greu cu 70% · ★★★ mod greu cu 90% și răspunsuri cu vocea.
+- **Stele:** ★★★ nicio greșeală · ★★ de la o greșeală până la jumătate din răspunsuri greșite · ★ mai mult de jumătate greșite. Rămâne cel mai bun rezultat.
+- **Vieți:** 5 pe cont, comune pentru toate activitățile, mereu vizibile sus. Un răspuns greșit costă o viață la lecții, întrebările din articole, exersarea frazelor și provocarea zilei. La Max, scenarii și răspunsul liber de la articole se pierde cel mult o viață, doar la o notă sub 5. „Vorbește 60 de secunde”, pronunția, recapitularea și repetarea greșelilor nu costă. O viață revine după o oră sau după două lecții terminate la rând în aceeași zi. La 0 termini ce ai început, dar nu poți începe altă activitate care costă vieți.
 - **Avansare:** 8 lecții dintr-un nivel cu cel puțin 70% corect deblochează nivelul următor.
 
 ## „De ce?” la fiecare greșeală

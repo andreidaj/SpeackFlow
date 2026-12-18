@@ -4,6 +4,7 @@ import { authMsg, setNewPassword } from '../account'
 import { useApp } from '../state/store'
 import { firstRoute } from '../routes'
 import { usePaint } from '../ui/common'
+import { t, tx } from '../lib/i18n'
 
 /** Pagina din linkul „Am uitat parola”: alegi o parolă nouă. */
 export function NewPassword() {
@@ -33,24 +34,20 @@ export function NewPassword() {
 
   return (
     <section className="card" style={{ maxWidth: 520, margin: '40px auto' }}>
-      <span className="tag">Cont</span>
-      <h1 className="mega sm">Parolă nouă</h1>
+      <span className="tag">{t('Cont')}</span>
+      <h1 className="mega sm">{t('Parolă nouă')}</h1>
       {done ? (
         <>
-          <p className="authinfo">Gata, parola e schimbată. De acum intri cu parola nouă.</p>
+          <p className="authinfo">{t('Gata, parola e schimbată. De acum intri cu parola nouă.')}</p>
           <div className="row">
-            <button className="go" onClick={() => nav(firstRoute(), { replace: true })}>
-              Continuă
-            </button>
+            <button className="go" onClick={() => nav(firstRoute(), { replace: true })}>{t('Continuă')}</button>
           </div>
         </>
       ) : !ready ? (
         <>
-          <p className="sub">Se verifică linkul… Dacă pagina rămâne așa, linkul a expirat. Cere altul din „Am uitat parola”.</p>
+          <p className="sub">{t('Se verifică linkul… Dacă pagina rămâne așa, linkul a expirat. Cere altul din „Am uitat parola”.')}</p>
           <div className="row">
-            <button className="glassbtn" onClick={() => nav('/intra')}>
-              Înapoi la intrare
-            </button>
+            <button className="glassbtn" onClick={() => nav('/intra')}>{t('Înapoi la intrare')}</button>
           </div>
         </>
       ) : (
@@ -61,16 +58,11 @@ export function NewPassword() {
             save()
           }}
         >
-          <label>
-            Parola nouă
-            <input type="password" autoComplete="new-password" required minLength={8} value={a} onChange={(e) => setA(e.target.value)} placeholder="cel puțin 8 caractere" />
+          <label>{t('Parola nouă')}<input type="password" autoComplete="new-password" required minLength={8} value={a} onChange={(e) => setA(e.target.value)} placeholder={t('cel puțin 8 caractere')} />
           </label>
-          <label>
-            Scrie-o încă o dată
-            <input type="password" autoComplete="new-password" required value={b} onChange={(e) => setB(e.target.value)} />
-          </label>
+          <label>{tx('Scrie-o încă o dată{0}', [<input type="password" autoComplete="new-password" required value={b} onChange={(e) => setB(e.target.value)} />])}</label>
           <button className="go wide" type="submit" disabled={busy}>
-            {busy ? 'Așteaptă…' : 'Salvează parola'}
+            {busy ? t('Așteaptă…') : t('Salvează parola')}
           </button>
           {err && (
             <p className="note autherr" role="alert">

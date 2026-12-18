@@ -1,12 +1,12 @@
 import { diffOf, lessonById } from '../content'
 import type { ConvTurn, Diff, GramQ, Lesson, Level, ListenQ, Sentence, Word } from '../content/types'
-import { addXP, checkBadges, openMistakes, srsAdd, srsDue, tryLevelUp } from '../state/logic'
+import { addXP, checkBadges, lessonForLife, openMistakes, srsAdd, srsDue, tryLevelUp } from '../state/logic'
 import { getS, save } from '../state/store'
 import type { Score } from '../state/types'
 import { MIN, pct, shuffle, today, tot } from '../lib/util'
-import { micSupported } from '../lib/speech'
+import { t } from '../lib/i18n'
 
-export type StepT = 'word' | 'write' | 'tiles' | 'rule' | 'gram' | 'listen' | 'conv' | 'srs'
+export type StepT = 'word' | 'write' | 'tiles' | 'trans' | 'gap' | 'rule' | 'gram' | 'listen' | 'conv' | 'srs'
 export interface Step {
   t: StepT
   sec: string
@@ -37,12 +37,10 @@ export interface Run {
   linkUsed: Set<string>
   errs: Info[]
   D?: Diff
-  hard: boolean
-  voice: boolean
   fixed: number
 }
 
-const base = (id: string, title: string, lv: Level, steps: Step[], ws: Word[] = [], D?: Diff, hard = false): Run => ({
+const base = (id: string, title: string, lv: Level, steps: Step[], ws: Word[] = [], D?: Diff): Run => ({
   id,
   title,
   lv,
@@ -53,33 +51,38 @@ const base = (id: string, title: string, lv: Level, steps: Step[], ws: Word[] = 
   linkUsed: new Set(),
   errs: [],
   D,
-  hard,
-  voice: false,
   fixed: 0,
 })
 
-export function buildLesson(l: Lesson, hard: boolean): Run {
+export function buildLesson(l: Lesson): Run {
   const S = getS(),
     n = MIN[S.mins || 10],
-    D0 = diffOf(l.lv),
-    D: Diff = hard ? { ...D0, opts: 5, extra: D0.extra + 2, write: 99, hint: 'btn', text: 'after', minW: D0.minW + 2, rate: D0.rate + 0.1 } : D0,
+    D = diffOf(l.lv),
     ws = shuffle(l.words).slice(0, n[0]),
     st: Step[] = [],
     lid = l.id
   ws.forEach((w) => st.push({ t: 'word', w, sec: 'Cuvinte', lid }))
   ws.slice(0, Math.max(n[1], Math.min(ws.length, n[1] + D.write))).forEach((w) => st.push({ t: 'write', w, sec: 'Cuvinte', lid }))
-  l.sent.slice(0, n[2]).forEach((s) => st.push({ t: 'tiles', s, sec: 'Propoziții', lid }))
+  // propoziții: câteva cu piese, apoi traduci singur (scris sau vorbit), apoi completezi cuvântul lipsă
+  const sents = shuffle(l.sent),
+    nt = Math.max(1, Math.ceil(n[2] / 2))
+  sents.slice(0, nt).forEach((s) => st.push({ t: 'tiles', s, sec: 'Propoziții', lid }))
+  ;(sents.length > nt ? sents.slice(nt, nt + 2) : sents.slice(0, 1)).forEach((s) => st.push({ t: 'trans', s, sec: 'Propoziții', lid }))
+  shuffle(l.sent)
+    .slice(0, Math.min(2, n[2]))
+    .forEach((s) => st.push({ t: 'gap', s, sec: 'Propoziții', lid }))
   st.push({ t: 'rule', sec: 'Gramatică', lid })
   l.gram.q.slice(0, n[3]).forEach((q) => st.push({ t: 'gram', q, sec: 'Gramatică', lid }))
   l.listen.slice(0, n[4]).forEach((q) => st.push({ t: 'listen', q, sec: 'Audio', lid }))
-  st.push({ t: 'conv', turns: l.conv.slice(0, n[5]), sec: 'Conversație', lid })
+  // conversația e mai scurtă acum că ai exercițiile de traducere
+  st.push({ t: 'conv', turns: l.conv.slice(0, Math.min(3, n[5])), sec: 'Conversație', lid })
   if (S.mins === 20) {
     const own = new Set(l.words.map((w) => w[0]))
     shuffle(Object.entries(S.learned).filter(([e]) => !own.has(e)))
       .slice(0, 4)
       .forEach((w) => st.push({ t: 'write', w: w as Word, sec: 'Cuvinte', lid, rec: true }))
   }
-  return base(l.id, l.title, l.lv, st, ws, D, hard)
+  return base(l.id, l.title, l.lv, st, ws, D)
 }
 
 export function buildSrs(): Run | null {
@@ -88,7 +91,7 @@ export function buildSrs(): Run | null {
   if (!due.length) return null
   return base(
     'srs',
-    'Recapitulare cuvinte',
+    t('Recapitulare cuvinte'),
     S.level!,
     due.map(([e]) => ({ t: 'srs', w: [e, S.learned[e]], sec: 'Cuvinte', lid: '' })),
   )
@@ -102,10 +105,10 @@ export function buildReview(): Run | null {
   if (!items.length) return null
   return base(
     'review',
-    'Repetă greșelile',
+    t('Repetă greșelile'),
     getS().level!,
     items.map((m) => {
-      const key = m.t === 'word' || m.t === 'write' ? 'w' : m.t === 'tiles' ? 's' : 'q'
+      const key = m.t === 'word' || m.t === 'write' ? 'w' : m.t === 'tiles' || m.t === 'trans' || m.t === 'gap' ? 's' : 'q'
       return { t: m.t as StepT, [key]: m.item, sec: m.sec, lid: m.lid! }
     }),
   )
@@ -151,29 +154,41 @@ export function mark(run: Run, s: Step, ok: boolean, info: Info | null) {
 
 export interface Result {
   mins: number
+  /** cea mai bună notă la lecția asta, în stele */
   star: number
   old: number
+  /** stelele câștigate acum */
+  earned: number
+  wrong: number
+  /** ai primit o viață pentru două lecții la rând */
+  life: boolean
   up: Level | null
   rv: boolean
   prevPct: number | null
 }
+
+/** Stelele unei lecții: fără greșeli = 3, cel mult jumătate din întrebări greșite = 2, mai mult de jumătate = 1. */
+export const starsFor = (wrong: number, total: number) => (wrong === 0 ? 3 : wrong * 2 <= total ? 2 : 1)
 
 /** Încheie sesiunea: stele, XP, cuvinte învățate, nivel nou. Se apelează o singură dată. */
 export function finish(run: Run): Result {
   const S = getS(),
     mins = Math.max(1, (Date.now() - run.start) / 60000),
     rv = run.id === 'review' || run.id === 'srs'
+  const [right, total] = tot(run.score),
+    wrong = total - right
   let star = 0,
-    old = 0
+    old = 0,
+    earned = 0,
+    life = false
   if (!rv) {
     S.done[run.id] = true
     run.ws.forEach(([e, r]) => {
       S.learned[e] = r
       srsAdd(e)
     })
-    const p = pct(tot(run.score))
     old = S.stars[run.id] || 0
-    const earned = run.hard ? (p >= 90 && (run.voice || !micSupported) ? 3 : p >= 70 ? 2 : 1) : 1
+    earned = starsFor(wrong, total)
     star = Math.max(old, earned)
     S.stars[run.id] = star
     addXP(50 + (star - old) * 30)
@@ -182,8 +197,9 @@ export function finish(run: Run): Result {
   S.days[today()] = (S.days[today()] || 0) + mins
   S.sessions.push({ d: today(), id: run.id, title: run.title, mins: Math.round(mins), score: run.score })
   const up = rv ? null : tryLevelUp()
+  if (!rv) life = lessonForLife()
   save()
   setTimeout(checkBadges, 600)
-  return { mins, star, old, up, rv, prevPct: prev ? pct(tot(prev.score)) : null }
+  return { mins, star, old, earned, wrong, life, up, rv, prevPct: prev ? pct(tot(prev.score)) : null }
 }
 

@@ -10,7 +10,7 @@ export function mock(action: string, b: any) {
       // în modul de test nota depinde doar de lungime, ca să poți vedea toate notele: 1-3 cuvinte = Rău, 4-6 = Bine, 7-11 = Foarte bine, 12+ = Excelent
       const n = String(b?.answer ?? '').trim().split(/\s+/).filter(Boolean).length
       const score = n < 4 ? 3 : n < 7 ? 6 : n < 12 ? 8 : 9
-      return { score, good: '(test) Nota e simulată după lungimea răspunsului. Corecturile adevărate apar doar cu Claude conectat.', fixes: [], better: '(test) I went to the pool in Timișoara. It is really amazing!' }
+      return { score, good: '(test) Nota e simulată după lungimea răspunsului. Corecturile adevărate apar doar cu Claude conectat.', fixes: [], tip: '(test) Aici apare o sugestie: cum ar suna și mai natural.', better: '(test) I went to the pool in Timișoara. It is really amazing!' }
     }
     case 'speech':
       return {
@@ -37,6 +37,18 @@ export function mock(action: string, b: any) {
         links: ['because', 'however'],
         phrases: [['In my opinion', 'În opinia mea'], ['The thing is', 'Chestia e că'], ['For example', 'De exemplu']],
         better: 'I think living in a city is better because there are more jobs.',
+      }
+    case 'lesson':
+      return {
+        id: b?.id,
+        lv: b?.lv ?? 'A1',
+        title: b?.title ?? 'Lecție de test',
+        gen: true,
+        words: [['ball', 'minge'], ['team', 'echipă'], ['goal', 'gol'], ['match', 'meci'], ['coach', 'antrenor'], ['win', 'a câștiga']],
+        sent: [['Echipa mea câștigă.', 'My team wins'], ['Îmi place fotbalul.', 'I like football'], ['Antrenorul e bun.', 'The coach is good']],
+        gram: { name: '(test) Prezentul simplu', rule: '(test) Folosim <b>I play</b> pentru obiceiuri.', q: [['I ___ football.', 'play', ['play', 'plays', 'playing'], '(test)', 'Eu joc fotbal.'], ['She ___ tennis.', 'plays', ['plays', 'play', 'playing'], '(test)', 'Ea joacă tenis.'], ['We ___ every day.', 'train', ['train', 'trains', 'training'], '(test)', 'Ne antrenăm zilnic.']] },
+        listen: [['Do you like sport?', 'Yes, I love football.', ['It is blue.'], '(test)'], ['Who is your coach?', 'Mr. Pop.', ['On Monday.'], '(test)'], ['When do you train?', 'Every evening.', ['My brother.'], '(test)']],
+        conv: [['(test) Hi! Do you play any sport?', 'Spune ce sport faci: I play…', ['play', 'football'], 'I play football.'], ['(test) Cool! Who is your favourite player?', 'My favourite player is…', ['favourite', 'player'], 'My favourite player is Hagi.']],
       }
     case 'scenario-score':
       return { score: 8, summary: '(test) Ai dus conversația până la capăt.', done: [true, true, false, true], improve: ['(test) Pune mai multe întrebări.'] }
