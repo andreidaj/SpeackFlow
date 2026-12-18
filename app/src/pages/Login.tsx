@@ -180,6 +180,11 @@ export function Login() {
           <span>{t('insigne și ligă săptămânală')}</span>
         </div>
       </div>
+      <p style={{ textAlign: 'center', margin: '18px 0 8px', fontSize: 14, opacity: 0.75 }}>
+        <a href="/confidentialitate" style={{ color: 'inherit' }}>
+          Politica de confidențialitate
+        </a>
+      </p>
     </>
   )
 }
