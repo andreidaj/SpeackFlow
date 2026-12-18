@@ -55,6 +55,8 @@ export interface State {
   myLessons?: Record<string, Lesson>
   /** când s-a pierdut fiecare viață (ms); o viață revine după o oră */
   lostLives?: number[]
+  /** lecții terminate la rând azi, fără să rămâi fără vieți; la două primești o viață */
+  lessonRow?: { d: string; n: number }
   /** limbile alese la început (nu se mai pot schimba) */
   langs?: Langs
   /** conversații față în față terminate */

@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { lessonById } from "../content";
 import { useApp } from "../state/store";
-import { openMistakes, srsDue } from "../state/logic";
+import { openMistakes, srsDue, wordCards } from "../state/logic";
 import { Ring, usePaint } from "../ui/common";
-import { shuffle } from "../lib/util";
 import { say } from "../lib/speech";
 import { t } from '../lib/i18n'
 
@@ -19,19 +18,7 @@ export function Practice() {
     due = srsDue(),
     tot2 = Object.keys(S.srs).length,
     strong = Object.values(S.srs).filter((v) => v.b >= 3).length;
-  const bad = new Set(
-    om
-      .filter((m) => m.t === "word" || m.t === "write")
-      .map((m) => (m.item as string[])[0]),
-  );
-  const [cards, setCards] = useState(() => order());
-  function order() {
-    return shuffle(
-      Object.entries(S.learned)
-        .sort((a, b) => (bad.has(b[0]) ? 1 : 0) - (bad.has(a[0]) ? 1 : 0))
-        .slice(0, 24),
-    );
-  }
+  const [cards, setCards] = useState(() => wordCards());
   return (
     <>
       <header className="phead">
@@ -95,7 +82,10 @@ export function Practice() {
         </div>
       </div>
       <div className="phead2">
-        <h2>{t('Cartonașele tale')}</h2>
+        <div>
+          <h2>{t('Cartonașele tale')}</h2>
+          {cards.length > 0 && <p className="note">{t('Întâi cuvintele greșite la lecții, apoi cele mai puțin fixate. Când răspunzi corect la un cuvânt greșit, iese dintre primele.')}</p>}
+        </div>
         {cards.length > 0 && (
           <div className="row" style={{ margin: 0 }}>
             <button
@@ -105,7 +95,7 @@ export function Practice() {
             <button
               className="glassbtn"
               onClick={() => {
-                setCards(order());
+                setCards(wordCards());
                 setFlip({});
                 setMix(mix + 1);
               }}
@@ -115,10 +105,10 @@ export function Practice() {
       </div>
       {cards.length ? (
         <div className="fgrid" key={mix}>
-          {cards.map(([e, r]) => (
+          {cards.map(({ w: [e, r], miss }) => (
             <button
               key={e}
-              className={`fcard${bad.has(e) ? " hard" : ""}${flip[e] ? " flip" : ""}`}
+              className={`fcard${miss ? " hard" : ""}${flip[e] ? " flip" : ""}`}
               onClick={() => {
                 if (!flip[e]) say(e);
                 setFlip({ ...flip, [e]: !flip[e] });
@@ -134,7 +124,7 @@ export function Practice() {
                   <span className="fr" key="f">
                     {e}
                     <small>
-                      {bad.has(e) ? t('îți scapă des') : t('apasă ca să întorci')}
+                      {miss > 1 ? t('îți scapă des') : miss ? t('greșit la lecție') : t('apasă ca să întorci')}
                     </small>
                   </span>
                 )}

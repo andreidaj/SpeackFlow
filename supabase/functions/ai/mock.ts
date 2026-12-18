@@ -10,7 +10,7 @@ export function mock(action: string, b: any) {
       // în modul de test nota depinde doar de lungime, ca să poți vedea toate notele: 1-3 cuvinte = Rău, 4-6 = Bine, 7-11 = Foarte bine, 12+ = Excelent
       const n = String(b?.answer ?? '').trim().split(/\s+/).filter(Boolean).length
       const score = n < 4 ? 3 : n < 7 ? 6 : n < 12 ? 8 : 9
-      return { score, good: '(test) Nota e simulată după lungimea răspunsului. Corecturile adevărate apar doar cu Claude conectat.', fixes: [], better: '(test) I went to the pool in Timișoara. It is really amazing!' }
+      return { score, good: '(test) Nota e simulată după lungimea răspunsului. Corecturile adevărate apar doar cu Claude conectat.', fixes: [], tip: '(test) Aici apare o sugestie: cum ar suna și mai natural.', better: '(test) I went to the pool in Timișoara. It is really amazing!' }
     }
     case 'speech':
       return {

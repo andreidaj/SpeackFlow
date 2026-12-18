@@ -7,7 +7,6 @@ import { getS, update, useApp } from '../state/store'
 import { avail, botName, isUnlocked, lastPct, levelProgress, levelRule, levelStat, nextToCreate } from '../state/logic'
 import { Loading, Ring, Stars, usePaint, useQuota } from '../ui/common'
 import { LVC } from '../lib/util'
-import { micSupported } from '../lib/speech'
 import { t, tx } from '../lib/i18n'
 
 let lastTab: Level | null = null
@@ -36,7 +35,7 @@ export function Lessons() {
     <>
       <header className="phead">
         <h1 className="mega sm">{t('Lecții')}</h1>
-        <p className="lead">{t('48 de lecții pe 4 niveluri. Câștigă până la 3 stele la fiecare: refă lecția în modul greu pentru ★★ și ★★★.')}</p>
+        <p className="lead">{t('48 de lecții pe 4 niveluri. Câștigă până la 3 stele la fiecare: cu cât greșești mai puțin, cu atât iei mai multe.')}</p>
       </header>
       <div className="seg glass">
         {ORDER.map((l) => (
@@ -165,18 +164,17 @@ export function LessonIntro() {
         <div className="starlist">
           <div className={sn >= 1 ? 'got' : ''}>
             <b>★</b>
-            <span>{t('Termină lecția')}</span>
+            <span>{t('Termini lecția, cu mai mult de jumătate din răspunsuri greșite')}</span>
           </div>
           <div className={sn >= 2 ? 'got' : ''}>
             <b>★★</b>
-            <span>{t('Mod greu, cu cel puțin 70% corect')}</span>
+            <span>{t('De la o greșeală până la jumătate din răspunsuri greșite')}</span>
           </div>
           <div className={sn >= 3 ? 'got' : ''}>
             <b>★★★</b>
-            <span>{t('Mod greu, cu cel puțin 90% corect')}{micSupported ? t(' și răspunsuri cu vocea la conversație') : ''}</span>
+            <span>{t('Nicio greșeală')}</span>
           </div>
         </div>
-        <p className="sub">{t('Modul greu: mai multe variante, toate cuvintele scrise de tine, audio mai rapid și fără text, fără indicii și răspunsuri mai lungi.')}</p>
         {locked ? (
           <p className="note">{t('🔒 Lecția e la nivelul {0}, care se deblochează când termini nivelul de dinainte.', [tp.lv])}</p>
         ) : ready ? (
@@ -184,10 +182,6 @@ export function LessonIntro() {
             <button className="go big3d" onClick={() => nav(`/lectie/${id}`)}>
               {S.done[id] ? t('Refă lecția') : t('Începe lecția')}
             </button>
-            {sn >= 1 && (
-              <button className="go hard" onClick={() => nav(`/lectie/${id}?greu=1`)}>{t('Mod greu ·')}{' '}{sn >= 2 ? t('pentru ★★★') : t('pentru ★★')}
-              </button>
-            )}
           </div>
         ) : make ? (
           <>

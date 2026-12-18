@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { update, useApp } from '../state/store'
-import { addXP, challengeToday, checkBadges, levelProgress, levelStat, lives, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
-import { Hearts } from '../lesson/Player'
+import { addXP, challengeToday, checkBadges, levelProgress, levelStat, loseLife, nextLesson, openMistakes, srsDue, streak } from '../state/logic'
+import { useLives } from '../ui/Lives'
 import { Cube, Evo, Icon, Options, Ring, Stars, usePaint } from '../ui/common'
 import { LVC, today } from '../lib/util'
 import { t as tr, tx } from '../lib/i18n'
@@ -13,6 +13,7 @@ function ChallengeCard() {
   const { S } = useApp()
   const c = challengeToday()
   const done = S.chal[today()]
+  const { n: lifeN } = useLives()
   const [answered, setAnswered] = useState(false)
   return (
     <div className="glass chal tilt">
@@ -26,6 +27,8 @@ function ChallengeCard() {
           <p className="why">{c.why}</p>
           <p className="note">{tr('Revino mâine pentru o provocare nouă.')}</p>
         </div>
+      ) : !lifeN && !answered ? (
+        <p className="note">{tr('Ai rămas fără vieți. Răspunzi la provocare când revine una.')}</p>
       ) : (
         <Options
           options={c.options}
@@ -33,6 +36,7 @@ function ChallengeCard() {
           onDone={(ok) => {
             setAnswered(true)
             addXP(ok ? 20 : 5)
+            if (!ok) loseLife()
             update((s) => (s.chal[today()] = { ok }))
             checkBadges()
             setTimeout(() => setAnswered(false), 900)
@@ -66,7 +70,7 @@ export function Home() {
       </p>
       <section className="hero glass">
         <div className="hcopy">
-          <span className="tag">{tx('{0} · nivel {1} · {2}', [first ? tr('Salut, {0}!', [first]) : tr('Salut!'), lv, <Hearts n={lives().n} />])}</span>
+          <span className="tag">{tx('{0} · nivel {1}', [first ? tr('Salut, {0}!', [first]) : tr('Salut!'), lv])}</span>
           <h1 className="mega">
             {tm >= t ? (
               <>{tr('Obiectivul de azi e')}{' '}<span className="grad">{tr('atins!')}</span>

@@ -255,7 +255,7 @@ export function BadgeGrid() {
  * Butonul de microfon: adaugă ce spui la textul din câmp.
  * Nu apare deloc dacă browserul nu are recunoaștere de voce.
  */
-export function MicButton({ value, onChange, onUsed }: { value: string; onChange: (v: string) => void; onUsed?: () => void }) {
+export function MicButton({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const d = useDictation()
   return (
     <>
@@ -265,7 +265,6 @@ export function MicButton({ value, onChange, onUsed }: { value: string; onChange
         onClick={() => {
           if (d.on) return d.stop()
           const base = value
-          onUsed?.()
           let last = ''
           d.start(
             (t) => {
@@ -287,9 +286,21 @@ export function MicButton({ value, onChange, onUsed }: { value: string; onChange
 }
 
 /** Mesajul de sub microfon: „Te ascult…” sau de ce nu merge. */
-export function MicNote({ d }: { d: { on: boolean; error: string } }) {
+export function MicNote({ d }: { d: { on: boolean; error: string; pack: string; install: () => void } }) {
   if (d.on) return <p className="micnote on">{t('Te ascult… vorbește în engleză, apoi apasă Oprește.')}</p>
-  if (d.error) return <p className="micnote err" role="alert">{d.error}</p>
+  if (d.error)
+    return (
+      <div className="micnote err" role="alert">
+        {d.error}
+        {d.pack === 'need' && (
+          <div className="row">
+            <button type="button" className="go" onClick={d.install}>
+              {t('Descarcă pachetul de voce')}
+            </button>
+          </div>
+        )}
+      </div>
+    )
   return null
 }
 

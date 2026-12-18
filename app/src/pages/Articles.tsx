@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { content, diffOf } from '../content'
 import type { Article } from '../content/types'
 import { getS, update, useApp } from '../state/store'
-import { addMist, addXP, botName, checkBadges, srsAdd } from '../state/logic'
+import { addMist, addXP, botName, checkBadges, srsAdd, lifeForScore, loseLife } from '../state/logic'
 import { ErrCard, FixList, Loading, MicButton, Options, Quota, usePaint } from '../ui/common'
 import { dshort, pct, pick, SC, today } from '../lib/util'
 import { hush, say } from '../lib/speech'
@@ -230,6 +230,7 @@ export function ReadArticle() {
     try {
       const e = await ai().evalAnswer(a.lv, a.open, v, `It is an opinion question after a text about ${a.topic}.`)
       A.current.open = e.score
+      lifeForScore(e.score)
       A.current.score[1]++
       if (e.score >= 6) A.current.score[0]++
       e.fixes.forEach((f) => {
@@ -242,7 +243,8 @@ export function ReadArticle() {
         <div className={`fb ${e.score >= 6 ? 'ok' : 'no'}`}>
           <b>{e.score}/10.</b> {e.good}
           {e.fixes.length ? <FixList fx={e.fixes} /> : <p>{t('Nicio greșeală. Excelent!')}</p>}
-          <div>{tx('Variantă mai bună: {0}', [<mark>{e.better}</mark>])}</div>
+          {e.tip && <p className="note">{e.tip}</p>}
+          <div>{tx('Cum ar suna și mai bine: {0}', [<mark>{e.better}</mark>])}</div>
         </div>,
       )
     } catch (err) {
@@ -316,6 +318,7 @@ export function ReadArticle() {
                 R.answered++
                 const why = q[3] || ''
                 if (!ok) {
+                  loseLife()
                   const e = { q: t('Articol „{0}”: {1}', [a.title, q[0]]), your: y, right: q[1], why }
                   R.errs.push(e)
                   addMist({ sec: 'Citire', ...e })

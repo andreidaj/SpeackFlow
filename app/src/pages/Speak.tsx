@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { content } from '../content'
 import { update, useApp, getS } from '../state/store'
-import { addMist, addXP, botName, checkBadges } from '../state/logic'
+import { addMist, addXP, botName, checkBadges, lifeForScore, loseLife } from '../state/logic'
+import { LifeGate } from '../ui/Lives'
 import { FixList, Icon, MicButton, MicNote, Options, Quota, Ring, useQuota, usePaint, Feedback, type Fix } from '../ui/common'
 import { LINK2, norm, pick, shuffle, tidy, today } from '../lib/util'
 import { hush, MIC_MSG, micSupported, say, useDictation } from '../lib/speech'
@@ -260,7 +261,11 @@ type TalkLine = { who: 'max' | 'me'; text: string }
 export function Talk() {
   usePaint('var(--p2)')
   const [n, setN] = useState(0)
-  return <TalkInner key={n} other={() => setN(n + 1)} />
+  return (
+    <LifeGate key={n}>
+      <TalkInner other={() => setN(n + 1)} />
+    </LifeGate>
+  )
 }
 function TalkInner({ other }: { other: () => void }) {
   const S = getS()
@@ -389,6 +394,7 @@ function TalkInner({ other }: { other: () => void }) {
     try {
       const j = await ai().talkScore(lv, tp, hist.current)
       if (!alive.current) return
+      lifeForScore(j.score)
       j.fixes.forEach((f) => addMist({ sec: 'Conversație', q: tr('Conversație: ') + tp, your: f.wrong, right: f.right, why: f.why }))
       update(() => {})
       if (j.score >= 8) confetti()
@@ -502,7 +508,7 @@ function TalkInner({ other }: { other: () => void }) {
               {phase === 'listen' && <div className="msg me live">{live || '…'}</div>}
               <div ref={endRef} />
             </div>
-            {d.error && !d.on && <p className="micnote err" role="alert">{d.error}</p>}
+            {d.error && !d.on && <MicNote d={d} />}
             {err && <p className="note">{err}</p>}
             {(phase === 'listen' || phase === 'wait' || phase === 'speak') && (
               <div className="row">
@@ -605,19 +611,27 @@ export function RescueList() {
 }
 
 export function RescueQuiz() {
+  // fiecare rundă e o activitate nouă: la 0 vieți nu poți începe alta
+  const [n, setN] = useState(0)
+  return (
+    <LifeGate key={n}>
+      <RescueRound again={() => setN(n + 1)} />
+    </LifeGate>
+  )
+}
+function RescueRound({ again }: { again: () => void }) {
   usePaint('var(--p4)')
   const nav = useNavigate()
   const R = content().rescue
-  const [round, setRound] = useState(0)
-  const qs = useMemo(() => shuffle(R).slice(0, 8), [round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const qs = useMemo(() => shuffle(R).slice(0, 8), []) // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0)
   const [ok, setOk] = useState(0)
   const [ans, setAns] = useState<boolean | null>(null)
-  const doneRef = useRef(-1)
+  const doneRef = useRef(false)
   const end = i >= qs.length
   useEffect(() => {
-    if (!end || doneRef.current === round) return
-    doneRef.current = round
+    if (!end || doneRef.current) return
+    doneRef.current = true
     addXP(ok * 5)
     update(() => {})
     checkBadges()
@@ -634,11 +648,7 @@ export function RescueQuiz() {
           <div className="row">
             <button
               className="go"
-              onClick={() => {
-                setRound(round + 1)
-                setI(0)
-                setOk(0)
-              }}
+              onClick={again}
             >{tr('Încă o rundă')}</button>
             <button className="glassbtn" onClick={() => nav('/vorbeste/fraze')}>{tr('Vezi frazele')}</button>
           </div>
@@ -654,7 +664,7 @@ export function RescueQuiz() {
           <i style={{ width: (i / qs.length) * 100 + '%' }} />
         </div>
       </div>
-      <div className="card" key={round + '-' + i}>
+      <div className="card" key={i}>
         <span className="tag">{tr('Ce spui când…')}</span>
         <p className="mid">{q.when.toLowerCase()}?</p>
         <Options
@@ -662,6 +672,7 @@ export function RescueQuiz() {
           correct={q.en}
           onDone={(good) => {
             if (good) update((s) => (s.rescue[q.en] = 1))
+            else loseLife()
             say(q.en)
             setAns(good)
           }}
@@ -901,6 +912,7 @@ export function ScenPlay() {
       setEnd(<p className="note">{tr('{0} îți pregătește nota…', [botName()])}</p>)
       try {
         const j = await ai().scenarioScore(sc.id, lv, hist.current)
+        lifeForScore(j.score)
         update((s) => {
           s.scen = (s.scen || 0) + 1
           s.scenDone[sc.id] = Math.max(j.score, s.scenDone[sc.id] || 0)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { diffOf, lessonById, topic } from '../content'
 import { ORDER } from '../content/types'
 import { getS } from '../state/store'
@@ -15,12 +15,10 @@ import { t, tx } from '../lib/i18n'
 
 export function LessonRoute() {
   const { id = '' } = useParams()
-  const [sp] = useSearchParams()
   const l = lessonById(id)
   if (!l) return <NotFound />
   if (!isUnlocked(l.lv)) return <Navigate to={'/lectii/' + id} replace />
-  if (!lives().n) return <NoLives />
-  return <Player key={id + sp.get('greu')} build={() => buildLesson(l, sp.get('greu') === '1')} />
+  return <Player key={id} build={() => buildLesson(l)} />
 }
 export function SrsRoute() {
   return <Player build={buildSrs} empty="/exerseaza" />
@@ -36,8 +34,6 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
   const [res, setRes] = useState<Result | null>(null)
   // viețile contează doar în lecții (nu la recapitulare)
   const lessonRun = !!run && run.id !== 'srs' && run.id !== 'review'
-  const [hearts, setHearts] = useState(() => lives().n)
-  const [out, setOut] = useState(false)
   const step = run?.steps[i]
   useEffect(() => {
     if (!run) nav(empty, { replace: true })
@@ -47,13 +43,11 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
   }, [step, res])
   if (!run) return null
   if (res) return <Summary run={run} res={res} />
-  if (out) return <NoLives />
   const s = step!
   const l = lessonById(s.lid) || lessonById(nextLesson())!
   const D = run.D || diffOf(l.lv)
   const Comp = STEPS[s.t]
   const next = () => {
-    if (lessonRun && hearts <= 0) return setOut(true)
     if (i + 1 >= run.steps.length) setRes(finish(run))
     else setI(i + 1)
   }
@@ -66,7 +60,6 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
         <div className="bar">
           <i style={{ width: (i / run.steps.length) * 100 + '%' }} />
         </div>
-        {lessonRun && <Hearts n={hearts} />}
       </div>
       <div className="sec">
         {t(s.sec)}
@@ -75,73 +68,17 @@ function Player({ build, empty = '/' }: { build: () => Run | null; empty?: strin
       <div className="card" key={i}>
         <Comp run={run} step={s} l={l} D={D} mark={(ok, info) => {
             mark(run, s, ok, info)
-            if (!ok && lessonRun) setHearts(loseLife())
+            if (!ok && lessonRun) loseLife()
           }} next={next} />
       </div>
     </>
   )
 }
 
-/** Viețile, ca inimi: pline câte ai, goale câte ai pierdut. */
-export function Hearts({ n }: { n: number }) {
-  return (
-    <span className="hearts" title={t('{0} din {1} vieți', [n, MAX_LIVES])} aria-label={t('{0} din {1} vieți', [n, MAX_LIVES])}>
-      {Array.from({ length: MAX_LIVES }, (_, k) => (
-        <i key={k} className={k < n ? 'on' : ''}>
-          ♥
-        </i>
-      ))}
-    </span>
-  )
-}
-
-/** Fără vieți: aștepți să se reîncarce (o viață pe oră). */
-export function NoLives() {
-  const nav = useNavigate()
-  const [, tick] = useState(0)
-  useEffect(() => {
-    const t = setInterval(() => tick((x) => x + 1), 1000)
-    return () => clearInterval(t)
-  }, [])
-  useEffect(() => {
-    paint('var(--p1)')
-  }, [])
-  const { n, nextAt } = lives()
-  const left = Math.max(0, nextAt - Date.now()),
-    mm = Math.floor(left / 60000),
-    ss = Math.floor((left % 60000) / 1000)
-  return (
-    <div className="card nolives">
-      <span className="tag">{t('Vieți')}</span>
-      <Hearts n={n} />
-      {n ? (
-        <>
-          <div className="big">{t('Ai din nou')}{' '}{n === 1 ? t('o viață') : t('{0} vieți', [n])}!</div>
-          <div className="row">
-            <button className="go" onClick={() => nav('/lectii')}>{t('Înapoi la lecții')}</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="big">{t('Ai rămas fără vieți')}</div>
-          <p className="sub">{tx('Fiecare greșeală dintr-o lecție costă o viață, iar o viață revine după o oră. Următoarea viață vine în {0}.', [<b>
-              {mm}:{String(ss).padStart(2, '0')}
-            </b>])}</p>
-          <p className="sub">{t('Până atunci poți recapitula cuvintele, care nu costă vieți.')}</p>
-          <div className="row">
-            <button className="go" onClick={() => nav('/exerseaza')}>{t('Recapitulează')}</button>
-            <button className="glassbtn" onClick={() => nav('/')}>{t('Acasă')}</button>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
 function Summary({ run, res }: { run: Run; res: Result }) {
   const nav = useNavigate()
   const S = getS()
-  const { up, rv, star, old, mins, prevPct: pp } = res
+  const { up, rv, star, old, earned, wrong, life, mins, prevPct: pp } = res
   const ni = ORDER[ORDER.indexOf(S.level!) + 1],
     nx = nextLesson(),
     p = pct(tot(run.score))
@@ -175,18 +112,21 @@ function Summary({ run, res }: { run: Run; res: Result }) {
         <div className="big">{t('{0}% corect', [p])}</div>
         {!rv && (
           <div className="sumstars">
-            <Stars n={star} />
+            <Stars n={earned} />
             <span>
-              {star > old
-                ? t('Ai câștigat {0}!', [star === 1 ? 'prima stea' : star === 2 ? 'a doua stea' : 'toate cele 3 stele'])
-                : star < 3
-                  ? run.hard
-                    ? t('Pentru următoarea stea ai nevoie de {0} în modul greu.', [star >= 2 ? t('90% și răspunsuri cu vocea la conversație') : t('cel puțin 70%')])
-                    : t('Refă lecția în modul greu ca să câștigi mai multe stele.')
-                  : t('Ai toate stelele la lecția asta.')}
+              {earned === 3
+                ? t('Nicio greșeală: 3 stele!')
+                : earned === 2
+                  ? wrong === 1
+                    ? t('O greșeală: 2 stele. Fără nicio greșeală iei 3 stele.')
+                    : t(wrong < 20 ? '{0} greșeli: 2 stele. Fără nicio greșeală iei 3 stele.' : '{0} de greșeli: 2 stele. Fără nicio greșeală iei 3 stele.', [wrong])
+                  : t('Mai mult de jumătate greșite: o stea. Refă lecția ca să câștigi mai multe.')}
+              {old > earned && ' ' + t('Rămâi cu cele {0} stele câștigate înainte.', [star])}
             </span>
           </div>
         )}
+        {!rv && life && <p className="lifenote">{t('♥ Două lecții la rând: ai primit o viață!')}</p>}
+        {!rv && !life && S.lessonRow?.n === 1 && lives().n < MAX_LIVES && <p className="lifenote">{t('♥ Încă o lecție terminată azi și primești o viață.')}</p>}
         <p className="sub">
           {pp === null
             ? t('Aceasta e prima ta lecție: de aici încolo vezi cum crești.')

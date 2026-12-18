@@ -195,13 +195,47 @@ export function lives() {
   const n = Math.max(0, MAX_LIVES - lost.length)
   return { n, nextAt: lost.length ? lost[0] + LIFE_MS : 0 }
 }
-/** O greșeală într-o lecție costă o viață. */
+/** Anunță pierderea (-1) sau câștigarea (+1) unei vieți, pentru animații. */
+const lifeSubs = new Set<(d: 1 | -1) => void>()
+export const onLife = (f: (d: 1 | -1) => void) => {
+  lifeSubs.add(f)
+  return () => {
+    lifeSubs.delete(f)
+  }
+}
+const activeLost = () => (getS().lostLives || []).filter((x) => x > Date.now() - LIFE_MS)
+
+/** Un răspuns greșit costă o viață. La 0 nu mai scade nimic: termini ce ai început. */
 export function loseLife() {
   const S = getS(),
-    now = Date.now()
-  S.lostLives = [...(S.lostLives || []).filter((t) => t > now - LIFE_MS), now].slice(-MAX_LIVES)
+    lost = activeLost()
+  if (lost.length >= MAX_LIVES) return
+  S.lostLives = [...lost, Date.now()]
+  // ai rămas fără vieți: numărătoarea lecțiilor la rând o ia de la capăt
+  if (S.lostLives.length >= MAX_LIVES) S.lessonRow = undefined
   save()
-  return lives().n
+  lifeSubs.forEach((f) => f(-1))
+}
+/** O conversație (Max, scenarii) sau un răspuns liber costă o viață doar dacă nota e sub 5; greșelile mici nu costă. */
+export const lifeForScore = (score: number) => {
+  if (score < 5) loseLife()
+}
+/** La fiecare două lecții terminate la rând în aceeași zi primești o viață, dacă îți lipsește. Întoarce `true` dacă ai primit. */
+export function lessonForLife() {
+  const S = getS(),
+    n = (S.lessonRow?.d === today() ? S.lessonRow.n : 0) + 1
+  const lost = activeLost().sort((x, y) => x - y)
+  if (n < 2 || !lost.length) {
+    S.lessonRow = { d: today(), n: Math.min(n, 1) }
+    save()
+    return false
+  }
+  // se întoarce viața pe care ai fi așteptat-o cel mai mult
+  S.lostLives = lost.slice(0, -1)
+  S.lessonRow = { d: today(), n: 0 }
+  save()
+  lifeSubs.forEach((f) => f(1))
+  return true
 }
 
 export function nextLesson() {
@@ -215,6 +249,31 @@ export function nextLesson() {
 }
 
 export const openMistakes = () => getS().mist.filter((m) => !m.fixed)
+
+/** Cartonașele: întâi cuvintele greșite la lecții (cele mai recente primele), apoi cele mai puțin fixate.
+ *  Un cuvânt iese dintre cele greșite când răspunzi corect la el. Restul se schimbă la fiecare amestecare. */
+export function wordCards(max = 24): { w: [string, string]; miss: number }[] {
+  const S = getS(),
+    miss = new Map<string, { w: [string, string]; miss: number }>()
+  ;[...openMistakes()]
+    .reverse()
+    .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+    .forEach((m) => {
+      if (m.t !== 'word' && m.t !== 'write') return
+      const [en, ro] = m.item as [string, string],
+        old = miss.get(en)
+      if (old) old.miss += m.n
+      else miss.set(en, { w: [en, ro], miss: m.n })
+    })
+  const rest = Object.entries(S.learned)
+    .filter(([en]) => !miss.has(en))
+    // cuvintele noi sau greșite la recapitulare au treapta mică, deci ies mai des
+    .map((w) => ({ w: w as [string, string], miss: 0, k: (S.srs[w[0]]?.b ?? 0) + Math.random() * 2 }))
+    .sort((a, b) => a.k - b.k)
+  // cel puțin o treime din cartonașe rămân pentru celelalte cuvinte, dacă există
+  const bad = [...miss.values()].slice(0, Math.max(Math.ceil((max * 2) / 3), max - rest.length))
+  return [...bad, ...rest.slice(0, max - bad.length).map(({ w, miss }) => ({ w, miss }))]
+}
 
 export function addMist(e: Partial<Mistake> & { q: string; your: string; right: string; why: string; sec: string }) {
   getS().mist.push({ k: 'x|' + Date.now() + Math.random(), t: 'conv', d: today(), n: 1, ...e })

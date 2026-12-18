@@ -5,6 +5,7 @@ import { today } from '../lib/util'
 import { Evo, Icon } from './common'
 import { Toasts } from './toast'
 import { Scene } from './Scene'
+import { LifeBar } from './Lives'
 import { t, tx } from '../lib/i18n'
 
 export const MENU: [string, string, string][] = [
@@ -90,9 +91,12 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
         </aside>
-        <main id="app" className="enter" key={loc.pathname}>
-          {children}
-        </main>
+        <div className="pagecol">
+          {on && <LifeBar />}
+          <main id="app" className="enter" key={loc.pathname}>
+            {children}
+          </main>
+        </div>
         <Toasts />
         <div id="sheet" hidden={!sheet} onClick={(e) => (e.target as HTMLElement).id === 'sheet' && setSheet(false)}>
           <div className="sheetin glass">

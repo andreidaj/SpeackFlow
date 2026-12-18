@@ -6,6 +6,8 @@ export interface EvalResult {
   score: number
   good: string
   better: string
+  /** sugestie prietenoasă, nu o greșeală */
+  tip?: string
   fixes: Fix[]
 }
 export interface SpeechReport {

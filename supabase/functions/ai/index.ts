@@ -66,6 +66,24 @@ const level = (v: unknown): Level => {
 const botName = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\p{L} -]/gu, '').trim().slice(0, 24) : '') || 'Max'
 const score10 = (v: unknown) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)))
 const bare = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim()
+/** Ce se schimbă de fapt într-o corectură, fără cuvintele comune din jur: „warm and suny” → „warm and sunny” înseamnă „suny” → „sunny”. */
+const coreOf = (wrong: string, right: string) => {
+  const w = bare(wrong).split(' '),
+    r = bare(right).split(' ')
+  let before = '',
+    after = ''
+  while (w.length && r.length && w[0] === r[0]) {
+    before = w.shift()!
+    r.shift()
+  }
+  while (w.length && r.length && w[w.length - 1] === r[r.length - 1]) {
+    after = w.pop()!
+    r.pop()
+  }
+  const k = `${w.join(' ')}>${r.join(' ')}`
+  // cuvânt lipsă sau în plus: contează și locul (două „the” lipsă în locuri diferite sunt două greșeli)
+  return w.length && r.length ? k : `${before}|${k}|${after}`
+}
 // deno-lint-ignore no-explicit-any
 const cleanFixes = (f: any, n: number) =>
   (Array.isArray(f) ? f : [])
@@ -73,6 +91,8 @@ const cleanFixes = (f: any, n: number) =>
     .filter((x) => x.wrong && x.right)
     // majusculele și punctuația nu sunt greșeli (răspunsurile vin adesea din recunoașterea vocii)
     .filter((x) => bare(x.wrong) !== bare(x.right))
+    // aceeași greșeală apare o singură dată
+    .filter((x, i, all) => all.findIndex((y) => coreOf(y.wrong, y.right) === coreOf(x.wrong, x.right)) === i)
     .slice(0, n)
 
 type Msg = { role: 'user' | 'assistant'; content: string }
@@ -125,7 +145,11 @@ async function handle(action: string, b: any) {
     case 'eval': {
       const lv = level(b.lv)
       const j = await ask(SCHEMAS.eval, [{ role: 'user', content: evalPrompt(lv, txt(b.question, 500), txt(b.answer, 1500), clean(b.extra, 500)) }], { effort: 'low' })
-      return { score: score10(j.score), good: clean(j.good), better: clean(j.better), fixes: cleanFixes(j.fixes, 4) }
+      const fixes = cleanFixes(j.fixes, 4)
+      // plasă de siguranță: un răspuns care se înțelege și răspunde la întrebare nu primește niciodată „Rău”,
+      // iar fără greșeli adevărate primește cel puțin 8
+      const floor = j.answered === true ? (fixes.length ? 6 : 8) : 0
+      return { score: Math.max(floor, score10(j.score)), good: clean(j.good), better: clean(j.better), tip: clean(j.tip, 400), fixes }
     }
     case 'speech': {
       const lv = level(b.lv)

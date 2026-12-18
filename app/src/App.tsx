@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Shell } from './ui/Shell'
+import { LifeGate } from './ui/Lives'
 import { firstRoute } from './routes'
 import { useApp } from './state/store'
 import { Login } from './pages/Login'
@@ -42,7 +43,7 @@ export default function App() {
           <Route path="/" element={<Need><Home /></Need>} />
           <Route path="/lectii" element={<Need><Lessons /></Need>} />
           <Route path="/lectii/:id" element={<Need><LessonIntro /></Need>} />
-          <Route path="/lectie/:id" element={<Need><LessonRoute /></Need>} />
+          <Route path="/lectie/:id" element={<Need><LifeGate><LessonRoute /></LifeGate></Need>} />
           <Route path="/exerseaza" element={<Need><Practice /></Need>} />
           <Route path="/exerseaza/cuvinte" element={<Need><Words /></Need>} />
           <Route path="/exerseaza/recapitulare" element={<Need><SrsRoute /></Need>} />
@@ -51,13 +52,13 @@ export default function App() {
           <Route path="/vorbeste/60" element={<Need><Speak60 /></Need>} />
           <Route path="/vorbeste/conversatie" element={<Need><Talk /></Need>} />
           <Route path="/vorbeste/fraze" element={<Need><RescueList /></Need>} />
-          <Route path="/vorbeste/fraze/exersare" element={<Need><RescueQuiz /></Need>} />
+          <Route path="/vorbeste/fraze/exersare" element={<Need><LifeGate><RescueQuiz /></LifeGate></Need>} />
           <Route path="/vorbeste/pronuntie" element={<Need><Pron /></Need>} />
           <Route path="/vorbeste/scenarii" element={<Need><ScenList /></Need>} />
-          <Route path="/vorbeste/scenarii/:id" element={<Need><ScenPlay /></Need>} />
+          <Route path="/vorbeste/scenarii/:id" element={<Need><LifeGate><ScenPlay /></LifeGate></Need>} />
           <Route path="/articole" element={<Need><Articles /></Need>} />
-          <Route path="/articole/nou" element={<Need><NewArticle /></Need>} />
-          <Route path="/articole/citeste" element={<Need><ReadArticle /></Need>} />
+          <Route path="/articole/nou" element={<Need><LifeGate><NewArticle /></LifeGate></Need>} />
+          <Route path="/articole/citeste" element={<Need><LifeGate><ReadArticle /></LifeGate></Need>} />
           <Route path="/evolutie" element={<Need><Progress /></Need>} />
           <Route path="/clasament" element={<Need><League /></Need>} />
           <Route path="/profil" element={<Need><Profile /></Need>} />

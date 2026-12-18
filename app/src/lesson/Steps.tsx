@@ -3,7 +3,7 @@ import { content, lessonById } from '../content'
 import type { Diff, Lesson, Word } from '../content/types'
 import { getS } from '../state/store'
 import { botName, withBot } from '../state/logic'
-import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, Options, Rich } from '../ui/common'
+import { Feedback, FixList, FlipWord, GramMoreBox, MicButton, MicNote, Options, Rich } from '../ui/common'
 import { gradeOf, grammarCheck, IV, lev, LINK, LINK2, norm, shuffle, tidy } from '../lib/util'
 import { hush, say, useDictation } from '../lib/speech'
 import { ai } from '../ai'
@@ -447,7 +447,6 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
   const skip = useRef(false)
   const listen = () => {
     if (!d.supported || !alive.current) return
-    run.voice = true
     skip.current = false
     let heard = ''
     setV('')
@@ -533,15 +532,11 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       try {
         const e = await ai().evalAnswer(l.lv, bot, text, `Topic: ${l.title}. Hint given to the learner: ${hint}`)
         score = Math.max(0, Math.min(10, Math.round(e.score)))
-        if (words < D.minW) {
-          why.push(t('La nivelul {0} răspunsul trebuie să aibă cel puțin {1} cuvinte.', [l.lv, D.minW]))
-          score = Math.min(score, 6)
-        }
-        if (!linked) {
-          why.push(t('Leagă ideile cu un cuvânt ca because, so, but sau however.'))
-          score = Math.min(score, 8)
-        }
-        const extra = [...why]
+        // lungimea și legăturile sunt doar sugestii: nu scad nota
+        const extra: string[] = []
+        if (e.tip) extra.push(e.tip)
+        if (score >= 5 && words < D.minW) extra.push(t('Data viitoare poți adăuga un detaliu: cu cine, când sau de ce.'))
+        else if (score >= 5 && !linked) extra.push(t('Poți lega ideile cu because, so, but sau however.'))
         why.push(...e.fixes.map((f) => `„${f.wrong}” → „${f.right}”: ${f.why}`))
         body = (
           <>
@@ -554,7 +549,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
                 ))}
               </ul>
             )}
-            <div>{tx('Variantă mai bună: {0}', [<mark>{e.better || model}</mark>])}</div>
+            <div>{tx('Cum ar suna și mai bine: {0}', [<mark>{e.better || model}</mark>])}</div>
           </>
         )
       } catch {
@@ -568,16 +563,15 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
       why = [...gram]
       let s = 10 - Math.min(6, gram.length * 2)
       if (words < D.minW) {
-        why.push(t('La nivelul {0} răspunsul trebuie să aibă cel puțin {1} cuvinte. Dezvoltă ideea: spune și de ce sau dă un exemplu.', [l.lv, D.minW]))
-        s -= 3
+        why.push(t('Poți dezvolta ideea: spune și de ce sau dă un exemplu.'))
+        s -= words < 3 ? 3 : 1
       }
       if (!linked) {
-        why.push(t('La acest nivel leagă ideile între ele: folosește un cuvânt ca because, so, but, however sau when.'))
-        s -= 2
+        why.push(t('Poți lega ideile între ele cu un cuvânt ca because, so, but, however sau when.'))
       }
       if (!on) {
         why.push(t('Poți răspunde mai direct la întrebare. {0}', [hint]))
-        s -= 2
+        s -= 1
       }
       score = Math.max(1, s)
       body = (
@@ -734,7 +728,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
           <button className="ghost" onClick={toggleAuto}>{t('⏸ Pauză (scriu eu)')}</button>
         </div>
       )}
-      {autoOn && !done && d.error && <p className="micnote err">{d.error}</p>}
+      {!done && d.error && !d.on && <MicNote d={d} />}
       <div className="row">
         {done ? (
           <button className="go" autoFocus onClick={next}>{t('Termină lecția')}</button>
@@ -749,7 +743,7 @@ export function ConvStep({ run, step, l, D, mark, next }: StepProps) {
               onChange={(e) => setV(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send()}
             />
-            <MicButton value={v} onChange={setV} onUsed={() => (run.voice = true)} />
+            <MicButton value={v} onChange={setV} />
             <button className="go" disabled={wait} onClick={() => send()}>
               {retry ? t('Încearcă din nou') : t('Trimite')}
             </button>
